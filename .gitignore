@@ -17,3 +17,7 @@ experiments/*
 experiments/pilot/*
 !experiments/pilot/*.csv
 !experiments/pilot/manifest.json
+.env
+.env.*
+private/
+.streamlit/secrets.toml

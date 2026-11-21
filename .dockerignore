@@ -10,3 +10,7 @@ experiments/pilot/models
 **/__pycache__
 .pytest_cache
 .ruff_cache
+.env
+.env.*
+private/
+.streamlit/secrets.toml

@@ -14,3 +14,7 @@ benchmark:
 	$(PY) scripts/benchmark.py --output artifacts/benchmark.json
 lint:
 	$(PY) -m ruff check src tests scripts
+
+.PHONY: accounts
+accounts:
+	$(PY) -m streamlit run src/apex_mm/dashboard/accounts.py --server.address=127.0.0.1 --server.port=8502 --browser.gatherUsageStats=false --server.headless=true

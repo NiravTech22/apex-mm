@@ -25,6 +25,7 @@ page = st.sidebar.radio(
         "Experiment explorer",
     ],
 )
+st.sidebar.caption("Personal account execution analysis: run `make accounts` locally.")
 runs = sorted(p.parent for p in Path("experiments").glob("*/manifest.json"))
 run = st.sidebar.selectbox("Experiment", runs, format_func=lambda p: p.name) if runs else None
 reference = Path("artifacts/reference")

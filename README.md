@@ -26,6 +26,10 @@ Open the local Streamlit URL printed in the terminal. The archived study, traini
 
 ![Simulated order book and trade history](docs/market.png)
 
+## Analyze brokerage executions
+
+Run `make accounts` to open the personal terminal on **http://127.0.0.1:8502**. Connect Wealthsimple or another SnapTrade-supported account through its read-only portal, or import individual fills. Compare prices to historical TSX quotes through IBKR, US quotes through Alpaca, or a timestamped bid/ask file. The report shows signed midpoint cost, quote age, currency, benchmark source and unmatched records. [Account setup, data requirements and methodology](docs/accounts.md)
+
 ## Architecture
 
 ```text
