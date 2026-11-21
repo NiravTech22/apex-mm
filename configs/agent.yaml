@@ -1,0 +1,3 @@
+penalty: 0.025
+vol_scaled: false
+imbalance: true

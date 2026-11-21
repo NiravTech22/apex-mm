@@ -1,0 +1,26 @@
+         379712 function calls (379710 primitive calls) in 0.180 seconds
+
+   Ordered by: cumulative time
+   List reduced from 101 to 20 due to restriction <20>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+      768    0.013    0.000    0.160    0.000 market_making_env.py:123(step)
+     7233    0.008    0.000    0.064    0.000 market_making_env.py:53(_send)
+      780    0.004    0.000    0.044    0.000 market_making_env.py:77(_refresh)
+     7233    0.008    0.000    0.033    0.000 orderbook.py:48(submit)
+    10959    0.005    0.000    0.031    0.000 orderbook.py:26(midprice)
+    51315    0.009    0.000    0.028    0.000 orderbook.py:17(best)
+       12    0.001    0.000    0.023    0.002 market_making_env.py:38(reset)
+       12    0.006    0.001    0.021    0.002 market.py:24(tape)
+     7233    0.010    0.000    0.020    0.000 orderbook.py:60(_match)
+      780    0.006    0.000    0.020    0.000 market_making_env.py:180(_observation)
+      768    0.003    0.000    0.019    0.000 market_making_env.py:96(_deliver)
+    11739    0.004    0.000    0.018    0.000 orderbook.py:21(spread)
+      768    0.001    0.000    0.014    0.000 fromnumeric.py:3871(std)
+      768    0.001    0.000    0.013    0.000 _methods.py:217(_std)
+     2958    0.003    0.000    0.013    0.000 market_making_env.py:113(_risk_mark)
+    38172    0.012    0.000    0.012    0.000 {built-in method builtins.max}
+      768    0.007    0.000    0.012    0.000 _methods.py:148(_var)
+    27913    0.009    0.000    0.009    0.000 {built-in method builtins.min}
+     1569    0.002    0.000    0.009    0.000 market_making_env.py:70(_clear)
+    15102    0.005    0.000    0.008    0.000 {built-in method builtins.sum}

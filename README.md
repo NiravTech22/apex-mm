@@ -1,0 +1,97 @@
+# APEX-MM
+
+APEX-MM is a Python 3.12 research platform for testing market-making policies in a synthetic FIFO exchange. It includes a trained PPO policy, three classical benchmarks, a 1,312-session paired study, and a Streamlit terminal for inspecting executions and results.
+
+**PPO did not establish a consistent advantage.** On 16 unseen stable-market seeds, PPO averaged **34.38** net ticks per session versus **33.35** for inventory skew. The paired difference was **+1.03** (95% interval **−18.18 to +20.24**). PPO also recorded a larger mean maximum drawdown, **45.19 versus 26.83**. At a matched two-unit quote size the skew benchmark averaged **54.15**. [Research report](docs/research.md) · [Scenario results](docs/results.md)
+
+![Strategy comparison dashboard](docs/comparison.png)
+
+## Run locally
+
+From the repository root on Ubuntu 24.04 with Python 3.12 and its venv module installed:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+unset PYTHONPATH
+python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
+python -m pip install -r requirements-cpu.lock
+python -m pip install --no-deps -e .
+python -m pip check
+make test
+make dashboard
+```
+
+Open the local Streamlit URL printed in the terminal. The archived study, training log CSVs and a 176 KB policy ship with the project. Choose **Advance one second** or **Run simulation** in Market microstructure, or select **Strategy comparison** for the held-out paths. The explorer downloads filtered CSVs and Plotly charts support PNG export. The dashboard respects the Streamlit theme setting.
+
+![Simulated order book and trade history](docs/market.png)
+
+## Architecture
+
+```text
+Seeded background instructions       Policy or classical offsets
+             |                                    |
+             |                      delayed messages and risk checks
+             |                                    |
+             +------------ FIFO exchange ---------+
+                                |
+                      executions and fee ledger
+                                |
+                      observation, reward, risk
+                                |
+               PPO training / paired holdout evaluation
+                                |
+                 experiment registry and dashboard
+```
+
+| Component | Responsibility |
+|---|---|
+| [Exchange](src/apex_mm/exchange/orderbook.py) | Integer orders, partial fills, market sweeps, cancellation, amendment priority, and trade history |
+| [Generator](src/apex_mm/simulator/market.py) | Five market regimes, exogenous tapes and seven stress interventions |
+| [Environment](src/apex_mm/environments/market_making_env.py) | Gymnasium discrete policy API, delayed messages, observations and terminal liquidation |
+| [Risk](src/apex_mm/risk/risk_engine.py) and [ledger](src/apex_mm/simulator/account.py) | Exposure limits, stale/volatile quote rejection, average cost and execution fees |
+| [Classical policies](src/apex_mm/baselines/policies.py) | Fixed spread, inventory skew and projected Avellaneda–Stoikov |
+| [Training](src/apex_mm/training/train.py) | Stable then mixed-regime PPO, validation callbacks, checkpoints, TensorBoard and CSV |
+| [Evaluation](src/apex_mm/training/experiments.py) | Independent training replicates, ablations, matched tapes and SQLite experiment registry |
+| [Analytics](src/apex_mm/analytics/performance.py) | Fill-based spreads, inventory holding times, tail metrics and paired intervals |
+
+## Reproduce the study
+
+```bash
+source .venv/bin/activate
+python -m apex_mm.training.evaluate
+make train
+make study
+python scripts/size_control.py experiments/reproduction
+python scripts/report.py experiments/reproduction docs
+make benchmark
+make lint
+```
+
+The default reproduction uses new directories `artifacts/reproduction` and `experiments/reproduction`. For repeated runs set `MODEL` and `STUDY` to fresh paths on the Make commands. The suite retrains six variants in addition to the reference. One completed study writes a manifest, per-session metrics, selected paths, scenario distributions, paired comparisons and an entry in `experiments/registry.sqlite`. The post hoc size control uses 48 additional sessions. The report command regenerates the scenario tables and figure in its specified destination.
+
+Market, reward, risk and training parameters live in [configs](configs). The pilot used CPU training. To use CUDA, install a compatible CUDA-enabled PyTorch wheel in a separate environment, install `.[dev]`, verify `torch.cuda.is_available()`, and change `device` in `configs/training.yaml`. A configured CUDA device falls back to CPU when unavailable.
+
+```bash
+python -m apex_mm.training.train artifacts/parallel --parallel
+python -m apex_mm.training.train artifacts/resumed --resume artifacts/reproduction/stable/policy.zip
+python -m tensorboard.main --logdir artifacts/reproduction
+python -m apex_mm.training.train artifacts/dqn --algorithm dqn
+```
+
+Checkpoint resumption restores policy, optimizer and update count and starts fresh simulation sessions. A checkpoint past the curriculum continues in the mixed stage. DQN is an auxiliary discrete-action training option. Published comparisons use PPO. The Dockerfile provides a CPU dashboard entry point. Docker execution remains unverified on the development host.
+
+## Exchange benchmark
+
+The benchmark sends 50,000 deterministic limit orders per workload. The normal stream spans 41 prices. Bursts use five prices and batches of 128 immediately available orders. Service latency times individual in-process submissions. Burst completion latency starts at batch release. Memory is measured in a separate allocation-traced run including input orders, the exchange archive and executions. Measurements omit network transport and order generation from service timing.
+
+| Workload | Orders/s | Service p50 / p95 / p99 (µs) | Peak traced allocation |
+|---|---:|---:|---:|
+| Normal | 315,257 | 1.28 / 5.57 / 7.47 | 16.1 MB |
+| Burst | 447,445 | 1.13 / 5.03 / 6.68 | 16.2 MB |
+
+Burst completion p99 was 333.23 µs. Profiling motivated eliminating duplicate best-price scans in midpoint reads. The same 12-session profile went from 379,712 calls to 331,029. The pure-Python matcher remains adequate for this experiment. These are single-host development measurements. [Initial results](docs/benchmark.json) · [Final results](docs/benchmark-optimized.json) · [Profile](docs/benchmark-optimized.profile.txt)
+
+## Scope and limitations
+
+The simulator reproduces FIFO execution and inventory accounting under configured synthetic assumptions. Its coordinated background refresh, small quote grid and reliable deep liquidation liquidity affect achievable profits. Policies can alter the displayed midpoint and the queue encountered by later orders. Sixteen market seeds per condition and three training seeds give limited tail and training-stability precision. Historical execution, profitability in live markets and CUDA training performance remain unvalidated. [Research assumptions and failure analysis](docs/research.md) · [Development record](docs/PROGRESS.md)

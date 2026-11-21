@@ -1,0 +1,12 @@
+.git
+.venv
+artifacts/*
+!artifacts/reference
+artifacts/reference/*/checkpoints
+artifacts/reference/*/events.*
+experiments/*
+!experiments/pilot
+experiments/pilot/models
+**/__pycache__
+.pytest_cache
+.ruff_cache

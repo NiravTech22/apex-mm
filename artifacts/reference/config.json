@@ -1,0 +1,39 @@
+{
+  "seed": 17,
+  "training": {
+    "stage_steps": 4096,
+    "n_envs": 2,
+    "rollout": 128,
+    "batch": 64,
+    "epochs": 4,
+    "learning_rate": 0.0007,
+    "width": 64,
+    "seed": 17,
+    "device": "cpu"
+  },
+  "market": {
+    "steps": 64,
+    "latency_ms": 200,
+    "maker_fee": 0.04,
+    "taker_fee": 0.12,
+    "vol_multiplier": 1.0,
+    "regime": "stable"
+  },
+  "risk": {
+    "long": 8,
+    "short": 8,
+    "max_size": 3,
+    "outstanding": 6,
+    "drawdown": 40,
+    "vol_limit": 5.0,
+    "stale_ms": 2500
+  },
+  "agent": {
+    "penalty": 0.025,
+    "vol_scaled": false,
+    "imbalance": true
+  },
+  "device": "cpu",
+  "resume": "",
+  "algorithm": "ppo"
+}

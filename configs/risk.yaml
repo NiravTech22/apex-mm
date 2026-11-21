@@ -1,0 +1,7 @@
+long: 8
+short: 8
+max_size: 3
+outstanding: 6
+drawdown: 40
+vol_limit: 5.0
+stale_ms: 2500

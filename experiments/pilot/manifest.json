@@ -1,0 +1,93 @@
+{
+  "reference": "artifacts/reference",
+  "sha256": "3be081b93a1006d1f666d39ccbb68ff8d8fb7f71d9263fa194e72e01110580a3",
+  "scenarios": {
+    "stable": {
+      "regime": "stable"
+    },
+    "trend": {
+      "regime": "trend"
+    },
+    "volatile": {
+      "regime": "volatile"
+    },
+    "crisis": {
+      "regime": "crisis"
+    },
+    "switching": {
+      "regime": "switching"
+    },
+    "flash": {
+      "regime": "flash"
+    },
+    "spike": {
+      "regime": "spike"
+    },
+    "disappear": {
+      "regime": "disappear"
+    },
+    "toxic": {
+      "regime": "toxic"
+    },
+    "delay": {
+      "regime": "delay"
+    },
+    "concentration": {
+      "regime": "concentration"
+    },
+    "transition": {
+      "regime": "transition"
+    },
+    "vol_x1.7": {
+      "regime": "volatile",
+      "vol_multiplier": 1.7
+    },
+    "lag_0": {
+      "latency_ms": 0
+    },
+    "lag_1200": {
+      "latency_ms": 1200
+    },
+    "fees_x2": {
+      "maker_fee": 0.08,
+      "taker_fee": 0.24
+    }
+  },
+  "variants": {
+    "zero_penalty": [
+      17,
+      {
+        "penalty": 0.0
+      }
+    ],
+    "high_penalty": [
+      17,
+      {
+        "penalty": 0.1
+      }
+    ],
+    "scaled": [
+      17,
+      {
+        "vol_scaled": true
+      }
+    ],
+    "masked": [
+      17,
+      {
+        "imbalance": false
+      }
+    ],
+    "seed23": [
+      23,
+      {}
+    ],
+    "seed31": [
+      31,
+      {}
+    ]
+  },
+  "first_seed": 50000,
+  "count": 16,
+  "episodes": 1312
+}

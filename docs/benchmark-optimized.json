@@ -1,0 +1,30 @@
+{
+  "python": "3.12.3",
+  "platform": "Linux-7.0.0-43-generic-x86_64-with-glibc2.39",
+  "normal": {
+    "orders": 50000,
+    "orders_per_second": 315256.5580252425,
+    "service_us": {
+      "p50": 1.283,
+      "p95": 5.57,
+      "p99": 7.474
+    },
+    "batch_completion_us": null,
+    "peak_python_bytes": 16108304
+  },
+  "burst": {
+    "orders": 50000,
+    "orders_per_second": 447445.42311298306,
+    "service_us": {
+      "p50": 1.132,
+      "p95": 5.029049999999995,
+      "p99": 6.682
+    },
+    "batch_completion_us": {
+      "p50": 140.272,
+      "p95": 271.26744999999994,
+      "p99": 333.2348000000006
+    },
+    "peak_python_bytes": 16249912
+  }
+}
