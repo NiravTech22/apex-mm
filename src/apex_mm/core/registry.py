@@ -21,7 +21,7 @@ from apex_mm.data.providers.prices import CachedPriceProvider, CSVPriceProvider
 from apex_mm.portfolio.holdings import read_holdings, value_holdings
 
 # Modules that register reproducers for their run kinds when imported.
-HANDLER_MODULES: tuple[str, ...] = ()
+HANDLER_MODULES: tuple[str, ...] = ("apex_mm.signals.pipeline",)
 REPRODUCERS: dict[str, Callable[[Path, dict], dict]] = {}
 
 

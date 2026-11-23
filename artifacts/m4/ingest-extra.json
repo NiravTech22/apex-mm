@@ -1,0 +1,26 @@
+{
+  "run_id": "782dbd02540c49a887faaa873b4d2e07",
+  "insider_store_sha256": "85d557924ee68bc8aae8b9aac3e678dff3a648203f674a00a9e8836f009d507e",
+  "ingest": {
+    "filings_inserted": 1,
+    "filings_duplicate": 0,
+    "acceptance_backfilled": 0,
+    "transactions_inserted": 1,
+    "owners_linked": 1,
+    "quarantined": 0,
+    "amendments_linked": 0,
+    "quarantine_reasons": []
+  },
+  "store": {
+    "issuers": 2,
+    "owners": 8,
+    "filings": 12,
+    "filing_owners": 13,
+    "insider_transactions": 14,
+    "footnotes": 1,
+    "quarantine": 1,
+    "ticker_map": 0,
+    "real_buys": 6,
+    "undated_filings": 0
+  }
+}

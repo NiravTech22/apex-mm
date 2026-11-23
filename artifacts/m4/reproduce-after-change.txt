@@ -1,0 +1,8 @@
+Usage: apex-mm reproduce [OPTIONS] {run_id}
+Try 'apex-mm reproduce --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: insider store snapshot changed since run: saved              |
+| 21c8a16262f9a8eaa3d0d797be1ba5f6571bb2fb18febc0c87cb3e7714232fff, current   |
+| 85d557924ee68bc8aae8b9aac3e678dff3a648203f674a00a9e8836f009d507e            |
++-----------------------------------------------------------------------------+
+exit=2

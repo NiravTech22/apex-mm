@@ -166,5 +166,28 @@ def signals_transactions(ticker: str = typer.Option(...), db: Path = DEFAULT_DB)
     typer.echo(json.dumps(transactions(db, ticker), indent=2))
 
 
+@signals.command("clusters")
+def signals_clusters(
+    as_of: str = typer.Option(..., help="YYYY-MM-DD (end of day, New York) or ISO datetime."),
+    window: Annotated[int | None, typer.Option(min=1, help="Window in days.")] = None,
+    min_insiders: Annotated[int | None, typer.Option(min=1)] = None,
+    min_value: Annotated[float | None, typer.Option(min=0)] = None,
+    config: Path = Path("configs/signals.yaml"),
+    liquidity: Annotated[Path | None, typer.Option(help="CSV date,ticker,adv_usd.")] = None,
+    db: Path = DEFAULT_DB,
+):
+    """Detect and score insider purchase clusters visible at --as-of; records a run."""
+    from apex_mm.signals.pipeline import load_settings, run_clusters
+
+    try:
+        settings = load_settings(config)
+        overrides = {"window_days": window, "min_insiders": min_insiders, "min_value": min_value}
+        settings["clusters"].update({k: v for k, v in overrides.items() if v is not None})
+        result = run_clusters(db, settings, as_of, liquidity)
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
+
+
 if __name__ == "__main__":
     app()

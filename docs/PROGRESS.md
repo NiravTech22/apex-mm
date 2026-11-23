@@ -266,6 +266,73 @@ only on a synthetic subset; a real quarterly zip has not been loaded. The
 Atom feed layout is likewise tested offline only. Acceptance times for data
 set rows require the APEX `ACCEPTANCE.tsv` extension or a later live fetch.
 
+### Milestone 4: classification, clusters and scoring passed on fixtures
+
+Added `signals/classify.py` (Cohen–Malloy–Pomorski routine/opportunistic,
+point-in-time, `insufficient_history` flag), `signals/clusters.py` (rolling
+acceptance-time window, distinct primary owners, thresholds),
+`signals/scoring.py` (additive terms with exact decomposition, point-in-time
+liquidity CSV), `configs/signals.yaml`, `docs/SIGNALS.md`, and a
+`signals.clusters` run kind with a reproducer. Reproduction compares a content
+hash of the insider tables and fails loudly when it changed.
+
+Commands run (outputs in `artifacts/m4/`, all on synthetic fixtures):
+
+```text
+apex-mm ingest edgar --since 2026-01-01 --from-dir tests/fixtures/synthetic/edgar/submissions --db artifacts/m4/apex.sqlite
+apex-mm signals clusters --window 30 --min-insiders 3 --min-value 250000 --as-of 2026-03-31 --db artifacts/m4/apex.sqlite
+apex-mm reproduce 0d2d050e77764ed6ba6e74a248e5b0db --db artifacts/m4/apex.sqlite
+apex-mm ingest edgar --since 2026-01-01 --from-dir tests/fixtures/synthetic/edgar/extra --db artifacts/m4/apex.sqlite
+apex-mm reproduce 0d2d050e77764ed6ba6e74a248e5b0db --db artifacts/m4/apex.sqlite
+```
+
+Observed: one cluster, SYNW, 4 insiders (CEO, CFO, director, 10% owner fund
+with its GP as co-reporter), total `934000.00`, acceptance window
+`(2026-03-02T03:59:59Z, 2026-04-01T03:59:59Z]`, first/last filing
+`2026-03-03T22:05:00Z` / `2026-03-20T21:30:00Z`. The 10b5-1 sale, grant,
+option exercise, tax withholding, gift, footnoted plan purchase and the
+single-insider SYNB filings are excluded. Score (hand-computed in
+`tests/signals/test_clusters.py`):
+
+```text
+"total": "6.9707"
+breadth 1.3333, seniority 1.8667, dollar_size 1.2794, relative_size 0.4913,
+opportunistic_share 2.0000, liquidity 0.0000
+flags: liquidity unknown: no average daily dollar volume supplied
+```
+
+All four members are opportunistic with insufficient history (fixtures have
+no earlier years). `reproduce` returned `"identical": true` with
+`output_sha256` `1d934868…66f6d`; after ingesting one more filing it failed:
+
+```text
+| Invalid value: insider store snapshot changed since run: saved              |
+| 21c8a16262f9a8eaa3d0d797be1ba5f6571bb2fb18febc0c87cb3e7714232fff, current   |
+| 85d557924ee68bc8aae8b9aac3e678dff3a648203f674a00a9e8836f009d507e            |
+exit=2
+```
+
+Tests cover known-answer routine/opportunistic histories (including fewer
+than three years and late-accepted history), roles, configurable window and
+thresholds, amendment supersession timing, liquidity, no look-ahead (windows
+14/30/45 with and without filings accepted after the as-of date), terms
+summing to the total (Hypothesis), and reproduction from a copied directory.
+
+`make lint test`: `All checks passed!`, `91 passed in 46.87s`.
+`make test-gate GATE_OUTPUT=artifacts/gate/m4-test-gate.txt`:
+
+```text
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+    - 10000 passing, 0 failing, and 0 invalid test cases
+tests/signals/test_clusters.py::test_score_terms_sum_to_total:
+    - 10000 passing, 0 failing, and 426 invalid test cases
+91 passed in 228.36s (0:03:48)
+```
+
+Limitations: scoring weights are judgement-based defaults, not fitted or
+backtested (backtesting is v0.3). Liquidity is unknown unless a CSV is
+supplied. Routine classification has never been run on real multi-year data.
+
 | Phase | Acceptance check |
 |---|---|
 | Exchange | FIFO, amendments, conservation and deterministic randomized replay |

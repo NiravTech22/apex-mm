@@ -1,0 +1,29 @@
+quarantined synthetic_12_malformed.txt from directory: malformed XML: no element found: line 34, column 78
+{
+  "run_id": "16d3d5e9fcf34252b9be5eb94ee74538",
+  "insider_store_sha256": "21c8a16262f9a8eaa3d0d797be1ba5f6571bb2fb18febc0c87cb3e7714232fff",
+  "ingest": {
+    "filings_inserted": 11,
+    "filings_duplicate": 0,
+    "acceptance_backfilled": 0,
+    "transactions_inserted": 13,
+    "owners_linked": 12,
+    "quarantined": 1,
+    "amendments_linked": 1,
+    "quarantine_reasons": [
+      "synthetic_12_malformed.txt: malformed XML: no element found: line 34, column 78"
+    ]
+  },
+  "store": {
+    "issuers": 2,
+    "owners": 7,
+    "filings": 11,
+    "filing_owners": 12,
+    "insider_transactions": 13,
+    "footnotes": 1,
+    "quarantine": 1,
+    "ticker_map": 0,
+    "real_buys": 5,
+    "undated_filings": 0
+  }
+}

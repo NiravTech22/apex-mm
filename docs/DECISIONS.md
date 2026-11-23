@@ -54,3 +54,12 @@
   `Retry-After`), never retries 403, and only fetches `www.sec.gov` and
   `data.sec.gov` over HTTPS. Archive documents are cached on disk
   indefinitely under `data/edgar-cache/`; feed pages for 60 seconds.
+- Cluster windows are measured on acceptance timestamps, ending at the as-of
+  time. A date as-of is 23:59:59 New York time. Tickers and names come from the
+  latest visible filing, never from later-updated reference tables.
+- Signal run reproduction is keyed on a SHA-256 of the signal-visible insider
+  tables (ingest bookkeeping excluded), not on SQLite file bytes, so the
+  registry can share the database. Any change to those tables fails
+  reproduction, even if it would not alter the as-of result.
+- Score terms are quantized half-up to 0.0001 before summing, so the reported
+  decomposition is exact. Weights are unfitted defaults until v0.3 backtests.

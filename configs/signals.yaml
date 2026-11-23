@@ -1,0 +1,35 @@
+# Insider cluster detection and scoring. Research output only; no orders are placed.
+# Signals are dated by SEC acceptance time. See docs/SIGNALS.md for every term.
+clusters:
+  window_days: 30        # rolling window of acceptance timestamps ending at --as-of
+  min_insiders: 3        # distinct primary reporting owners
+  min_value: 250000      # total qualifying purchase value, USD
+real_buy:
+  codes: [P]             # open-market or private purchase
+  exclude_10b5_1: true   # drop aff10b5One filings and plan-footnoted transactions
+routine:
+  lookback_years: 3      # Cohen-Malloy-Pomorski: same calendar month in each prior year
+  history_codes: [P, S]  # open-market trades that count as history
+scoring:
+  precision: "0.0001"
+  weights:
+    breadth: 2.0
+    seniority: 2.0
+    dollar_size: 1.5
+    relative_size: 1.5
+    opportunistic_share: 2.0
+    liquidity: 1.0       # subtracted when known liquidity is below the floor
+  breadth_cap: 6         # insiders at which breadth saturates
+  seniority_cap: 3.0     # summed role weight at which seniority saturates
+  role_weights:
+    ceo: 1.0
+    cfo: 1.0
+    chair: 1.0
+    president: 0.8
+    officer: 0.6
+    director: 0.5
+    ten_percent_owner: 0.3
+    other: 0.2
+  dollar_cap: 10000000   # log-scaled total value saturates here
+  relative_cap: 1.0      # shares bought / prior holdings saturates here
+  liquidity_floor_usd: 1000000  # average daily dollar volume

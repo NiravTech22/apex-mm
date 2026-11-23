@@ -1,0 +1,177 @@
+[
+  {
+    "as_of": "2026-04-01T03:59:59Z",
+    "first_filing_at": "2026-03-03T22:05:00Z",
+    "insiders": 4,
+    "issuer_cik": "0009900001",
+    "issuer_name": "Synthetic Widgets Corp",
+    "last_filing_at": "2026-03-20T21:30:00Z",
+    "members": [
+      {
+        "classification": {
+          "insufficient_history": true,
+          "status": "opportunistic",
+          "years_checked": [
+            2025,
+            2024,
+            2023
+          ],
+          "years_with_same_month_trade": []
+        },
+        "co_reporters": null,
+        "name": "Doe Alex",
+        "officer_title": "Chief Executive Officer",
+        "owner_cik": "0009800001",
+        "prior_holdings": "100000",
+        "purchases": [
+          {
+            "accepted_at": "2026-03-03T22:05:00Z",
+            "accession": "0009999999-26-000001",
+            "link": "https://www.sec.gov/Archives/edgar/data/9900001/000999999926000001/0009999999-26-000001-index.htm",
+            "price": "25.00",
+            "shares": "10000",
+            "transaction_date": "2026-03-02",
+            "value": "250000.00"
+          }
+        ],
+        "relative_size": "0.100000",
+        "roles": [
+          "ceo",
+          "officer",
+          "director"
+        ],
+        "shares": "10000",
+        "value": "250000.00"
+      },
+      {
+        "classification": {
+          "insufficient_history": true,
+          "status": "opportunistic",
+          "years_checked": [
+            2025,
+            2024,
+            2023
+          ],
+          "years_with_same_month_trade": []
+        },
+        "co_reporters": null,
+        "name": "Roe Blake",
+        "officer_title": "Chief Financial Officer",
+        "owner_cik": "0009800002",
+        "prior_holdings": "20000",
+        "purchases": [
+          {
+            "accepted_at": "2026-03-06T21:30:00Z",
+            "accession": "0009999999-26-000002",
+            "link": "https://www.sec.gov/Archives/edgar/data/9900001/000999999926000002/0009999999-26-000002-index.htm",
+            "price": "25.50",
+            "shares": "4000",
+            "transaction_date": "2026-03-05",
+            "value": "102000.00"
+          }
+        ],
+        "relative_size": "0.200000",
+        "roles": [
+          "cfo",
+          "officer"
+        ],
+        "shares": "4000",
+        "value": "102000.00"
+      },
+      {
+        "classification": {
+          "insufficient_history": true,
+          "status": "opportunistic",
+          "years_checked": [
+            2025,
+            2024,
+            2023
+          ],
+          "years_with_same_month_trade": []
+        },
+        "co_reporters": null,
+        "name": "Poe Casey",
+        "officer_title": null,
+        "owner_cik": "0009800003",
+        "prior_holdings": "0",
+        "purchases": [
+          {
+            "accepted_at": "2026-03-11T22:00:00Z",
+            "accession": "0009999999-26-000003",
+            "link": "https://www.sec.gov/Archives/edgar/data/9900001/000999999926000003/0009999999-26-000003-index.htm",
+            "price": "26.00",
+            "shares": "2000",
+            "transaction_date": "2026-03-10",
+            "value": "52000.00"
+          }
+        ],
+        "relative_size": "1.000000",
+        "roles": [
+          "director"
+        ],
+        "shares": "2000",
+        "value": "52000.00"
+      },
+      {
+        "classification": {
+          "insufficient_history": true,
+          "status": "opportunistic",
+          "years_checked": [
+            2025,
+            2024,
+            2023
+          ],
+          "years_with_same_month_trade": []
+        },
+        "co_reporters": "Synthetic Capital GP LLC",
+        "name": "Synthetic Capital LP",
+        "officer_title": null,
+        "owner_cik": "0009800005",
+        "prior_holdings": "2000000",
+        "purchases": [
+          {
+            "accepted_at": "2026-03-20T21:30:00Z",
+            "accession": "0009999999-26-000008",
+            "link": "https://www.sec.gov/Archives/edgar/data/9900001/000999999926000008/0009999999-26-000008-index.htm",
+            "price": "26.50",
+            "shares": "20000",
+            "transaction_date": "2026-03-19",
+            "value": "530000.00"
+          }
+        ],
+        "relative_size": "0.010000",
+        "roles": [
+          "ten_percent_owner"
+        ],
+        "shares": "20000",
+        "value": "530000.00"
+      }
+    ],
+    "score": {
+      "flags": [
+        "liquidity unknown: no average daily dollar volume supplied"
+      ],
+      "inputs": {
+        "insiders": 4,
+        "liquidity_usd": null,
+        "mean_capped_relative_size": 0.3275,
+        "opportunistic_members": 4,
+        "summed_role_weight": 2.8,
+        "total_value": "934000.00"
+      },
+      "terms": {
+        "breadth": "1.3333",
+        "dollar_size": "1.2794",
+        "liquidity": "0.0000",
+        "opportunistic_share": "2.0000",
+        "relative_size": "0.4913",
+        "seniority": "1.8667"
+      },
+      "total": "6.9707"
+    },
+    "ticker": "SYNW",
+    "total_value": "934000.00",
+    "window_days": 30,
+    "window_start_exclusive": "2026-03-02T03:59:59Z"
+  }
+]
