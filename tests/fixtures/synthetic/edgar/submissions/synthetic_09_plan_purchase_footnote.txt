@@ -1,0 +1,56 @@
+<SEC-DOCUMENT>0009999999-26-000009.txt : 20260323
+<SEC-HEADER>0009999999-26-000009.hdr.sgml : 20260323
+<ACCEPTANCE-DATETIME>20260323161500
+ACCESSION NUMBER:		0009999999-26-000009
+CONFORMED SUBMISSION TYPE:	4
+PUBLIC DOCUMENT COUNT:		1
+CONFORMED PERIOD OF REPORT:	20260320
+FILED AS OF DATE:		20260323
+COMMENT:	SYNTHETIC FIXTURE - fictional data, not a real SEC filing
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>4
+<SEQUENCE>1
+<FILENAME>synthetic_form4.xml
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+  <schemaVersion>X0508</schemaVersion>
+  <documentType>4</documentType>
+  <periodOfReport>2026-03-20</periodOfReport>
+  <notSubjectToSection16>0</notSubjectToSection16>
+  <issuer><issuerCik>0009900001</issuerCik><issuerName>Synthetic Widgets Corp</issuerName><issuerTradingSymbol>SYNW</issuerTradingSymbol></issuer>
+  <reportingOwner>
+    <reportingOwnerId><rptOwnerCik>0009800004</rptOwnerCik><rptOwnerName>Moe Drew</rptOwnerName></reportingOwnerId>
+    <reportingOwnerRelationship>
+      <isDirector>1</isDirector><isOfficer>0</isOfficer>
+      <isTenPercentOwner>0</isTenPercentOwner><isOther>0</isOther>
+    </reportingOwnerRelationship>
+  </reportingOwner>
+  <nonDerivativeTable>
+    <nonDerivativeTransaction>
+      <securityTitle><value>Common Stock</value></securityTitle>
+      <transactionDate><value>2026-03-20</value></transactionDate>
+      <transactionCoding><transactionFormType>4</transactionFormType><transactionCode>P</transactionCode><equitySwapInvolved>0</equitySwapInvolved><footnoteId id="F1"/></transactionCoding>
+      <transactionAmounts>
+        <transactionShares><value>1000</value></transactionShares>
+        <transactionPricePerShare><value>26.20</value></transactionPricePerShare>
+        <transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode>
+      </transactionAmounts>
+      <postTransactionAmounts><sharesOwnedFollowingTransaction><value>46000</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+      <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+    </nonDerivativeTransaction>
+  </nonDerivativeTable>
+  <derivativeTable>
+
+  </derivativeTable>
+  <footnotes>
+    <footnote id="F1">The reported purchase was effected pursuant to a Rule 10b5-1 trading plan adopted by the reporting person on 2025-11-03.</footnote>
+  </footnotes>
+  <remarks>SYNTHETIC FIXTURE - fictional data, not a real SEC filing</remarks>
+</ownershipDocument>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

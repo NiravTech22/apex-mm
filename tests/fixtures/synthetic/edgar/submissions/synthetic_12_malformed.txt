@@ -1,0 +1,55 @@
+<SEC-DOCUMENT>0009999999-26-000012.txt : 20260324
+<SEC-HEADER>0009999999-26-000012.hdr.sgml : 20260324
+<ACCEPTANCE-DATETIME>20260324160000
+ACCESSION NUMBER:		0009999999-26-000012
+CONFORMED SUBMISSION TYPE:	4
+PUBLIC DOCUMENT COUNT:		1
+CONFORMED PERIOD OF REPORT:	20260323
+FILED AS OF DATE:		20260324
+COMMENT:	SYNTHETIC FIXTURE - fictional data, not a real SEC filing
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>4
+<SEQUENCE>1
+<FILENAME>synthetic_form4.xml
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+  <schemaVersion>X0508</schemaVersion>
+  <documentType>4</documentType>
+  <periodOfReport>2026-03-23</periodOfReport>
+  <notSubjectToSection16>0</notSubjectToSection16>
+  <issuer><issuerCik>0009900001</issuerCik><issuerName>Synthetic Widgets Corp</issuerName><issuerTradingSymbol>SYNW</issuerTradingSymbol></issuer>
+  <reportingOwner>
+    <reportingOwnerId><rptOwnerCik>0009800008</rptOwnerCik><rptOwnerName>Kim Finley</rptOwnerName></reportingOwnerId>
+    <reportingOwnerRelationship>
+      <isDirector>1</isDirector><isOfficer>0</isOfficer>
+      <isTenPercentOwner>0</isTenPercentOwner><isOther>0</isOther>
+    </reportingOwnerRelationship>
+  </reportingOwner>
+  <nonDerivativeTable>
+    <nonDerivativeTransaction>
+      <securityTitle><value>Common Stock</value></securityTitle>
+      <transactionDate><value>2026-03-23</value></transactionDate>
+      <transactionCoding><transactionFormType>4</transactionFormType><transactionCode>P</transactionCode><equitySwapInvolved>0</equitySwapInvolved></transactionCoding>
+      <transactionAmounts>
+        <transactionShares><value>100</value></transactionShares>
+        <transactionPricePerShare><value>26.00</value></transactionPricePerShare>
+        <transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode>
+      </transactionAmounts>
+      <postTransactionAmounts><sharesOwnedFollowingTransaction><value>100</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+      <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+    </nonDerivativeTransaction>
+  </nonDerivativeTable>
+  <derivativeTable>
+
+  </derivativeTable>
+  <footnotes>
+  </footnotes>
+  <remarks>SYNTHETIC FIXTURE - fictional data, not a real SEC filing</remarks>
+
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

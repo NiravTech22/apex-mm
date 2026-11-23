@@ -192,6 +192,80 @@ tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
 58 passed in 110.49s (0:01:50)
 ```
 
+### Milestone 3: EDGAR Form 4 ingestion passed on fixtures (live verification pending)
+
+**SEC 403 diagnosis, first action.** `APEX_SEC_USER_AGENT` is not set in this
+session's process environment, nor at Windows user or machine scope, and the
+owner's contact details were not supplied. Rule 4 forbids inventing or
+committing contact details, so **no request was sent to sec.gov** and no new
+status code exists. The earlier 403 came from `curl.exe -I` with no declared
+User-Agent, which is consistent with SEC's rejection of undeclared clients
+but does not prove it. `apex-mm sec probe` now sends exactly one uncached,
+unretried request to `https://www.sec.gov/files/company_tickers.json` with
+the configured User-Agent. Its output here (saved in `artifacts/m3/sec-probe.txt`):
+
+```text
+Usage: apex-mm sec probe [OPTIONS]
+| Invalid value: Set APEX_SEC_USER_AGENT to a descriptive name and contact    |
+| email, for example 'ApexResearch admin@yourdomain'. It is read from the     |
+| environment only.                                                           |
+exit=2
+```
+
+**Live EDGAR ingestion verified: no (as of 2026-11-23).** To verify, the owner
+sets `APEX_SEC_USER_AGENT` (app name and contact email) and runs
+`apex-mm sec probe`, then `apex-mm ingest edgar --since <date> --live`.
+
+Added `signals/form4_parser.py` (Form 4/4A XML and full `.txt` submissions:
+owners and relationships, non-derivative and derivative tables, footnotes,
+10b5-1 checkbox and footnote text, acceptance time from
+`<ACCEPTANCE-DATETIME>` converted from US/Eastern to UTC),
+`data/providers/edgar.py` (rate-limited cached `SECClient`, current-filings
+feed source, quarterly data set loader, directory source, ticker map) and
+`data/insider_store.py` (migrations; tables `issuers`, `owners`, `filings`,
+`filing_owners`, `insider_transactions`, `footnotes`, `quarantine`,
+`ticker_map`; views `superseded_filings` and `real_buys`). All fixtures are
+synthetic and labeled (`tests/fixtures/synthetic/edgar/`); there are no
+captured real filings because none could be fetched (`tests/fixtures/real/`
+was not created).
+
+Gate command: `apex-mm ingest edgar --since 2026-01-01 --from-dataset
+tests/fixtures/synthetic/edgar/dataset_2026q1 --db artifacts/m3/apex.sqlite`.
+Expected and observed: 4 Form 4 filings inserted, the Form 3 skipped, the row
+without an issuer CIK quarantined, one filing left undated (no acceptance
+time). Output in `artifacts/m3/ingest-dataset.json`:
+
+```text
+"filings_inserted": 4, "filings_duplicate": 0, "acceptance_backfilled": 0,
+"transactions_inserted": 4, "owners_linked": 5, "quarantined": 1,
+"quarantine_reasons": ["0009999999-26-000031: invalid CIK: ''"]
+store: issuers 1, owners 5, filings 4, filing_owners 5, insider_transactions 4,
+quarantine 1, real_buys 4, undated_filings 1
+```
+
+Then the submissions folder into the same DB (`ingest-submissions.json`):
+7 inserted, 3 duplicates, 1 acceptance backfilled (the undated joint filing),
+9 transactions, 1 quarantined (truncated XML), 1 amendment linked; store
+totals filings 11, transactions 13, real_buys 5, undated 0, content hash
+`2b638276…05cb7`. Repeating it (`ingest-submissions-repeat.json`): 0 inserted,
+11 duplicates, identical content hash, still 2 quarantine rows.
+
+`make lint test`: `All checks passed!`, `74 passed in 14.97s`.
+`make test-gate GATE_OUTPUT=artifacts/gate/m3-test-gate.txt`:
+
+```text
+  - during generate phase (34.85 seconds):
+    - Typical runtimes: ~ 2-5 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+  - Stopped because settings.max_examples=10000
+74 passed in 48.44s
+```
+
+Limitations: data set column names follow the SEC readme and are exercised
+only on a synthetic subset; a real quarterly zip has not been loaded. The
+Atom feed layout is likewise tested offline only. Acceptance times for data
+set rows require the APEX `ACCEPTANCE.tsv` extension or a later live fetch.
+
 | Phase | Acceptance check |
 |---|---|
 | Exchange | FIFO, amendments, conservation and deterministic randomized replay |

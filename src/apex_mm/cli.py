@@ -3,12 +3,30 @@
 import json
 from datetime import date
 from pathlib import Path
+from typing import Annotated
 
 import typer
 
 app = typer.Typer(no_args_is_help=True)
 portfolio = typer.Typer(no_args_is_help=True)
 app.add_typer(portfolio, name="portfolio")
+sec = typer.Typer(no_args_is_help=True, help="SEC EDGAR access checks.")
+app.add_typer(sec, name="sec")
+ingest = typer.Typer(no_args_is_help=True, help="Load research data into the SQLite store.")
+app.add_typer(ingest, name="ingest")
+signals = typer.Typer(no_args_is_help=True, help="Insider-transaction research signals.")
+app.add_typer(signals, name="signals")
+DEFAULT_DB = Path("artifacts/apex.sqlite")
+DEFAULT_CACHE = Path("data/edgar-cache")
+
+
+def _sec_client(cache_dir: Path, max_rps: float):
+    from apex_mm.data.providers.edgar import SECClient, SECConfigError
+
+    try:
+        return SECClient(cache_dir=cache_dir, max_rps=max_rps)
+    except SECConfigError as exc:
+        raise typer.BadParameter(str(exc)) from exc
 
 
 @app.callback()
@@ -68,6 +86,84 @@ def reproduce_run(run_id: str, db: Path = Path("artifacts/apex.sqlite")):
     except (ValueError, OSError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     typer.echo(json.dumps(result, indent=2))
+
+
+@sec.command("probe")
+def sec_probe():
+    """Send exactly one request to a documented SEC endpoint and print the HTTP status."""
+    from apex_mm.data.providers.edgar import probe
+
+    typer.echo(json.dumps(probe(_sec_client(DEFAULT_CACHE, 5.0)), indent=2))
+
+
+@ingest.command("edgar")
+def ingest_edgar(
+    since: str = typer.Option(..., help="Earliest filing date (YYYY-MM-DD)."),
+    live: bool = typer.Option(False, "--live", help="Poll the EDGAR current-filings feed."),
+    from_dataset: Annotated[Path | None, typer.Option(help="Quarterly data set folder or zip.")] = None,
+    from_dir: Annotated[Path | None, typer.Option(help="Folder of .txt submissions.")] = None,
+    db: Path = DEFAULT_DB,
+    cache_dir: Path = DEFAULT_CACHE,
+    max_rps: float = typer.Option(5.0, max=10.0),
+    max_pages: int = typer.Option(4, min=1),
+):
+    """Ingest Form 4 / 4/A filings idempotently; malformed filings are quarantined."""
+    from apex_mm.data.providers.edgar import (
+        DatasetSource,
+        DirectorySource,
+        LiveFeedSource,
+        SECAccessError,
+    )
+    from apex_mm.signals.pipeline import run_ingest
+
+    chosen = [live, from_dataset is not None, from_dir is not None]
+    if sum(chosen) != 1:
+        raise typer.BadParameter("choose exactly one of --live, --from-dataset, --from-dir")
+    if live:
+        source = LiveFeedSource(_sec_client(cache_dir, max_rps), max_pages=max_pages)
+        description = {"source": "live", "max_pages": max_pages}
+    elif from_dataset is not None:
+        source = DatasetSource(from_dataset)
+        description = {"source": "dataset", "path": from_dataset.as_posix()}
+    else:
+        source = DirectorySource(from_dir)
+        description = {"source": "directory", "path": from_dir.as_posix()}
+    try:
+        result = run_ingest(db, source, date.fromisoformat(since), description)
+    except SECAccessError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
+
+
+@ingest.command("tickers")
+def ingest_tickers(
+    live: bool = typer.Option(False, "--live"),
+    from_file: Annotated[Path | None, typer.Option(help="Saved company_tickers.json.")] = None,
+    db: Path = DEFAULT_DB,
+    cache_dir: Path = DEFAULT_CACHE,
+):
+    """Load the SEC CIK-to-ticker map."""
+    from apex_mm.data.insider_store import store_ticker_map
+    from apex_mm.data.providers.edgar import TICKERS_URL, parse_ticker_map
+
+    if live == (from_file is not None):
+        raise typer.BadParameter("choose exactly one of --live or --from-file")
+    if live:
+        content = _sec_client(cache_dir, 5.0).get(TICKERS_URL, max_age=86400)
+        source = TICKERS_URL
+    else:
+        content = from_file.read_bytes()
+        source = from_file.name
+    rows = parse_ticker_map(content)
+    typer.echo(json.dumps({"rows": len(rows), "changed": store_ticker_map(db, rows, source)}))
+
+
+@signals.command("transactions")
+def signals_transactions(ticker: str = typer.Option(...), db: Path = DEFAULT_DB):
+    """List every stored transaction for a ticker, including non-qualifying rows."""
+    from apex_mm.signals.pipeline import transactions
+
+    typer.echo(json.dumps(transactions(db, ticker), indent=2))
 
 
 if __name__ == "__main__":

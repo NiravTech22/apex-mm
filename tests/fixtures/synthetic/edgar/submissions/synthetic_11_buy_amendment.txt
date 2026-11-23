@@ -1,0 +1,56 @@
+<SEC-DOCUMENT>0009999999-26-000011.txt : 20260309
+<SEC-HEADER>0009999999-26-000011.hdr.sgml : 20260309
+<ACCEPTANCE-DATETIME>20260309160000
+ACCESSION NUMBER:		0009999999-26-000011
+CONFORMED SUBMISSION TYPE:	4/A
+PUBLIC DOCUMENT COUNT:		1
+CONFORMED PERIOD OF REPORT:	20260302
+FILED AS OF DATE:		20260309
+COMMENT:	SYNTHETIC FIXTURE - fictional data, not a real SEC filing
+</SEC-HEADER>
+<DOCUMENT>
+<TYPE>4/A
+<SEQUENCE>1
+<FILENAME>synthetic_form4.xml
+<TEXT>
+<XML>
+<?xml version="1.0"?>
+<ownershipDocument>
+  <schemaVersion>X0508</schemaVersion>
+  <documentType>4/A</documentType>
+  <periodOfReport>2026-03-02</periodOfReport>
+  <dateOfOriginalSubmission>2026-03-04</dateOfOriginalSubmission>
+  <notSubjectToSection16>0</notSubjectToSection16>
+  <issuer><issuerCik>0009900002</issuerCik><issuerName>Synthetic Biotech Inc</issuerName><issuerTradingSymbol>SYNB</issuerTradingSymbol></issuer>
+  <reportingOwner>
+    <reportingOwnerId><rptOwnerCik>0009800007</rptOwnerCik><rptOwnerName>Low Ellis</rptOwnerName></reportingOwnerId>
+    <reportingOwnerRelationship>
+      <isDirector>0</isDirector><isOfficer>1</isOfficer>
+      <isTenPercentOwner>0</isTenPercentOwner><isOther>0</isOther><officerTitle>VP Research</officerTitle>
+    </reportingOwnerRelationship>
+  </reportingOwner>
+  <nonDerivativeTable>
+    <nonDerivativeTransaction>
+      <securityTitle><value>Common Stock</value></securityTitle>
+      <transactionDate><value>2026-03-02</value></transactionDate>
+      <transactionCoding><transactionFormType>4</transactionFormType><transactionCode>P</transactionCode><equitySwapInvolved>0</equitySwapInvolved></transactionCoding>
+      <transactionAmounts>
+        <transactionShares><value>1500</value></transactionShares>
+        <transactionPricePerShare><value>10.00</value></transactionPricePerShare>
+        <transactionAcquiredDisposedCode><value>A</value></transactionAcquiredDisposedCode>
+      </transactionAmounts>
+      <postTransactionAmounts><sharesOwnedFollowingTransaction><value>6500</value></sharesOwnedFollowingTransaction></postTransactionAmounts>
+      <ownershipNature><directOrIndirectOwnership><value>D</value></directOrIndirectOwnership></ownershipNature>
+    </nonDerivativeTransaction>
+  </nonDerivativeTable>
+  <derivativeTable>
+
+  </derivativeTable>
+  <footnotes>
+  </footnotes>
+  <remarks>SYNTHETIC FIXTURE - fictional data, not a real SEC filing</remarks>
+</ownershipDocument>
+</XML>
+</TEXT>
+</DOCUMENT>
+</SEC-DOCUMENT>

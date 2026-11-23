@@ -1,0 +1,28 @@
+{
+  "run_id": "de917da3a675404fa312b19042eb1b67",
+  "insider_store_sha256": "2b638276a63ae73b0fb30fb7c1b64b96547ade62c1b449ff9f16ea93e2805cb7",
+  "ingest": {
+    "filings_inserted": 7,
+    "filings_duplicate": 3,
+    "acceptance_backfilled": 1,
+    "transactions_inserted": 9,
+    "owners_linked": 7,
+    "quarantined": 1,
+    "amendments_linked": 1,
+    "quarantine_reasons": [
+      "synthetic_12_malformed.txt: malformed XML: no element found: line 34, column 78"
+    ]
+  },
+  "store": {
+    "issuers": 2,
+    "owners": 7,
+    "filings": 11,
+    "filing_owners": 12,
+    "insider_transactions": 13,
+    "footnotes": 1,
+    "quarantine": 2,
+    "ticker_map": 0,
+    "real_buys": 5,
+    "undated_filings": 0
+  }
+}

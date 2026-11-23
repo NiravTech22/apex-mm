@@ -32,3 +32,25 @@
   on run kind to registered handlers; kinds without a handler fail loudly.
 - `make test` uses a 300-example Hypothesis profile; acceptance evidence for
   the 10,000-example gate must come from `make test-gate`, which saves output.
+- Form 4 storage keeps every raw row; `real_buys` is a view. Ingest is
+  idempotent on accession number. A filing first loaded from a quarterly data
+  set without an acceptance time may later gain one; nothing else is updated.
+  Malformed documents are written to `quarantine` with the parser's reason
+  and never abort the batch.
+- Acceptance time comes from the submission's `<ACCEPTANCE-DATETIME>` header
+  (US/Eastern, converted to UTC and stored as fixed-width text). Quarterly data
+  set rows have only filing dates; an optional `ACCEPTANCE.tsv` (an APEX
+  extension, not an SEC file) supplies times. Undated filings are stored but
+  excluded from signals.
+- A 4/A supersedes, in full, the latest earlier-accepted filing with the same
+  issuer, primary reporting owner and period of report. Supersession applies
+  only from the amendment's acceptance time onward.
+- Joint filings: all reporting owners are stored; for signals, transactions
+  are attributed to the first listed reporting owner (the designated filer),
+  so a fund and its general partner count once.
+- The SEC client refuses to start without `APEX_SEC_USER_AGENT` (name plus
+  contact email), allows at most 10 requests per second (default 5), retries
+  only 429/5xx/connection errors with exponential backoff (honouring
+  `Retry-After`), never retries 403, and only fetches `www.sec.gov` and
+  `data.sec.gov` over HTTPS. Archive documents are cached on disk
+  indefinitely under `data/edgar-cache/`; feed pages for 60 seconds.

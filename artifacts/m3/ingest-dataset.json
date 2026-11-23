@@ -1,0 +1,28 @@
+{
+  "run_id": "4577ea0ffb5d4b7ca19208d8ef5b482a",
+  "insider_store_sha256": "9f3e00b622986e059217ef793f0627178ef5076515864eb050ee42828c81f6bf",
+  "ingest": {
+    "filings_inserted": 4,
+    "filings_duplicate": 0,
+    "acceptance_backfilled": 0,
+    "transactions_inserted": 4,
+    "owners_linked": 5,
+    "quarantined": 1,
+    "amendments_linked": 0,
+    "quarantine_reasons": [
+      "0009999999-26-000031: invalid CIK: ''"
+    ]
+  },
+  "store": {
+    "issuers": 1,
+    "owners": 5,
+    "filings": 4,
+    "filing_owners": 5,
+    "insider_transactions": 4,
+    "footnotes": 0,
+    "quarantine": 1,
+    "ticker_map": 0,
+    "real_buys": 4,
+    "undated_filings": 1
+  }
+}

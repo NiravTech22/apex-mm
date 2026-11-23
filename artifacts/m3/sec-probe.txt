@@ -1,0 +1,8 @@
+Usage: apex-mm sec probe [OPTIONS]
+Try 'apex-mm sec probe --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: Set APEX_SEC_USER_AGENT to a descriptive name and contact    |
+| email, for example 'ApexResearch admin@yourdomain'. It is read from the     |
+| environment only.                                                           |
++-----------------------------------------------------------------------------+
+exit=2
