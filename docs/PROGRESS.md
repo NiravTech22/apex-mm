@@ -1,4 +1,4 @@
-# Development record
+﻿# Development record
 
 ## Backend-first master prompt: current acceptance status
 
@@ -85,11 +85,11 @@ valuation, hashed input copies, and valuation reproduction. Commands:
 
 ```text
 apex-mm portfolio import tests/fixtures/synthetic/synthetic_holdings.csv tests/fixtures/synthetic/synthetic_prices.csv tests/fixtures/synthetic/synthetic_fx.csv 2026-01-02 --db artifacts/core/apex.sqlite --artifacts artifacts/core/runs
-apex-mm reproduce 9a61e5d41169480281c081a690c0279c --db artifacts/core/apex.sqlite
+apex-mm reproduce 31ae1533b66643699dc7998e15d74d31 --db artifacts/core/apex.sqlite
 ```
 
 Actual output is saved in `artifacts/core/import-output.json` and
-`reproduce-output.json`: run `9a61e5d41169480281c081a690c0279c`, value `157.60`
+`reproduce-output.json`: run `31ae1533b66643699dc7998e15d74d31`, value `157.60`
 CAD, reproduction `identical: true`. These are synthetic fixture results,
 not an investor portfolio. Raw calculation is covered by an analytic test.
 Tests also reject future/stale prices and tampered snapshot content.
@@ -138,7 +138,7 @@ The repository began with an empty Python 3.12.3 virtual environment and an NVID
 | 4. `training/train.py`, reference policy and stage logs | 24 cumulative tests passed including save/load/inference. PPO completed 8,192 transitions. An independent full retrain reproduced all 12 policy tensors exactly. | CPU tested. Checkpoint resume starts fresh market sessions. Next evaluated frozen policies. |
 | 5. `training/experiments.py`, registry, pilot CSVs, `scripts/report.py`, research report | Completed 1,312 holdout sessions and 262 paired comparisons, followed by 48 matched-size controls. Seven stress interventions and eight research experiments documented. | Synthetic pilot with limited seeds. Next connected the dashboard. |
 | 6. `dashboard/app.py`, README screenshots | Headless Chromium advanced the live simulation and opened all six workspaces against actual artifacts. Saved market and comparison screenshots. | Stored comparison paths cover the first holdout seed per scenario. Next profiled the implementation. |
-| 7. `scripts/benchmark.py`, benchmark JSON and profiles | Profiled 768 steps, then removed redundant best-price lookups. Normal p99 7.47 µs and burst completion p99 333.23 µs in the final measurements. | Host-specific timings. C++ acceleration deferred. |
+| 7. `scripts/benchmark.py`, benchmark JSON and profiles | Profiled 768 steps, then removed redundant best-price lookups. Normal p99 7.47 Âµs and burst completion p99 333.23 Âµs in the final measurements. | Host-specific timings. C++ acceleration deferred. |
 
 ## Final checks and open validation
 
@@ -149,3 +149,4 @@ Historical calibration, larger held-out studies and GPU performance validation r
 ## Account analytics extension
 
 Added a local read-only SnapTrade account terminal, individual execution CSV ingestion, historical quote adapters for IBKR TSE and Alpaca US equities, and midpoint matching using earlier quotes. The 18 additional cases cover provider request contracts and comparison failures. Browser verification exercised file upload, matching and report download. Personal account authorization and market-data entitlements remain required for live checks. See [account analysis](accounts.md).
+

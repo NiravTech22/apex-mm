@@ -1,0 +1,2 @@
+# Content-addressed evidence must survive checkout byte-for-byte.
+artifacts/** -text
