@@ -7,16 +7,20 @@ name = "apex-mm"
 version = "0.1.0"
 description = "Synthetic limit-order market-making research"
 requires-python = ">=3.12,<3.13"
-dependencies = ["numpy>=1.26,<3","pandas>=2.2,<4","scipy>=1.12,<2","torch>=2.3,<3","gymnasium>=1.0,<2","stable-baselines3>=2.5,<3","matplotlib>=3.8,<4","plotly>=5,<7","streamlit>=1.40,<2","tensorboard>=2.16,<3","PyYAML>=6,<7","requests>=2.32,<3","snaptrade-python-sdk==13.4.8","ib_async==2.1.0"]
+dependencies = ["numpy>=1.26,<3","pandas>=2.2,<4","scipy>=1.12,<2","torch>=2.3,<3","gymnasium>=1.0,<2","stable-baselines3>=2.5,<3","matplotlib>=3.8,<4","plotly>=5,<7","streamlit>=1.40,<2","tensorboard>=2.16,<3","PyYAML>=6,<7","requests>=2.32,<3","snaptrade-python-sdk==13.4.8","ib_async==2.1.0","typer>=0.12,<1","psutil>=6,<8"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8","ruff>=0.9", "hypothesis>=6,<7", "gnumake==4.4.1; sys_platform == 'win32'"]
+
+[project.scripts]
+apex-mm = "apex_mm.cli:app"
 
 [tool.setuptools.packages.find]
 where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
+addopts = "-p hypothesis.extra.pytestplugin --hypothesis-show-statistics"
 
 [tool.ruff]
 line-length = 100

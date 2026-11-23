@@ -68,3 +68,17 @@ def replay():
 
 def test_conservation_and_replay():
     assert replay() == replay()
+
+
+def test_event_log_snapshot_and_rejected_commands():
+    book = OrderBook()
+    book.submit(limit(1, 100))
+    before = book.events
+    with pytest.raises(ValueError):
+        book.modify(1, 2, 100, 0)
+    assert book.events == before
+    book.cancel(1, 3)
+    assert len(before) == 1 and len(book.events) == 2
+    restored = OrderBook.replay(book.events)
+    assert restored.orders == book.orders
+    assert restored.log_hash == book.log_hash

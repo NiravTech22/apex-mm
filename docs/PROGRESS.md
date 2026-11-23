@@ -44,6 +44,39 @@ packages compatible. Project Torch is CPU-only, as captured in `torch.json`.
 The existing PPO unit test exercised a tiny CPU save/reload run as part of the
 full suite; no research training was launched. Next is Milestone 1.
 
+### Milestone 1: exchange gates passed
+
+Added immutable accepted-command snapshots, deterministic SHA-256 log hashes,
+and full replay in the existing order book. Added synthetic Hypothesis coverage,
+rejection/snapshot regression coverage, a Typer `apex-mm bench-exchange` command,
+and measured RSS/latency/throughput reporting. See `docs/EXCHANGE.md` for scope.
+
+Actual final `make lint test` output, saved to
+`artifacts/bench/milestone1-tests.txt`:
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+.venv/Scripts/python.exe scripts/run_tests.py
+................................................                         [100%]
+============================ Hypothesis Statistics ============================
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+  - during generate phase (37.15 seconds):
+    - Typical runtimes: ~ 2-5 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+  - Stopped because settings.max_examples=10000
+48 passed in 48.92s
+```
+
+`apex-mm bench-exchange --output artifacts/bench/exchange.json` completed with
+50,000 orders per synthetic workload. Saved JSON and stdout report normal
+throughput 65370.517478246 orders/s, p99 service 39.4010000000002 microseconds,
+peak RSS 79548416 bytes; burst throughput 65225.96426478141 orders/s, p99 service
+42.0 microseconds, p99 batch completion 2866.8190000000036 microseconds, peak RSS
+96165888 bytes. Timing is host-specific and RSS is process-wide, not incremental.
+Logging remains in-memory, and short generated sequences are not exhaustive.
+Next: Milestone 2, shared registry and CSV portfolio valuation.
+
 | Phase | Acceptance check |
 |---|---|
 | Exchange | FIFO, amendments, conservation and deterministic randomized replay |

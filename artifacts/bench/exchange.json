@@ -1,0 +1,43 @@
+{
+  "python": "3.12.16",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "limitations": [
+    "Synthetic flow, not exchange production performance.",
+    "Throughput excludes order generation and RSS sampling; includes timing overhead.",
+    "Peak RSS is process-wide Windows high-water mark, otherwise sampled every batch.",
+    "Normal and burst workloads share a process; memory peaks are not incremental.",
+    "Accepted-command event logging is included; no persistence or network transport."
+  ],
+  "normal": {
+    "synthetic": true,
+    "orders": 50000,
+    "seed": 71,
+    "orders_per_second": 65370.517478246,
+    "service_us": {
+      "p50": 13.0,
+      "p95": 24.3,
+      "p99": 39.4010000000002
+    },
+    "batch_completion_us": null,
+    "peak_rss_bytes": 79548416,
+    "event_log_hash": "88b34de1c7a3fbecfe3d2000dc6e8dbe96a16e34cb2accc939315c7918b3a9e4"
+  },
+  "burst": {
+    "synthetic": true,
+    "orders": 50000,
+    "seed": 71,
+    "orders_per_second": 65225.96426478141,
+    "service_us": {
+      "p50": 12.9,
+      "p95": 25.1,
+      "p99": 42.0
+    },
+    "batch_completion_us": {
+      "p50": 948.3,
+      "p95": 2096.6149999999984,
+      "p99": 2866.8190000000036
+    },
+    "peak_rss_bytes": 96165888,
+    "event_log_hash": "9997611abb7e89bfbdf4abd4237357b21eddd60722c8f94671835abca4d109e0"
+  }
+}

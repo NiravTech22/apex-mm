@@ -1,3 +1,7 @@
+import hashlib
+import json
+from dataclasses import asdict
+
 from .order import Order, Side, Trade
 
 
@@ -13,6 +17,35 @@ class OrderBook:
         self.orders: dict[int, Order] = {}
         self.trades: list[Trade] = []
         self.timestamp = 0
+        self._events: list[str] = []
+
+    @property
+    def events(self) -> tuple[str, ...]:
+        """Immutable snapshots of accepted commands, in exchange arrival order."""
+        return tuple(self._events)
+
+    @property
+    def log_hash(self) -> str:
+        return hashlib.sha256("\n".join(self._events).encode("utf-8")).hexdigest()
+
+    def _record(self, kind: str, **fields):
+        self._events.append(json.dumps({"kind": kind, **fields}, sort_keys=True))
+
+    @classmethod
+    def replay(cls, events):
+        book = cls()
+        for event in events:
+            fields = json.loads(event)
+            kind = fields.pop("kind")
+            if kind == "submit":
+                book.submit(Order(**fields))
+            elif kind == "cancel":
+                book.cancel(**fields)
+            elif kind == "modify":
+                book.modify(**fields)
+            else:
+                raise ValueError(f"unknown exchange event: {kind}")
+        return book
 
     def best(self, side: Side) -> int | None:
         prices = self.levels[side]
@@ -61,6 +94,10 @@ class OrderBook:
         ):
             raise ValueError("invalid or duplicate order")
         self._clock(order.timestamp)
+        fields = asdict(order)
+        fields.pop("status")
+        fields.pop("remaining_quantity")
+        self._record("submit", **fields)
         self.orders[order.order_id] = order
         return self._match(order)
 
@@ -109,6 +146,7 @@ class OrderBook:
     def cancel(self, order_id: int, timestamp: int):
         order = self._resting(order_id)
         self._clock(timestamp)
+        self._record("cancel", order_id=order_id, timestamp=timestamp)
         self._remove(order)
         order.status = "cancelled"
 
@@ -117,6 +155,9 @@ class OrderBook:
         if not positive(price) or not positive(remaining):
             raise ValueError("invalid amendment")
         self._clock(timestamp)
+        self._record(
+            "modify", order_id=order_id, timestamp=timestamp, price=price, remaining=remaining
+        )
         keep = price == order.price_ticks and remaining <= order.remaining_quantity
         if not keep:
             self._remove(order)

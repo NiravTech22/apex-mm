@@ -11,6 +11,10 @@ APEX-MM is a Python 3.12 research platform for testing market-making policies in
 The backend-first expansion is tracked in [PROGRESS](docs/PROGRESS.md). The
 historical study below does not establish the new acceptance gates.
 
+The backend CLI currently provides `apex-mm bench-exchange`. Its measured,
+synthetic workloads and replay semantics are documented in
+[EXCHANGE](docs/EXCHANGE.md). Insider and portfolio commands are not yet implemented.
+
 On Windows, use Python 3.12 and a repository-local virtual environment. After
 installing `.[dev]` (with the CPU PyTorch index if desired), prepend
 `.venv\Scripts` to PATH and run `make lint test`. GNU Make is included in the
