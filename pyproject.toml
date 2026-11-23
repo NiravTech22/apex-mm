@@ -10,7 +10,7 @@ requires-python = ">=3.12,<3.13"
 dependencies = ["numpy>=1.26,<3","pandas>=2.2,<4","scipy>=1.12,<2","torch>=2.3,<3","gymnasium>=1.0,<2","stable-baselines3>=2.5,<3","matplotlib>=3.8,<4","plotly>=5,<7","streamlit>=1.40,<2","tensorboard>=2.16,<3","PyYAML>=6,<7","requests>=2.32,<3","snaptrade-python-sdk==13.4.8","ib_async==2.1.0"]
 
 [project.optional-dependencies]
-dev = ["pytest>=8","ruff>=0.9"]
+dev = ["pytest>=8","ruff>=0.9", "hypothesis>=6,<7", "gnumake==4.4.1; sys_platform == 'win32'"]
 
 [tool.setuptools.packages.find]
 where = ["src"]

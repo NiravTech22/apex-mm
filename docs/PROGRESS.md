@@ -1,5 +1,49 @@
 # Development record
 
+## Backend-first master prompt: current acceptance status
+
+The sections below this update are historical records, not evidence that the
+new APEX acceptance gates pass. Current work began on Windows on 2026-11-23.
+
+Milestone 0 is in progress. Added `docs/ENVIRONMENT.md`, `docs/DECISIONS.md`,
+`.python-version`, and a Windows test launcher; corrected the POSIX Make target
+to clear ROS environment variables and disable pytest plugin autoload. Local
+tool caches are ignored. Python and dependency bootstrap evidence is under
+`artifacts/environment/`; no milestone is marked complete before actual
+`make lint test` output is recorded here.
+
+Observed bootstrap output:
+
+```text
+Successfully installed uv-0.13.9
+Installed Python 3.12.16 in 11.22s
+Using CPython 3.12.16
+Creating virtual environment at: .venv
+```
+
+Current limitations: SEC probe returned HTTP 403 (live ingestion pending).
+System Torch reports `2.15.0+cpu`, CUDA false; project Torch verification is
+pending. The existing exchange has no append-only command log, and its current
+randomized test uses one seed, not the required independent sequence coverage.
+The existing simulator cash ledger uses floats. These are outstanding gates,
+not validated capabilities. No new training or dashboard work has started.
+
+Milestone 0 acceptance completed on this host. Actual `make lint test` output
+is saved in `artifacts/environment/make-lint-test.txt`:
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+.venv/Scripts/python.exe scripts/run_tests.py
+..............................................                           [100%]
+46 passed in 99.37s (0:01:39)
+```
+
+`uv pip check --python .venv/Scripts/python.exe` reported all 86 installed
+packages compatible. Project Torch is CPU-only, as captured in `torch.json`.
+The existing PPO unit test exercised a tiny CPU save/reload run as part of the
+full suite; no research training was launched. Next is Milestone 1.
+
 | Phase | Acceptance check |
 |---|---|
 | Exchange | FIFO, amendments, conservation and deterministic randomized replay |

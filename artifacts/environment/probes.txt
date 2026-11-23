@@ -1,0 +1,65 @@
+﻿2026-11-23T13:21:56.3915844-05:00
+
+Major  Minor  Build  Revision
+-----  -----  -----  --------
+5      1      26100  9818    
+Python 3.12.16
+uv 0.13.9 (6b2d39dcc 2026-11-17 x86_64-pc-windows-msvc)
+Mon Nov 23 13:22:25 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 616.92                 KMD Version: 616.92        CUDA UMD Version: 13.4     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                  Driver-Model | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA GeForce RTX 3050 ...  WDDM  |   00000000:01:00.0 Off |                  N/A |
+| N/A   44C    P8              4W /   30W |     203MiB /   4096MiB |      3%      Default |
+|                                         |                        |                  N/A |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|    0   N/A  N/A            6608    C+G   ...Browser\Application\brave.exe      N/A      |
+|    0   N/A  N/A           25212    C+G   ...Browser\Application\brave.exe      N/A      |
+|    0   N/A  N/A           28984    C+G   ...m Files (x86)\Steam\steam.exe      N/A      |
++-----------------------------------------------------------------------------------------+
+
+Caption                : Microsoft Windows 11 Home
+TotalVisibleMemorySize : 16473596
+FreePhysicalMemory     : 4481420
+
+
+Used : 263324860416
+Free : 247592415232
+
+curl.exe :   % Total    % Received % Xferd  Average Speed  Time    Time    Time   Current
+At line:2 char:275
++ ... ject Used,Free; curl.exe -I --max-time 15 https://www.sec.gov } *>&1  ...
++                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (  % Total    % ... Time   Current:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+                                 Dload  Upload  Total   Spent   Left   Speed
+
+  0      0   0      0   0      0      0      0                              0
+  0   1924   0      0   0      0      0      0                              0
+  0   1924   0      0   0      0      0      0                              0
+  0   1924   0      0   0      0      0      0                              0
+HTTP/1.1 403 Forbidden
+Server: AkamaiGHost
+Mime-Version: 1.0
+Content-Length: 1924
+Cache-control: no-cache, no-store, must-revalidate
+Pragma: no-cache
+Expires: 0
+Content-Type: text/html
+Date: Mon, 23 Nov 2026 18:22:27 GMT
+Connection: keep-alive
+Strict-Transport-Security: max-age=31536000 ; includeSubDomains ; preload
+
+
+

@@ -8,6 +8,16 @@ APEX-MM is a Python 3.12 research platform for testing market-making policies in
 
 ## Run locally
 
+The backend-first expansion is tracked in [PROGRESS](docs/PROGRESS.md). The
+historical study below does not establish the new acceptance gates.
+
+On Windows, use Python 3.12 and a repository-local virtual environment. After
+installing `.[dev]` (with the CPU PyTorch index if desired), prepend
+`.venv\Scripts` to PATH and run `make lint test`. GNU Make is included in the
+Windows development dependencies. Tests clear `PYTHONPATH` and
+`AMENT_PREFIX_PATH` and disable automatic pytest plugin loading on both hosts.
+See [current environment verification](docs/ENVIRONMENT.md).
+
 From the repository root on Ubuntu 24.04 with Python 3.12 and its venv module installed:
 
 ```bash
