@@ -49,7 +49,7 @@ def train(out: Path, seed: int, overrides=None, resume=None, algorithm="ppo", pa
         "resume": str(resume or ""),
         "algorithm": algorithm,
     }
-    (out / "config.json").write_text(json.dumps(manifest, indent=2))
+    (out / "config.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     model = cls.load(resume, device=device) if resume else None
     completed = model.num_timesteps if model is not None else 0
     for stage, regime in enumerate(("stable", "mixed")):

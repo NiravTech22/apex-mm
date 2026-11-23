@@ -84,12 +84,14 @@ if __name__ == "__main__":
     buf = io.StringIO()
     pstats.Stats(profile, stream=buf).strip_dirs().sort_stats("cumulative").print_stats(20)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.with_suffix(".profile.txt").write_text(buf.getvalue().rstrip() + "\n")
+    args.output.with_suffix(".profile.txt").write_text(
+        buf.getvalue().rstrip() + "\n", encoding="utf-8"
+    )
     result = {
         "python": platform.python_version(),
         "platform": platform.platform(),
         "normal": measure(args.orders, False),
         "burst": measure(args.orders, True),
     }
-    args.output.write_text(json.dumps(result, indent=2))
+    args.output.write_text(json.dumps(result, indent=2), encoding="utf-8")
     print(json.dumps(result))

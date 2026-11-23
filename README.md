@@ -17,14 +17,23 @@ synthetic workloads and replay semantics are documented in
 provide CSV valuation and integrity-checked replay; see [PORTFOLIO](docs/PORTFOLIO.md).
 Insider signals, portfolio analytics, and the HTTP API remain pending.
 
+**Verified platform.** The current `make lint test` gate was run on Windows 11
+Home with Python 3.12.16 in a repository-local `uv` virtual environment, CPU
+PyTorch 2.15.0 ([environment record](docs/ENVIRONMENT.md)). The Ubuntu 24.04
+instructions below come from the original development host and have not been
+re-run for the current code; GitHub Actions is configured for `ubuntu-24.04`,
+but its results were not inspected from the development host.
+
 On Windows, use Python 3.12 and a repository-local virtual environment. After
 installing `.[dev]` (with the CPU PyTorch index if desired), prepend
 `.venv\Scripts` to PATH and run `make lint test`. GNU Make is included in the
 Windows development dependencies. Tests clear `PYTHONPATH` and
 `AMENT_PREFIX_PATH` and disable automatic pytest plugin loading on both hosts.
-See [current environment verification](docs/ENVIRONMENT.md).
+`make test` runs a 300-example Hypothesis profile for quick iteration;
+`make test-gate` runs the full 10,000-example gate and saves its output to
+`artifacts/gate/test-gate.txt`. Gate evidence always comes from `make test-gate`.
 
-From the repository root on Ubuntu 24.04 with Python 3.12 and its venv module installed:
+Historical Ubuntu 24.04 setup (Python 3.12 with its venv module):
 
 ```bash
 python3.12 -m venv .venv
@@ -103,14 +112,35 @@ Checkpoint resumption restores policy, optimizer and update count and starts fre
 
 ## Exchange benchmark
 
-The benchmark sends 50,000 deterministic limit orders per workload. The normal stream spans 41 prices. Bursts use five prices and batches of 128 immediately available orders. Service latency times individual in-process submissions. Burst completion latency starts at batch release. Memory is measured in a separate allocation-traced run including input orders, the exchange archive and executions. Measurements omit network transport and order generation from service timing.
+Current headline: `apex-mm bench-exchange --output artifacts/bench/exchange.json`
+on Windows 11, Python 3.12.16, at commit `3a1f452` (the exchange code has not
+changed since). Each workload sends 50,000 synthetic limit orders through the
+real matching book **including the accepted-command replay log**. Memory is the
+process-wide peak resident set size, sampled in the same process for both
+workloads, so the burst peak is not incremental. [Saved output](artifacts/bench/exchange.json) · [method](docs/EXCHANGE.md)
 
-| Workload | Orders/s | Service p50 / p95 / p99 (µs) | Peak traced allocation |
+| Workload | Orders/s | Service p50 / p95 / p99 (µs) | Peak process RSS |
+|---|---:|---:|---:|
+| Normal | 65,371 | 13.0 / 24.3 / 39.4 | 79.5 MB |
+| Burst | 65,226 | 12.9 / 25.1 / 42.0 | 96.2 MB |
+
+Burst batch-completion p99 was 2,866.8 µs. These are single-host development
+measurements, not production exchange performance.
+
+**History: pre-replay-log measurements (not comparable).** Before replay
+logging existed, `scripts/benchmark.py` on the original development host
+reported the table below. It measured a different code path (no command log),
+on a different host, and its memory column is Python *traced allocation*, not
+RSS. Do not compare either column with the current table.
+
+| Workload (pre-replay-log) | Orders/s | Service p50 / p95 / p99 (µs) | Peak traced allocation |
 |---|---:|---:|---:|
 | Normal | 315,257 | 1.28 / 5.57 / 7.47 | 16.1 MB |
 | Burst | 447,445 | 1.13 / 5.03 / 6.68 | 16.2 MB |
 
-Burst completion p99 was 333.23 µs. Profiling motivated eliminating duplicate best-price scans in midpoint reads. The same 12-session profile went from 379,712 calls to 331,029. The pure-Python matcher remains adequate for this experiment. These are single-host development measurements. [Initial results](docs/benchmark.json) · [Final results](docs/benchmark-optimized.json) · [Profile](docs/benchmark-optimized.profile.txt)
+That run's burst completion p99 was 333.23 µs; profiling motivated eliminating
+duplicate best-price scans in midpoint reads (379,712 to 331,029 calls on the
+same 12-session profile). [Initial results](docs/benchmark.json) · [Final results](docs/benchmark-optimized.json) · [Profile](docs/benchmark-optimized.profile.txt)
 
 ## Scope and limitations
 

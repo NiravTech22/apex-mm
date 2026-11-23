@@ -10,7 +10,7 @@ import pandas as pd
 def render(run: Path, destination: Path):
     frames = pd.read_csv(run / "summary.csv")
     tests = pd.read_csv(run / "paired.csv")
-    with (destination / "results.md").open("w") as doc:
+    with (destination / "results.md").open("w", encoding="utf-8") as doc:
         doc.write(
             "# Holdout results\n\nAll entries use independent sessions within each scenario. "
             "Amounts are ticks times units. Drawdown and peak inventory are session maxima averaged across seeds. "
@@ -28,7 +28,7 @@ def render(run: Path, destination: Path):
                 )
             doc.write("\n")
     results = destination / "results.md"
-    results.write_text(results.read_text().rstrip() + "\n")
+    results.write_text(results.read_text(encoding="utf-8").rstrip() + "\n", encoding="utf-8")
     d = tests[(tests.left == "ppo") & (tests.right == "as") & (tests.metric == "pnl")].sort_values(
         "delta"
     )

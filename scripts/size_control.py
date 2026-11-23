@@ -35,5 +35,5 @@ if __name__ == "__main__":
     p.add_argument("run", type=Path)
     args = p.parse_args()
     table = comparison(args.run)
-    table.to_csv(args.run / "size-control.csv", index=False)
+    table.to_csv(args.run / "size-control.csv", index=False, encoding="utf-8")
     print(table.round(2).to_string(index=False))

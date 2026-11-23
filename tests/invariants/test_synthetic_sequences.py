@@ -56,7 +56,8 @@ def synthetic_sequence(seed):
     return book.log_hash
 
 
-@settings(max_examples=10000, deadline=None, derandomize=True, database=None)
+# max_examples comes from the active profile in tests/conftest.py (gate = 10000).
+@settings(deadline=None, derandomize=True, database=None)
 @given(seed=st.integers(min_value=0, max_value=9999))
 def test_independent_seeded_sequences(seed):
     assert synthetic_sequence(seed) == synthetic_sequence(seed)

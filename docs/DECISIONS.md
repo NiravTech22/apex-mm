@@ -26,3 +26,9 @@
   Cache responses and limit requests conservatively, following the
   [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data).
   Successful documentation retrieval is not a live ingestion verification.
+- Registry artifact and snapshot paths are stored relative to the registry
+  database's directory, so the database plus its artifacts directory is the
+  portable unit. Legacy absolute paths are still read. `reproduce` dispatches
+  on run kind to registered handlers; kinds without a handler fail loudly.
+- `make test` uses a 300-example Hypothesis profile; acceptance evidence for
+  the 10,000-example gate must come from `make test-gate`, which saves output.

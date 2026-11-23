@@ -24,3 +24,12 @@ experiments/pilot/*
 .env.*
 private/
 .streamlit/secrets.toml
+# Runtime data: EDGAR response cache, downloaded datasets, SQLite stores.
+/data/
+/.cache/
+*.sqlite
+*.sqlite-journal
+*.sqlite-wal
+*.db
+# Committed evidence databases are force-added deliberately.
+!artifacts/core/apex.sqlite

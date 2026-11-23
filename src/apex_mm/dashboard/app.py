@@ -32,7 +32,7 @@ reference = Path("artifacts/reference")
 if run:
     import json
 
-    reference = Path(json.loads((run / "manifest.json").read_text())["reference"])
+    reference = Path(json.loads((run / "manifest.json").read_text(encoding="utf-8"))["reference"])
 
 
 @st.cache_resource

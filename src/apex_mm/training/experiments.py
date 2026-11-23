@@ -63,8 +63,8 @@ def research(out: Path, reference: Path, count: int):
                 if seed == 50000:
                     traces.extend([keys | h for h in env.history])
     data = pd.DataFrame(rows)
-    data.to_csv(out / "episodes.csv", index=False)
-    pd.DataFrame(traces).to_csv(out / "traces.csv", index=False)
+    data.to_csv(out / "episodes.csv", index=False, encoding="utf-8")
+    pd.DataFrame(traces).to_csv(out / "traces.csv", index=False, encoding="utf-8")
     summary = [
         dict(
             strategy=n,
@@ -78,7 +78,7 @@ def research(out: Path, reference: Path, count: int):
         )
         for (n, s), g in data.groupby(["strategy", "scenario"])
     ]
-    pd.DataFrame(summary).to_csv(out / "summary.csv", index=False)
+    pd.DataFrame(summary).to_csv(out / "summary.csv", index=False, encoding="utf-8")
     tests = []
     for s, g in data.groupby("scenario"):
         for l, r in [
@@ -113,7 +113,7 @@ def research(out: Path, reference: Path, count: int):
                     **paired(wide[left], wide[right]),
                 )
             )
-    pd.DataFrame(tests).to_csv(out / "paired.csv", index=False)
+    pd.DataFrame(tests).to_csv(out / "paired.csv", index=False, encoding="utf-8")
     manifest = {
         "reference": str(reference),
         "sha256": hashlib.sha256((reference / "policy.zip").read_bytes()).hexdigest(),
@@ -123,7 +123,7 @@ def research(out: Path, reference: Path, count: int):
         "count": count,
         "episodes": len(rows),
     }
-    (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
+    (out / "manifest.json").write_text(json.dumps(manifest, indent=2), encoding="utf-8")
     with sqlite3.connect(out.parent / "registry.sqlite") as db:
         db.execute("create table if not exists runs (path text primary key, manifest text)")
         db.execute("insert into runs values (?,?)", (out.name, json.dumps(manifest)))
