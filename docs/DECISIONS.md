@@ -13,3 +13,16 @@
   alerts; signal backtest; portfolio analytics; recommendations; API; simulator
   and accounting audit; PPO validation; stress studies and report; profiling.
   No new training or UI development before the relevant gates pass.
+- CSV valuation rounds the aggregate to cents after exact decimal multiplication.
+  Cost basis is total cost in the holding currency. Prices older than seven
+  calendar days are rejected. Missing FX is an error, never an assumed parity.
+- Initial reproduction supports valuation and verifies copied input hashes.
+  More run kinds must register their computation explicitly as they are built.
+- EDGAR implementation must obtain acceptance time separately from quarterly
+  rows: the [SEC dataset schema](https://www.sec.gov/files/insider_transactions_readme.pdf)
+  exposes filing dates, which are insufficient for intraday entry timing.
+  Do not substitute trade dates or midnight timestamps.
+- SEC access requires a configured descriptive User-Agent and contact address.
+  Cache responses and limit requests conservatively, following the
+  [SEC access guidance](https://www.sec.gov/search-filings/edgar-search-assistance/accessing-edgar-data).
+  Successful documentation retrieval is not a live ingestion verification.

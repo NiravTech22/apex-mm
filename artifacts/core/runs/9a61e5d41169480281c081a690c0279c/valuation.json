@@ -1,0 +1,27 @@
+{
+  "as_of": "2026-01-02",
+  "base_currency": "CAD",
+  "positions": [
+    {
+      "account_type": "TFSA",
+      "cost_basis": "75",
+      "currency": "CAD",
+      "fx": "1",
+      "price": "30.01",
+      "quantity": "3",
+      "symbol": "SYNCA",
+      "value": "90.03"
+    },
+    {
+      "account_type": "RRSP",
+      "cost_basis": "40",
+      "currency": "USD",
+      "fx": "1.35",
+      "price": "20.02",
+      "quantity": "2.5",
+      "symbol": "SYNUS",
+      "value": "67.56750"
+    }
+  ],
+  "value": "157.60"
+}

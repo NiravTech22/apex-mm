@@ -20,7 +20,7 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
-addopts = "-p hypothesis.extra.pytestplugin --hypothesis-show-statistics"
+addopts = "-p hypothesis.extra.pytestplugin --hypothesis-show-statistics --basetemp=artifacts/pytest-temp"
 
 [tool.ruff]
 line-length = 100

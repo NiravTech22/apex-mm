@@ -11,9 +11,11 @@ APEX-MM is a Python 3.12 research platform for testing market-making policies in
 The backend-first expansion is tracked in [PROGRESS](docs/PROGRESS.md). The
 historical study below does not establish the new acceptance gates.
 
-The backend CLI currently provides `apex-mm bench-exchange`. Its measured,
+The backend CLI provides `apex-mm bench-exchange`. Its measured,
 synthetic workloads and replay semantics are documented in
-[EXCHANGE](docs/EXCHANGE.md). Insider and portfolio commands are not yet implemented.
+[EXCHANGE](docs/EXCHANGE.md). `apex-mm portfolio import` and `apex-mm reproduce`
+provide CSV valuation and integrity-checked replay; see [PORTFOLIO](docs/PORTFOLIO.md).
+Insider signals, portfolio analytics, and the HTTP API remain pending.
 
 On Windows, use Python 3.12 and a repository-local virtual environment. After
 installing `.[dev]` (with the CPU PyTorch index if desired), prepend

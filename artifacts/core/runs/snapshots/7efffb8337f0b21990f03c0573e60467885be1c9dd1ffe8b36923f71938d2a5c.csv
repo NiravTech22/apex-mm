@@ -1,0 +1,3 @@
+symbol,quantity,cost_basis,currency,account_type
+SYNCA,3,75,CAD,TFSA
+SYNUS,2.5,40,USD,RRSP

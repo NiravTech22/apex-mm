@@ -77,6 +77,45 @@ peak RSS 79548416 bytes; burst throughput 65225.96426478141 orders/s, p99 servic
 Logging remains in-memory, and short generated sequences are not exhaustive.
 Next: Milestone 2, shared registry and CSV portfolio valuation.
 
+### Milestone 2: shared core and valuation passed
+
+Added SQLite run and holdings snapshots, YAML column mapping, validated CAD/USD
+holdings, offline price/FX provider and per-snapshot cache, exact decimal
+valuation, hashed input copies, and valuation reproduction. Commands:
+
+```text
+apex-mm portfolio import tests/fixtures/synthetic/synthetic_holdings.csv tests/fixtures/synthetic/synthetic_prices.csv tests/fixtures/synthetic/synthetic_fx.csv 2026-01-02 --db artifacts/core/apex.sqlite --artifacts artifacts/core/runs
+apex-mm reproduce 9a61e5d41169480281c081a690c0279c --db artifacts/core/apex.sqlite
+```
+
+Actual output is saved in `artifacts/core/import-output.json` and
+`reproduce-output.json`: run `9a61e5d41169480281c081a690c0279c`, value `157.60`
+CAD, reproduction `identical: true`. These are synthetic fixture results,
+not an investor portfolio. Raw calculation is covered by an analytic test.
+Tests also reject future/stale prices and tampered snapshot content.
+
+Final `make lint test` output, saved in `artifacts/core/milestone2-tests.txt`:
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+.venv/Scripts/python.exe scripts/run_tests.py
+...................................................                      [100%]
+============================ Hypothesis Statistics ============================
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+  - during generate phase (73.27 seconds):
+    - Typical runtimes: ~ 2-15 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+  - Stopped because settings.max_examples=10000
+51 passed in 92.66s (0:01:32)
+```
+
+An initial SQL insert placeholder mismatch failed acceptance and was corrected
+before the final run. Reproduction currently supports valuation only, uses
+local absolute snapshot paths, and does not restore source revisions. No
+network price provider, risk, optimization, or API is claimed yet. Test
+temporary files now stay under `artifacts/pytest-temp`. Next: Milestone 3.
+
 | Phase | Acceptance check |
 |---|---|
 | Exchange | FIFO, amendments, conservation and deterministic randomized replay |
