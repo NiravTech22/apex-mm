@@ -120,7 +120,7 @@ temporary files now stay under `artifacts/pytest-temp`. Next: Milestone 3.
 
 | Version | Scope | Status |
 |---|---|---|
-| v0.2 | Housekeeping H1–H9; M3 EDGAR Form 4 ingestion; M4 routine/opportunistic classification, clusters, scoring; M5 alerts; registry handlers for signal runs | In progress (this record) |
+| v0.2 | Housekeeping H1–H9; M3 EDGAR Form 4 ingestion; M4 routine/opportunistic classification, clusters, scoring; M5 alerts; registry handlers for signal runs | Gates passed on fixtures; live EDGAR verification pending |
 | v0.3 | Signal backtest (entry strictly after filing, costs, mid-cap buckets, bootstrap CIs, hold-out); portfolio analytics on holdings snapshots (returns, Ledoit–Wolf, VaR/CVaR, risk contributions, concentration, walk-forward optimizers vs baselines); holdings via read-only SnapTrade with CSV fallback; mid-cap recommendation engine with explanations | Not started |
 | v0.4 | FastAPI service and background jobs; integer cash ledger then re-run and compare the affected study; stream the exchange command log to disk; RL follow-ups (more than 16 evaluation seeds, matched quote sizes, CUDA training, Docker image); optional C++ matcher only if profiling justifies it | Not started |
 
@@ -332,6 +332,86 @@ tests/signals/test_clusters.py::test_score_terms_sum_to_total:
 Limitations: scoring weights are judgement-based defaults, not fitted or
 backtested (backtesting is v0.3). Liquidity is unknown unless a CSV is
 supplied. Routine classification has never been run on real multi-year data.
+
+### Milestone 5: alerts passed on fixtures
+
+Added `alerts/engine.py` (cluster-buy and informational held-name-selling
+rules, state-change decisions, persisted `alerts` and `alert_deliveries`
+tables, retry with backoff, quiet hours, dry-run isolation, daemon loop),
+`alerts/channels.py` (stdout, SMTP email, Slack webhook, ntfy; all
+configuration from environment variables), `alerts/runner.py` (ingest, detect,
+fire; recorded as `alerts.run`), `configs/alerts.yaml`, and the CLI commands
+`apex-mm alerts run [--dry-run]` and `apex-mm alerts daemon --interval 900`.
+No real channel was contacted: email, Slack and ntfy are tested with fake
+transports only.
+
+Gate commands (outputs in `artifacts/m5/`):
+
+```text
+apex-mm alerts run --dry-run --as-of 2026-03-31 --db artifacts/m5/apex.sqlite --from-dir tests/fixtures/synthetic/edgar/submissions
+apex-mm alerts run --dry-run --as-of 2026-03-31 --db artifacts/m5/apex.sqlite
+apex-mm alerts run --dry-run --as-of 2026-03-31 --db artifacts/m5/apex.sqlite --from-dir tests/fixtures/synthetic/edgar/extra
+```
+
+Run 1 printed exactly one alert (1,669 bytes, `run1.stdout.txt`):
+
+```text
+[APEX insider alert] NEW cluster buy SYNW: 4 insiders, $934,000.00
+Synthetic Widgets Corp (CIK 0009900001) | rule cluster-buy | as of 2026-04-01T03:59:59Z | window 30 days
+Research signal only. Not investment advice; no order is placed.
+Filings accepted 2026-03-03T22:05:00Z to 2026-03-20T21:30:00Z
+Score 6.9707 = breadth 1.3333 + seniority 1.8667 + dollar_size 1.2794 + relative_size 0.4913 + opportunistic_share 2.0000 + liquidity 0.0000
+Flags: liquidity unknown: no average daily dollar volume supplied
+Buyers:
+ - Doe Alex (ceo, officer, director; Chief Executive Officer), opportunistic, insufficient history: $250,000.00
+   trade 2026-03-02, accepted 2026-03-03T22:05:00Z: 10000 @ 25.00 = $250,000.00
+   https://www.sec.gov/Archives/edgar/data/9900001/000999999926000001/0009999999-26-000001-index.htm
+ ... (CFO, director, and 10% owner fund with its GP, each with trade, acceptance, amount and link)
+```
+
+Run 2 printed nothing (`run2.stdout.txt` is 0 bytes; stderr summary
+`"fired": 0`). Run 3, after one more qualifying filing, printed exactly one
+escalation:
+
+```text
+[APEX insider alert] ESCALATION cluster buy SYNW: 5 insiders, $1,015,000.00
+Score 7.6468 = breadth 1.6667 + seniority 2.0000 + dollar_size 1.2871 + relative_size 0.6930 + opportunistic_share 2.0000 + liquidity 0.0000
+Escalation: new members Kim Finley; new thresholds value>=1000000
+```
+
+Tests cover dedupe, escalation, restart safety (deferred deliveries sent by a
+fresh process without refiring), channel failure (recorded with attempts and
+error, retried next pass, abandoned after the total limit), quiet hours
+(push deferred, stdout printed), dry run sending nothing and keeping state
+separate from live, rule filters (watchlist, CEO/CFO, opportunistic-only,
+thresholds), the informational selling rule with its 10b5-1 label, secrets
+not echoed in channel errors, daemon heartbeat and capped backoff, and
+registry recording.
+
+`make lint test`: `All checks passed!`, `104 passed in 57.88s`.
+`make test-gate GATE_OUTPUT=artifacts/gate/m5-test-gate.txt`:
+
+```text
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+    - 10000 passing, 0 failing, and 0 invalid test cases
+tests/signals/test_clusters.py::test_score_terms_sum_to_total:
+    - 10000 passing, 0 failing, and 433 invalid test cases
+104 passed in 496.34s (0:08:16)
+```
+
+The gate's wall time varied from 228 s (M4) to 496 s here with no change to the
+gated tests; this host's load was not controlled.
+
+Limitations: no real SMTP server, Slack workspace or ntfy topic was used. The
+daemon has only been run in tests (`max_passes`), not as a long-lived process.
+Live polling depends on the unverified live EDGAR path.
+
+## v0.2 acceptance summary
+
+H1–H9, M3, M4 and M5 gates passed on this Windows host, each with a commit.
+**Live EDGAR ingestion verified: no** (2026-11-23): `APEX_SEC_USER_AGENT` is
+not configured, so no SEC request was sent. CI results are unverified. Next
+milestone: v0.3 signal backtest, after live ingestion is verified.
 
 | Phase | Acceptance check |
 |---|---|

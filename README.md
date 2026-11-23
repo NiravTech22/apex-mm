@@ -15,7 +15,25 @@ The backend CLI provides `apex-mm bench-exchange`. Its measured,
 synthetic workloads and replay semantics are documented in
 [EXCHANGE](docs/EXCHANGE.md). `apex-mm portfolio import` and `apex-mm reproduce`
 provide CSV valuation and integrity-checked replay; see [PORTFOLIO](docs/PORTFOLIO.md).
-Insider signals, portfolio analytics, and the HTTP API remain pending.
+Portfolio analytics and the HTTP API remain pending.
+
+**Insider signals (v0.2).** SEC Form 4 filings are ingested into SQLite, dated
+by SEC acceptance time, classified as routine or opportunistic, grouped into
+purchase clusters, scored with a term-by-term decomposition, and turned into
+alerts. Research output only: nothing places orders. **Live EDGAR ingestion
+verified: no (2026-11-23).** No `APEX_SEC_USER_AGENT` was configured, so every
+result so far comes from synthetic fixtures. See [SIGNALS](docs/SIGNALS.md).
+
+```bash
+export APEX_SEC_USER_AGENT="YourApp you@yourdomain"   # required for any SEC request
+apex-mm sec probe                                      # one request; prints the HTTP status
+apex-mm ingest edgar --since 2026-03-01 --live         # or --from-dataset PATH / --from-dir PATH
+apex-mm signals transactions --ticker SYNW
+apex-mm signals clusters --window 30 --min-insiders 3 --min-value 250000 --as-of 2026-03-31
+apex-mm alerts run --dry-run                           # one pass: ingest, detect, fire
+apex-mm alerts daemon --interval 900
+apex-mm reproduce <run_id>                             # valuation and signals clusters runs
+```
 
 **Verified platform.** The current `make lint test` gate was run on Windows 11
 Home with Python 3.12.16 in a repository-local `uv` virtual environment, CPU

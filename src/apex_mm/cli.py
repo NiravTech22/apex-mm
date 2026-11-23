@@ -16,6 +16,8 @@ ingest = typer.Typer(no_args_is_help=True, help="Load research data into the SQL
 app.add_typer(ingest, name="ingest")
 signals = typer.Typer(no_args_is_help=True, help="Insider-transaction research signals.")
 app.add_typer(signals, name="signals")
+alerts = typer.Typer(no_args_is_help=True, help="Insider alerts (research output only).")
+app.add_typer(alerts, name="alerts")
 DEFAULT_DB = Path("artifacts/apex.sqlite")
 DEFAULT_CACHE = Path("data/edgar-cache")
 
@@ -187,6 +189,88 @@ def signals_clusters(
     except (ValueError, OSError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     typer.echo(json.dumps(result, indent=2))
+
+
+def _alert_setup(config, dry_run, live, from_dir, from_dataset, cache_dir):
+    from apex_mm.alerts.channels import ChannelError, build_channels
+    from apex_mm.alerts.runner import load_alert_config
+    from apex_mm.data.providers.edgar import DatasetSource, DirectorySource, LiveFeedSource
+
+    try:
+        settings = load_alert_config(config)
+        channels = build_channels(settings, typer.echo)
+        if not dry_run:  # fail fast on missing secrets; dry runs never contact channels
+            for channel in channels.values():
+                channel.check()
+    except (ValueError, TypeError, OSError, ChannelError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if sum([live, from_dir is not None, from_dataset is not None]) > 1:
+        raise typer.BadParameter("choose at most one of --live, --from-dir, --from-dataset")
+    source = None
+    if live:
+        source = LiveFeedSource(_sec_client(cache_dir, 5.0))
+    elif from_dir is not None:
+        source = DirectorySource(from_dir)
+    elif from_dataset is not None:
+        source = DatasetSource(from_dataset)
+    return settings, channels, source
+
+
+ALERT_CONFIG = Path("configs/alerts.yaml")
+
+
+@alerts.command("run")
+def alerts_run(
+    dry_run: bool = typer.Option(False, "--dry-run", help="Print only; send nothing."),
+    as_of: Annotated[str | None, typer.Option(help="Default: now (UTC).")] = None,
+    config: Path = ALERT_CONFIG,
+    live: bool = typer.Option(False, "--live", help="Ingest the EDGAR feed first."),
+    from_dir: Annotated[Path | None, typer.Option(help="Ingest .txt submissions first.")] = None,
+    from_dataset: Annotated[Path | None, typer.Option(help="Ingest a data set first.")] = None,
+    holdings: Annotated[Path | None, typer.Option(help="Holdings CSV for selling rule.")] = None,
+    db: Path = DEFAULT_DB,
+    cache_dir: Path = DEFAULT_CACHE,
+):
+    """One pass: ingest (optional), detect, fire alerts on state changes."""
+    from apex_mm.alerts.runner import alerts_pass
+    from apex_mm.data.providers.edgar import SECAccessError
+    from apex_mm.signals.clusters import parse_as_of
+
+    settings, channels, source = _alert_setup(config, dry_run, live, from_dir, from_dataset,
+                                              cache_dir)
+    try:
+        result = alerts_pass(db, settings, parse_as_of(as_of) if as_of else None,
+                             dry_run=dry_run, channels=channels, source=source,
+                             holdings=holdings)
+    except (ValueError, OSError, SECAccessError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    summary = {k: result[k] for k in ("run_id", "mode", "as_of", "deliveries")}
+    typer.echo(json.dumps({**summary, "fired": len(result["fired"])}), err=True)
+
+
+@alerts.command("daemon")
+def alerts_daemon(
+    interval: float = typer.Option(900, min=60, help="Seconds between passes."),
+    dry_run: bool = typer.Option(False, "--dry-run"),
+    config: Path = ALERT_CONFIG,
+    live: bool = typer.Option(False, "--live"),
+    from_dir: Annotated[Path | None, typer.Option()] = None,
+    holdings: Annotated[Path | None, typer.Option()] = None,
+    max_passes: Annotated[int | None, typer.Option(min=1)] = None,
+    db: Path = DEFAULT_DB,
+    cache_dir: Path = DEFAULT_CACHE,
+):
+    """Poll loop with a heartbeat log line per pass and exponential backoff on errors."""
+    import logging
+
+    from apex_mm.alerts.engine import daemon
+    from apex_mm.alerts.runner import alerts_pass
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    settings, channels, source = _alert_setup(config, dry_run, live, from_dir, None, cache_dir)
+    daemon(lambda: alerts_pass(db, settings, None, dry_run=dry_run, channels=channels,
+                               source=source, holdings=holdings),
+           interval, max_passes=max_passes)
 
 
 if __name__ == "__main__":

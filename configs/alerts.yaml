@@ -1,0 +1,29 @@
+# Insider alert rules. Research output only: alerts never place orders.
+# Channel secrets come from environment variables only (see docs/SIGNALS.md#alerts).
+signals_config: configs/signals.yaml
+rules:
+  - name: cluster-buy
+    type: cluster_buy
+    window_days: 30
+    min_insiders: 3
+    min_value: 250000
+    require_ceo_cfo: true       # at least one member is CEO or CFO
+    opportunistic_only: false   # true: only opportunistic members count toward thresholds
+    watchlist: []               # tickers; empty means every issuer
+    value_tiers: [250000, 1000000, 5000000]  # crossing a higher tier escalates
+  - name: held-name-selling
+    type: holdings_selling      # informational: insider sales of tickers you hold
+    enabled: false              # needs --holdings (holdings CSV) to run
+    window_days: 30
+    min_value: 1000000
+channels:
+  stdout: {enabled: true}
+  email: {enabled: false}       # APEX_SMTP_HOST, APEX_SMTP_PORT, APEX_SMTP_USER, APEX_SMTP_PASSWORD,
+                                # APEX_ALERT_EMAIL_FROM, APEX_ALERT_EMAIL_TO
+  slack: {enabled: false}       # APEX_SLACK_WEBHOOK_URL
+  ntfy: {enabled: false}        # APEX_NTFY_URL (full topic URL), optional APEX_NTFY_TOKEN
+quiet_hours: null               # e.g. {start: "22:00", end: "07:00", timezone: "America/Toronto"}
+retry:
+  attempts: 3                   # per run, per channel
+  backoff_seconds: 2
+  max_total_attempts: 12        # then the delivery is marked abandoned

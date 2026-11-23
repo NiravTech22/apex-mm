@@ -1,0 +1,2 @@
+quarantined synthetic_12_malformed.txt from directory: malformed XML: no element found: line 34, column 78
+{"run_id": "e90888e5abc64f22801ec10504f01250", "mode": "dry_run", "as_of": "2026-04-01T03:59:59Z", "deliveries": {"sent": 0, "failed": 0, "deferred": 0, "dry_run": 1, "abandoned": 0}, "fired": 1}

@@ -63,3 +63,17 @@
   reproduction, even if it would not alter the as-of result.
 - Score terms are quantized half-up to 0.0001 before summing, so the reported
   decomposition is exact. Weights are unfitted defaults until v0.3 backtests.
+- Alert state is keyed by (mode, rule, issuer). An alert fires when a
+  cluster first qualifies, or when its members or crossed thresholds (value
+  tiers, CEO/CFO present) grow relative to the last alert in the same episode;
+  an episode ends when no member overlaps the last alert's members. Shrinking
+  or unchanged clusters never fire.
+- An alert and its pending deliveries commit in one transaction; delivery runs
+  afterwards and any pending, deferred or failed delivery is retried on later
+  passes until sent or abandoned (`max_total_attempts`). Dry-run alerts are a
+  separate state namespace and never contact push channels.
+- Quiet hours defer push channels only; stdout always prints. Channel
+  secrets come only from `APEX_*` environment variables, and error messages
+  never echo webhook URLs. Live runs check those variables before starting.
+- `opportunistic_only` counts only opportunistic members toward the rule's
+  insider and value thresholds; the alert still shows the whole cluster.

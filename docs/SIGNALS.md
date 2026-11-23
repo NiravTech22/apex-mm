@@ -98,6 +98,35 @@ Liquidity requires a point-in-time CSV (`--liquidity`, columns
 provider is bundled, so by default the term is 0 and the cluster carries the
 flag "liquidity unknown". Weights and caps are in `configs/signals.yaml`.
 
+## Alerts
+
+Rules live in `configs/alerts.yaml`:
+
+- `cluster_buy`: window, minimum insiders and value, `require_ceo_cfo`,
+  `opportunistic_only`, ticker `watchlist`, and `value_tiers` whose crossing
+  escalates.
+- `holdings_selling` (informational): open-market sales (code S) of tickers in
+  a holdings CSV (`--holdings`, the portfolio import format) above a value
+  threshold, labelled with any 10b5-1 flag.
+
+An alert fires once per state change (first qualification, a new member, or
+a new threshold) and never again for an unchanged cluster. Each alert gives
+the issuer, buyers with roles and titles, trade dates, acceptance times,
+amounts, the score decomposition and links to each SEC filing index.
+
+| Channel | Environment variables |
+|---|---|
+| stdout | none |
+| email (SMTP with STARTTLS) | `APEX_SMTP_HOST`, `APEX_SMTP_PORT` (default 587), `APEX_SMTP_USER`, `APEX_SMTP_PASSWORD`, `APEX_ALERT_EMAIL_FROM`, `APEX_ALERT_EMAIL_TO` |
+| Slack webhook | `APEX_SLACK_WEBHOOK_URL` |
+| ntfy | `APEX_NTFY_URL` (full https topic URL), optional `APEX_NTFY_TOKEN` |
+
+`apex-mm alerts run --dry-run` prints alerts and contacts nothing; its state
+is separate from live state. `apex-mm alerts daemon --interval 900` repeats
+the pass, logs one heartbeat line per pass and backs off exponentially (up
+to one hour) after errors. Failed deliveries are retried with backoff within a
+pass and again on later passes; nothing is lost on restart.
+
 ## Known limits
 
 - Form 4 is due within two business days of the trade, so disclosures lag
