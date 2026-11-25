@@ -1,0 +1,8 @@
+{
+  "run_id": "bf94f25ba9d04ea7a5de559268754f2c",
+  "kind": "portfolio.backtest",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "94d4430282bda623021d64013369a1a2cc0945396e8b6e624817dcb5833c668b"
+  }
+}

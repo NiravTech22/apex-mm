@@ -1,8 +1,8 @@
 # Portfolio snapshots and valuation
 
-The current slice imports long-only holdings and values them in CAD or USD.
-It does not yet estimate risk, optimize, backtest, or recommend trades.
-There is no brokerage connectivity in this pipeline.
+The valuation slice imports long-only holdings and values them in CAD or USD.
+v0.3 adds holdings snapshots (CSV or read-only SnapTrade positions) and
+analytics on them; see "Analytics (v0.3)" below. Nothing places orders.
 
 CSV columns: `symbol,quantity,cost_basis,currency,account_type`. Cost basis is
 the total historical cost in the holding's currency, not per-share cost.
@@ -43,3 +43,23 @@ apex-mm reproduce <returned-run-id> --db artifacts/core/apex.sqlite
 All bundled holdings and prices are explicitly synthetic. No live price or
 fundamentals provider has been verified. Risk and optimization estimators will
 require separate adjusted-return and point-in-time fundamentals contracts.
+
+## Analytics (v0.3)
+
+```bash
+apex-mm portfolio snapshot --csv holdings.csv --as-of 2026-10-30 --base-currency CAD
+apex-mm portfolio snapshot --snaptrade      # APEX_SNAPTRADE_CLIENT_ID / APEX_SNAPTRADE_CONSUMER_KEY
+apex-mm portfolio risk --snapshot <id>      # vol, beta, VaR/CVaR, contributions, concentration
+apex-mm portfolio optimize --snapshot <id>  # min variance, risk parity, mean-variance (+ gated BL)
+apex-mm portfolio backtest --snapshot <id>  # walk-forward vs equal weight and the benchmark
+apex-mm reproduce <run_id>
+```
+
+Inputs are the daily bar cache (`data/prices/daily`, see `apex-mm prices
+fetch`), including a `USDCAD` series, and `data/reference/securities.csv`
+(`ticker,sector,exchange`). Settings are in `configs/portfolio.yaml`; methods
+and choices are in `docs/DECISIONS.md` (M7). Every run stores its snapshot id,
+the bar cache hash and a copy of the securities file; `reproduce` recomputes
+and fails if any of them changed. Weights are illustrative research output,
+not orders or position sizes. Only synthetic inputs have been run so far
+(`artifacts/m7/`); real holdings and real bars are pending credentials.

@@ -78,6 +78,88 @@ def portfolio_import(
     typer.echo(json.dumps(result, indent=2))
 
 
+@portfolio.command("snapshot")
+def portfolio_snapshot(
+    csv_path: Annotated[Path | None, typer.Option("--csv", help="Holdings CSV.")] = None,
+    snaptrade: bool = typer.Option(False, "--snaptrade", help="Pull positions (read-only)."),
+    as_of: Annotated[str | None, typer.Option(help="YYYY-MM-DD; default today.")] = None,
+    base_currency: str = "CAD",
+    mapping: Path | None = None,
+    db: Path = DEFAULT_DB,
+):
+    """Record a holdings snapshot from CSV or the read-only SnapTrade positions endpoint."""
+    import os
+
+    from apex_mm.core.config import load_config
+    from apex_mm.portfolio.snapshot import record_snapshot, snapshot_from_snaptrade
+
+    day = date.fromisoformat(as_of) if as_of else date.today()
+    if snaptrade == (csv_path is not None):
+        raise typer.BadParameter("choose exactly one of --csv or --snaptrade")
+    try:
+        if csv_path is not None:
+            result = record_snapshot(db, csv_path, day, base_currency,
+                                     {"kind": "csv", "file": csv_path.name}, load_config(mapping))
+        else:
+            from apex_mm.accounts.providers import ProviderError, accounts, personal_client
+
+            client_id = os.environ.get("APEX_SNAPTRADE_CLIENT_ID")
+            consumer_key = os.environ.get("APEX_SNAPTRADE_CONSUMER_KEY")
+            if not client_id or not consumer_key:
+                raise ValueError("set APEX_SNAPTRADE_CLIENT_ID and APEX_SNAPTRADE_CONSUMER_KEY")
+            client = personal_client(client_id, consumer_key)
+            try:
+                result = snapshot_from_snaptrade(db, client, accounts(client), day, base_currency,
+                                                 Path(db).parent / "snaptrade")
+            except ProviderError as exc:
+                raise ValueError(str(exc)) from exc
+    except (ValueError, TypeError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
+
+
+def _analysis(kind, snapshot, config, bars, securities, as_of, db):
+    from apex_mm.core.config import load_config
+    from apex_mm.portfolio.analytics_run import run_analysis
+
+    try:
+        result = run_analysis(db, kind, snapshot, load_config(config), bars, securities, as_of)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps({k: v for k, v in result.items() if k != "result"}
+                          | {"result": result["result"]}, indent=2, default=float))
+
+
+PORTFOLIO_CONFIG = Path("configs/portfolio.yaml")
+
+
+@portfolio.command("risk")
+def portfolio_risk(snapshot: str = typer.Option(...), config: Path = PORTFOLIO_CONFIG,
+                   bars: Path = Path("data/prices/daily"),
+                   securities: Path = Path("data/reference/securities.csv"),
+                   as_of: str | None = None, db: Path = DEFAULT_DB):
+    """Volatility, beta, VaR/CVaR, risk contributions, concentration, sectors, drawdowns."""
+    _analysis("portfolio.risk", snapshot, config, bars, securities, as_of, db)
+
+
+@portfolio.command("optimize")
+def portfolio_optimize(snapshot: str = typer.Option(...), config: Path = PORTFOLIO_CONFIG,
+                       bars: Path = Path("data/prices/daily"),
+                       securities: Path = Path("data/reference/securities.csv"),
+                       as_of: str | None = None, db: Path = DEFAULT_DB):
+    """Long-only illustrative allocations with turnover and cost; never orders."""
+    _analysis("portfolio.optimize", snapshot, config, bars, securities, as_of, db)
+
+
+@portfolio.command("backtest")
+def portfolio_backtest(snapshot: str = typer.Option(...), config: Path = PORTFOLIO_CONFIG,
+                       bars: Path = Path("data/prices/daily"),
+                       securities: Path = Path("data/reference/securities.csv"),
+                       as_of: str | None = None, db: Path = DEFAULT_DB):
+    """Walk-forward comparison of the optimizers with equal weight and the benchmark."""
+    _analysis("portfolio.backtest", snapshot, config, bars, securities, as_of, db)
+
+
 @app.command("reproduce")
 def reproduce_run(run_id: str, db: Path = Path("artifacts/apex.sqlite")):
     """Verify a supported saved run using its hashed input snapshots."""

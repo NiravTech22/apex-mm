@@ -1,0 +1,8 @@
+{
+  "run_id": "9c2c23833d8a48f7b0b0cbd0c9cbdd0c",
+  "kind": "portfolio.optimize",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "0bef55aeca03c944f55a86026f94458b7cd1752ee811f60aef2d9b9adeb8dc2f"
+  }
+}

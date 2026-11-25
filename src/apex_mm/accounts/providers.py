@@ -91,6 +91,24 @@ def orders(client, account: str, days: int):
     return rows, (data.get("data_freshness") or {}).get("as_of")
 
 
+def positions(client, account: str) -> tuple[list[dict], str | None]:
+    """Read-only positions for one account: symbol, units, per-unit cost basis, currency."""
+    data = _request(client.account_information.get_all_account_positions, account_id=account)
+    rows = []
+    for p in data.get("results") or []:
+        asset = p.get("instrument") or {}
+        rows.append({
+            "symbol": asset.get("raw_symbol") or asset.get("symbol"),
+            "listing": asset.get("exchange"),
+            "kind": asset.get("kind"),
+            "units": p.get("units"),
+            "unit_cost": p.get("cost_basis"),
+            "currency": p.get("currency") or asset.get("currency"),
+            "cash_equivalent": bool(p.get("cash_equivalent")),
+        })
+    return rows, (data.get("data_freshness") or {}).get("as_of")
+
+
 US_LISTINGS = {"XNYS", "XNAS", "ARCX", "XASE", "BATS", "IEXG"}
 
 

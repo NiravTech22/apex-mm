@@ -1,0 +1,25 @@
+# Portfolio analytics (M7). Research output only: weights are illustrative, never orders.
+base_currency: CAD          # default; a snapshot's own base currency is used unless set here
+benchmark: IJH              # beta reference (adjusted, converted to base currency)
+benchmark_currency: USD
+calendar: IJH               # trading calendar for the estimation window
+estimation_window: 252      # trading days ending on the snapshot date
+covariance: ledoit_wolf     # ledoit_wolf | ewma | sample
+ewma_lambda: 0.94
+min_coverage: 0.9           # each asset needs returns on 90% of window days
+suspect_move: 0.5           # |daily local return| above this is flagged as a corporate action
+var_confidence: [0.95, 0.99]
+monte_carlo_draws: 100000
+seed: 7
+top_n: 5
+correlation_threshold: 0.5  # average-linkage clusters of assets correlated >= 0.5
+optimizer:
+  max_weight: 0.25
+  risk_aversion: 4.0
+  cost_bps: 10
+  black_litterman: {tau: 0.05, delta: 2.5, confidence: 0.5, view_cap_annual: 0.08}
+walk_forward:
+  window: 252
+  rebalance_days: 21
+  cost_bps: 10
+  history_days: 1260

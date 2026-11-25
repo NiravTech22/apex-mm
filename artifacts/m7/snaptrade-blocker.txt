@@ -1,0 +1,7 @@
+$ apex-mm portfolio snapshot --snaptrade
+Usage: apex-mm portfolio snapshot [OPTIONS]
+Try 'apex-mm portfolio snapshot --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: set APEX_SNAPTRADE_CLIENT_ID and APEX_SNAPTRADE_CONSUMER_KEY |
++-----------------------------------------------------------------------------+
+exit=2

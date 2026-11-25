@@ -24,6 +24,7 @@ from apex_mm.portfolio.holdings import read_holdings, value_holdings
 HANDLER_MODULES: tuple[str, ...] = (
     "apex_mm.signals.pipeline",
     "apex_mm.signals.backtest_run",
+    "apex_mm.portfolio.analytics_run",
 )
 REPRODUCERS: dict[str, Callable[[Path, dict], dict]] = {}
 

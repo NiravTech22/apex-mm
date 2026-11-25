@@ -1,0 +1,8 @@
+{
+  "run_id": "9ff89be6e9d34c30af82e0b03170b6e5",
+  "kind": "portfolio.risk",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "d3ce67d84a4c2f448036351092d058bad2b96ef670ce0876dd5725863adefead"
+  }
+}

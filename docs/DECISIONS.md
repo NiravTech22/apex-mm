@@ -140,3 +140,42 @@
   `dei:EntityCommonStockSharesOutstanding`, fallback
   `us-gaap:CommonStockSharesOutstanding`, dated by `filed`, not period end)
   times the latest raw close on or before the day, at most seven days stale.
+- M7 holdings: `portfolio snapshot --csv` and `--snaptrade` both write a
+  canonical holdings CSV into the content-addressed snapshot store and a row
+  in `holdings_snapshots` (run kind `portfolio.snapshot`); analytics take that
+  snapshot id. SnapTrade uses only `get_all_account_positions` (read-only);
+  credentials come from `APEX_SNAPTRADE_CLIENT_ID` and
+  `APEX_SNAPTRADE_CONSUMER_KEY`. Cash equivalents, non-equity instruments,
+  short or empty positions and currencies other than CAD/USD are skipped and
+  listed. The account type is parsed from the account label (TFSA, RRSP, …;
+  margin/cash/individual → taxable; otherwise other). Cost basis is SnapTrade's
+  per-unit book price times units.
+- M7 returns: adjusted closes converted to the base currency with `USDCAD`
+  (CAD per USD; reciprocal for a USD base) on the same day; a missing price or
+  FX leaves that day empty and the next return spans the gap; assets below
+  90% coverage are an error; remaining incomplete rows are dropped and counted.
+  Moves beyond ±50% in local currency are listed as suspected unadjusted
+  corporate actions. Positions are aggregated by symbol across accounts and
+  valued with raw closes at most seven days old.
+- M7 estimators: Ledoit–Wolf (2004) toward a scaled identity, the
+  scikit-learn formula, verified against an independent loop implementation;
+  EWMA λ = 0.94 as an option; window 252 trading days ending on the snapshot
+  date. VaR/CVaR are one-day, 95% and 99%: historical (current weights applied
+  to window returns), parametric normal (shrunk covariance, sample mean) and
+  Monte Carlo (100,000 seeded multivariate-normal draws). Beta is the OLS
+  slope on the benchmark's base-currency returns. Correlation clusters are
+  average-linkage groups at correlation 0.5.
+- M7 optimizers: long-only, cap 25%, fully invested; SLSQP with analytic
+  gradients. Risk parity solves Spinu's convex problem, falling back to a
+  capped least-squares fit of the contributions when the cap binds (reported).
+  Expected returns are Bayes–Stein shrunk (Jorion 1986) toward the
+  minimum-variance mean. Black–Litterman uses the current weights as the
+  reference, τ 0.05, δ 2.5, confidence 0.5, and only absolute views on held
+  tickers with an active cluster, each view = the primary holdout mean
+  annualised and clipped to ±8%. It runs only when the latest non-synthetic
+  backtest with a holdout evaluation supports the signal; otherwise the output
+  says why. The gate decision is stored with the run so reproduction is stable.
+- M7 walk-forward: window 252, rebalance every 21 trading days, cost 10 bps
+  of the traded fraction, history 1,260 days; weights at t use rows before t
+  only. The asset list is today's holdings, so asset selection is not free of
+  hindsight; the output says so.
