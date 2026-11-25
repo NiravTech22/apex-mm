@@ -186,3 +186,21 @@
   float attributes remain as single conversions, so observations, rewards
   and metrics keep their units. Archived artifacts are never edited; the
   re-run lives in `experiments/integer-ledger-2026-11-25/`.
+- M9 universe: market cap (M6 definition) in [USD 2B, 10B), 20-day average
+  dollar volume ≥ USD 5M from raw close × volume on or before the as-of date,
+  exchange in {XNYS, XNAS, ARCX, XASE, BATS}, current holdings excluded by
+  default. Every excluded cluster is listed with its reasons.
+- M9 ranking: cluster score (M4) minus a portfolio-fit penalty at one fixed
+  illustrative weight (5%) for every candidate: 2 × the candidate's share of
+  portfolio risk after adding it + 2 × its sector's weight after adding it +
+  2 × max over holdings of correlation × (holding weight / largest weight).
+  The fit uses the sample covariance over 252 days so the existing holdings'
+  block, and hence the "before" volatility, is identical for every candidate.
+  Without a holdings snapshot no fit is applied and the output says so. The
+  penalty weights are unfitted judgement, like the M4 score weights.
+- M9 evidence: the latest non-synthetic `signals.backtest` run is attached
+  and pinned to the recommendation run, so reproduction never picks up later
+  evidence. No real run → every candidate and the banner say UNVALIDATED; a
+  real run without a holdout evaluation is also UNVALIDATED; an evaluated
+  holdout without support puts a WARNING at the top. Synthetic backtests never
+  count. The disclaimer is always the first line.

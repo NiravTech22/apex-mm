@@ -127,6 +127,17 @@ the pass, logs one heartbeat line per pass and backs off exponentially (up
 to one hour) after errors. Failed deliveries are retried with backoff within a
 pass and again on later passes; nothing is lost on restart.
 
+## Backtest and recommendations (v0.3)
+
+`apex-mm signals backtest` replays the cluster rule filing by filing and
+measures open-to-open returns after SEC acceptance against a benchmark,
+matched placebo peers and random-date permutations, with month-clustered
+statistics and a holdout evaluated once per frozen configuration
+(`configs/backtest.yaml`, `docs/SIGNAL_BACKTEST.md`). `apex-mm recommend`
+ranks mid-cap clusters, adjusts for portfolio fit and attaches the latest real
+backtest evidence; without it every ranking is labeled UNVALIDATED
+(`configs/recommend.yaml`). Methods are in `docs/DECISIONS.md` (v0.3).
+
 ## Known limits
 
 - Form 4 is due within two business days of the trade, so disclosures lag

@@ -17,7 +17,7 @@ The backend CLI provides `apex-mm bench-exchange`. Its measured,
 synthetic workloads and replay semantics are documented in
 [EXCHANGE](docs/EXCHANGE.md). `apex-mm portfolio import` and `apex-mm reproduce`
 provide CSV valuation and integrity-checked replay; see [PORTFOLIO](docs/PORTFOLIO.md).
-Portfolio analytics and the HTTP API remain pending.
+Portfolio analytics (v0.3) run on holdings snapshots; the HTTP API remains pending (v0.4).
 
 **Insider signals (v0.2).** SEC Form 4 filings are ingested into SQLite, dated
 by SEC acceptance time, classified as routine or opportunistic, grouped into
@@ -25,6 +25,18 @@ purchase clusters, scored with a term-by-term decomposition, and turned into
 alerts. Research output only: nothing places orders. **Live EDGAR ingestion
 verified: no (2026-11-23).** No `APEX_SEC_USER_AGENT` was configured, so every
 result so far comes from synthetic fixtures. See [SIGNALS](docs/SIGNALS.md).
+
+**v0.3 (2026-11-25).** Added an event-study backtest of insider clusters
+(`apex-mm signals backtest`), portfolio analytics on holdings snapshots
+(`apex-mm portfolio risk|optimize|backtest`), and research candidates
+(`apex-mm recommend`). **Real-data backtest: pending.** No SEC or price-vendor
+credentials were available, so there is no measured result about insider
+trading. On synthetic known-answer worlds, a planted +4.08% 21-day effect was
+recovered as +4.22% [+3.10%, +5.34%]. Null worlds rejected at 6.5% (400 seeds,
+nominal 5%), and the look-ahead trap showed a fake +5.08% edge only when events
+were dated by trade date ([report](docs/SIGNAL_BACKTEST.md),
+[record](docs/PROGRESS.md)). Every recommendation is labeled UNVALIDATED until
+a real holdout exists.
 
 ```bash
 export APEX_SEC_USER_AGENT="YourApp you@yourdomain"   # required for any SEC request

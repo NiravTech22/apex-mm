@@ -1,0 +1,12 @@
+$ apex-mm recommend --top 10 --as-of 2026-11-24
+Usage: apex-mm recommend [OPTIONS]
+Try 'apex-mm recommend --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: recommendations blocked: insider store                       |
+| artifacts\m9\real.sqlite has no Form 4 filings (live SEC access needs       |
+| APEX_SEC_USER_AGENT); no cached daily bars in data\prices\daily (apex-mm    |
+| prices fetch needs APCA_API_KEY_ID/APCA_API_SECRET_KEY); securities file    |
+| missing: data\reference\securities.csv; shares file missing:                |
+| data\reference\shares.csv                                                   |
++-----------------------------------------------------------------------------+
+exit=2

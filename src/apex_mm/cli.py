@@ -346,6 +346,35 @@ def signals_backtest_report(
     typer.echo(json.dumps({"run_id": run_id, "report": output.as_posix()}))
 
 
+@app.command("recommend")
+def recommend_command(
+    as_of: str = typer.Option(..., help="YYYY-MM-DD (end of day, New York)."),
+    top: int = typer.Option(10, min=1),
+    config: Path = Path("configs/recommend.yaml"),
+    snapshot: Annotated[str | None, typer.Option(help="Holdings snapshot for portfolio fit.")] = None,
+    bars: Path = Path("data/prices/daily"),
+    securities: Path = Path("data/reference/securities.csv"),
+    shares: Annotated[Path | None, typer.Option()] = Path("data/reference/shares.csv"),
+    db: Path = DEFAULT_DB,
+    text: bool = typer.Option(True, "--text/--json", help="Readable text (default) or JSON."),
+):
+    """Research candidates from insider clusters with evidence labels. Not advice; no orders."""
+    from apex_mm.core.config import load_config
+    from apex_mm.signals.recommend import render_text, run_recommend
+
+    try:
+        overrides = load_config(config) if config.exists() else {}
+        overrides["top"] = top
+        result = run_recommend(db, date.fromisoformat(as_of), overrides, bars, securities,
+                               shares, snapshot)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if text:
+        typer.echo(render_text(result["result"]) + f"run {result['run_id']}")
+    else:
+        typer.echo(json.dumps(result, indent=2, default=float))
+
+
 prices = typer.Typer(no_args_is_help=True, help="Daily bar cache (market data, read-only).")
 app.add_typer(prices, name="prices")
 

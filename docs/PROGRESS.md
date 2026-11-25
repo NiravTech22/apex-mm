@@ -121,8 +121,8 @@ temporary files now stay under `artifacts/pytest-temp`. Next: Milestone 3.
 | Version | Scope | Status |
 |---|---|---|
 | v0.2 | Housekeeping H1–H9; M3 EDGAR Form 4 ingestion; M4 routine/opportunistic classification, clusters, scoring; M5 alerts; registry handlers for signal runs | Gates passed on fixtures; live EDGAR verification pending |
-| v0.3 | Signal backtest (entry strictly after filing, costs, mid-cap buckets, bootstrap CIs, hold-out); portfolio analytics on holdings snapshots (returns, Ledoit–Wolf, VaR/CVaR, risk contributions, concentration, walk-forward optimizers vs baselines); holdings via read-only SnapTrade with CSV fallback; mid-cap recommendation engine with explanations | Not started |
-| v0.4 | FastAPI service and background jobs; integer cash ledger then re-run and compare the affected study; stream the exchange command log to disk; RL follow-ups (more than 16 evaluation seeds, matched quote sizes, CUDA training, Docker image); optional C++ matcher only if profiling justifies it | Not started |
+| v0.3 | Signal backtest (entry strictly after filing, costs, mid-cap buckets, bootstrap CIs, hold-out); portfolio analytics on holdings snapshots (returns, Ledoit–Wolf, VaR/CVaR, risk contributions, concentration, walk-forward optimizers vs baselines); holdings via read-only SnapTrade with CSV fallback; mid-cap recommendation engine with explanations | M6–M9 gates passed on synthetic data; integer ledger re-check done; real-data backtest, holdings and recommendations pending credentials (2026-11-25) |
+| v0.4 | FastAPI service and background jobs; stream the exchange command log to disk; RL follow-ups (more than 16 evaluation seeds, matched quote sizes, CUDA training, Docker image); optional C++ matcher only if profiling justifies it | Not started |
 
 ## v0.2 housekeeping (H1–H9)
 
@@ -698,3 +698,77 @@ tests/invariants/test_integer_ledger.py::test_cash_identity_equity_reconciliatio
     - 10000 passing, 0 failing, and 925 invalid test cases
 160 passed in 236.41s (0:03:56)
 ```
+
+### Milestone 9: recommendations passed on synthetic inputs (real data pending)
+
+**Real-data recommendations: pending** (`artifacts/m9/real-data-blocker.txt`):
+
+```text
+$ apex-mm recommend --top 10 --as-of 2026-11-24
+| Invalid value: recommendations blocked: insider store                       |
+| artifacts\m9\real.sqlite has no Form 4 filings (live SEC access needs       |
+| APEX_SEC_USER_AGENT); no cached daily bars in data\prices\daily (apex-mm    |
+| prices fetch needs APCA_API_KEY_ID/APCA_API_SECRET_KEY); securities file    |
+| missing: data\reference\securities.csv; shares file missing:                |
+| data\reference\shares.csv                                                   |
+exit=2
+```
+
+Added `signals/recommend.py` (universe, fit adjustment, explanation objects,
+evidence labels, text rendering, `signals.recommend` run and reproducer),
+`configs/recommend.yaml`, `apex-mm recommend --top N --as-of DATE`
+(`--snapshot` for portfolio fit, `--json` for JSON) and
+`scripts/m9_synthetic_inputs.py`.
+
+Gate run on SYNTHETIC filings, bars and holdings (`artifacts/m9/`):
+
+```text
+apex-mm recommend --as-of 2026-09-30 --top 10 --config artifacts/m9/recommend-synthetic.yaml --snapshot <id> --bars artifacts/m9/synthetic/bars --securities artifacts/m9/synthetic/securities.csv --shares artifacts/m9/synthetic/shares.csv --db artifacts/m9/synthetic/apex.sqlite
+!! Research output only, not investment advice. Rankings are hypotheses for further research; ...
+!! UNVALIDATED: no completed real-data signal backtest exists; this ranking has no historical evidence behind it.
+1. MIDB Synthetic MIDB [unvalidated] cluster score 5.9842, fit-adjusted 5.7596
+   what-if at an illustrative 5%: vol 0.1210 -> 0.1155; risk share 0.007; closest holding HOLD2 (corr 0.11)
+2. MIDA Synthetic MIDA [unvalidated] cluster score 5.9842, fit-adjusted 2.5041
+   what-if at an illustrative 5%: vol 0.1210 -> 0.1221; risk share 0.059; closest holding HOLD1 (corr 0.99)
+excluded: BIGC market cap 59,319,993,843 outside [2e9, 1e10); ILLQ average dollar volume 33,465 below 5,000,000;
+          OTCX exchange OTC not in filter; HOLD1 already held
+apex-mm reproduce <run> -> "identical": true
+```
+
+The cluster that completes after the as-of cut (LATE, final filing 00:30 New
+York on the next day) is absent, and prices after the as-of date (planted at
+100× in the fixture) never appear. The first run of this command used a
+Ledoit–Wolf fit whose shrinkage depended on the candidate, so the "before"
+volatility differed between candidates (0.1274 vs 0.1212); the fit now uses
+the sample covariance and a test asserts equal "before" values.
+
+Tests (`tests/signals/test_recommend.py`, 6): universe filters with reasons;
+a candidate nearly identical to the largest holding is penalised below an
+otherwise identical one; no look-ahead in clusters, members or prices;
+UNVALIDATED with no backtest and with only a synthetic one, WARNING after a
+real unsupported holdout; text output starts with the disclaimer; the run
+reproduces, is unaffected by later evidence, and fails after the store changes.
+
+`make lint test`: `All checks passed!`, `166 passed in 31.10s`.
+`make test-gate GATE_OUTPUT=artifacts/gate/m9-test-gate.txt` (the first
+attempt was interrupted when the session ended; this is the complete re-run):
+
+```text
+    - 10000 passing, 0 failing, and 925 invalid test cases
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - 10000 passing, 0 failing, and 417 invalid test cases
+166 passed in 296.25s (0:04:56)
+```
+
+## v0.3 acceptance summary (2026-11-25)
+
+M6–M9 gates passed on this Windows host, one commit per milestone on branch
+`v0.3`. **Real-data signal backtest: pending.** Blockers: `APEX_SEC_USER_AGENT`
+unset (no Form 4 backfill), `APCA_API_KEY_ID`/`APCA_API_SECRET_KEY` unset (no
+daily bars), no securities/shares reference files, and
+`APEX_SNAPTRADE_CLIENT_ID`/`APEX_SNAPTRADE_CONSUMER_KEY` unset (no real
+holdings). There is therefore no finding, positive or null, about insider
+clusters in the owner's universe; all M6, M7 and M9 numbers above are
+synthetic. M8 used the project's own simulator and is a real result. CI and
+the Ubuntu path were not run from this host.

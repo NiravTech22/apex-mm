@@ -25,6 +25,7 @@ HANDLER_MODULES: tuple[str, ...] = (
     "apex_mm.signals.pipeline",
     "apex_mm.signals.backtest_run",
     "apex_mm.portfolio.analytics_run",
+    "apex_mm.signals.recommend",
 )
 REPRODUCERS: dict[str, Callable[[Path, dict], dict]] = {}
 
