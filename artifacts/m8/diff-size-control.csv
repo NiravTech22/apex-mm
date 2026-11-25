@@ -1,0 +1,11 @@
+metric,rows,max_abs_difference,rows_above_rounding
+mean_pnl,3,5.384492851590039e-11,0
+mean_abs_inventory,3,0.0,0
+mean_max_drawdown,3,7.560174708487466e-12,0
+n,3,0.0,0
+delta,3,1.666933258093195e-11,0
+lo,3,2.383870878475136e-11,0
+hi,3,9.49995637711254e-12,0
+sd,3,1.531930138298776e-11,0
+under,3,0.0,0
+relative,3,3.639533119326188e-12,0

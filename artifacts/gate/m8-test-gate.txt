@@ -1,0 +1,44 @@
+........................................................................ [ 45%]
+........................................................................ [ 90%]
+................                                                         [100%]
+============================ Hypothesis Statistics ============================
+tests/invariants/test_integer_ledger.py::test_cash_identity_equity_reconciliation_and_single_fees:
+
+  - during generate phase (22.11 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-2 ms in data generation
+    - 10000 passing, 0 failing, and 925 invalid test cases
+    - Events:
+      * 19.59%, Retried draw from integers(-6, 6).filter(bool) to satisfy filter
+      * 0.70%, gave up because: Aborted test because unable to satisfy integers(-6, 6).filter(bool)
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+
+  - during generate phase (34.63 seconds):
+    - Typical runtimes: ~ 2-4 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/portfolio/test_analytics.py::test_component_contributions_sum_to_portfolio_volatility:
+
+  - during generate phase (10.50 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/signals/test_clusters.py::test_score_terms_sum_to_total:
+
+  - during generate phase (56.60 seconds):
+    - Typical runtimes: ~ 3-6 ms, of which ~ 0-2 ms in data generation
+    - 10000 passing, 0 failing, and 417 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+160 passed in 236.41s (0:03:56)

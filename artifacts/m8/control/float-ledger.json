@@ -1,0 +1,295 @@
+{
+ "label": "float-ledger",
+ "ledger_module": "C:/Users/nirav/AppData/Local/Temp/claude/64f149ef1a181142/2f83a95c-19ca-466b-a554-2989ee749154/scratchpad/floatsrc/apex_mm/simulator/account.py",
+ "integer_ledger": false,
+ "episodes": [
+  {
+   "scenario": "stable",
+   "seed": 50000,
+   "pnl": 104.31999999992331,
+   "fills": 49
+  },
+  {
+   "scenario": "stable",
+   "seed": 50001,
+   "pnl": 48.279999999964275,
+   "fills": 33
+  },
+  {
+   "scenario": "stable",
+   "seed": 50002,
+   "pnl": 2.4399999999677675,
+   "fills": 35
+  },
+  {
+   "scenario": "stable",
+   "seed": 50003,
+   "pnl": -15.360000000020591,
+   "fills": 10
+  },
+  {
+   "scenario": "stable",
+   "seed": 50004,
+   "pnl": 39.999999999989086,
+   "fills": 18
+  },
+  {
+   "scenario": "stable",
+   "seed": 50005,
+   "pnl": 11.55999999998312,
+   "fills": 13
+  },
+  {
+   "scenario": "stable",
+   "seed": 50006,
+   "pnl": 25.319999999970605,
+   "fills": 20
+  },
+  {
+   "scenario": "stable",
+   "seed": 50007,
+   "pnl": 33.5999999999658,
+   "fills": 27
+  },
+  {
+   "scenario": "stable",
+   "seed": 50008,
+   "pnl": 104.23999999995613,
+   "fills": 49
+  },
+  {
+   "scenario": "stable",
+   "seed": 50009,
+   "pnl": 1.4799999999686406,
+   "fills": 16
+  },
+  {
+   "scenario": "stable",
+   "seed": 50010,
+   "pnl": 10.319999999981519,
+   "fills": 17
+  },
+  {
+   "scenario": "stable",
+   "seed": 50011,
+   "pnl": 95.47999999993226,
+   "fills": 47
+  },
+  {
+   "scenario": "stable",
+   "seed": 50012,
+   "pnl": 79.1599999999562,
+   "fills": 28
+  },
+  {
+   "scenario": "stable",
+   "seed": 50013,
+   "pnl": 30.439999999955035,
+   "fills": 31
+  },
+  {
+   "scenario": "stable",
+   "seed": 50014,
+   "pnl": -21.28000000000975,
+   "fills": 8
+  },
+  {
+   "scenario": "stable",
+   "seed": 50015,
+   "pnl": 4.879999999935535,
+   "fills": 42
+  },
+  {
+   "scenario": "switching",
+   "seed": 50000,
+   "pnl": 129.87999999995372,
+   "fills": 37
+  },
+  {
+   "scenario": "switching",
+   "seed": 50001,
+   "pnl": -42.60000000002583,
+   "fills": 20
+  },
+  {
+   "scenario": "switching",
+   "seed": 50002,
+   "pnl": 0.7199999999902502,
+   "fills": 7
+  },
+  {
+   "scenario": "switching",
+   "seed": 50003,
+   "pnl": 56.95999999993364,
+   "fills": 43
+  },
+  {
+   "scenario": "switching",
+   "seed": 50004,
+   "pnl": 144.31999999992695,
+   "fills": 53
+  },
+  {
+   "scenario": "switching",
+   "seed": 50005,
+   "pnl": 47.279999999964275,
+   "fills": 32
+  },
+  {
+   "scenario": "switching",
+   "seed": 50006,
+   "pnl": -59.280000000020664,
+   "fills": 16
+  },
+  {
+   "scenario": "switching",
+   "seed": 50007,
+   "pnl": 73.47999999993772,
+   "fills": 50
+  },
+  {
+   "scenario": "switching",
+   "seed": 50008,
+   "pnl": -5.160000000028958,
+   "fills": 21
+  },
+  {
+   "scenario": "switching",
+   "seed": 50009,
+   "pnl": -20.440000000011423,
+   "fills": 14
+  },
+  {
+   "scenario": "switching",
+   "seed": 50010,
+   "pnl": 108.39999999992506,
+   "fills": 50
+  },
+  {
+   "scenario": "switching",
+   "seed": 50011,
+   "pnl": 40.91999999996915,
+   "fills": 25
+  },
+  {
+   "scenario": "switching",
+   "seed": 50012,
+   "pnl": -1.7600000000256841,
+   "fills": 17
+  },
+  {
+   "scenario": "switching",
+   "seed": 50013,
+   "pnl": 10.079999999981737,
+   "fills": 19
+  },
+  {
+   "scenario": "switching",
+   "seed": 50014,
+   "pnl": 3.999999999965439,
+   "fills": 22
+  },
+  {
+   "scenario": "switching",
+   "seed": 50015,
+   "pnl": 1.9199999999782449,
+   "fills": 19
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50000,
+   "pnl": 56.079999999969004,
+   "fills": 23
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50001,
+   "pnl": 67.91999999992186,
+   "fills": 51
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50002,
+   "pnl": -29.16000000004351,
+   "fills": 27
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50003,
+   "pnl": 44.7199999999375,
+   "fills": 38
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50004,
+   "pnl": 50.59999999994943,
+   "fills": 30
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50005,
+   "pnl": 223.71999999990294,
+   "fills": 74
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50006,
+   "pnl": 153.59999999987122,
+   "fills": 83
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50007,
+   "pnl": 127.43999999995867,
+   "fills": 33
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50008,
+   "pnl": 425.7599999998256,
+   "fills": 117
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50009,
+   "pnl": 254.67999999986205,
+   "fills": 90
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50010,
+   "pnl": 145.11999999986438,
+   "fills": 100
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50011,
+   "pnl": 127.23999999989792,
+   "fills": 85
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50012,
+   "pnl": 27.199999999947977,
+   "fills": 32
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50013,
+   "pnl": 223.55999999989945,
+   "fills": 75
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50014,
+   "pnl": 173.3599999999169,
+   "fills": 61
+  },
+  {
+   "scenario": "vol_x1.7",
+   "seed": 50015,
+   "pnl": 262.0799999998799,
+   "fills": 76
+  }
+ ]
+}

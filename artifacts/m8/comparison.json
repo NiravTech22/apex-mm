@@ -1,0 +1,87 @@
+{
+  "archive": "experiments/pilot",
+  "rerun": "experiments/integer-ledger-2026-11-25",
+  "files": {
+    "episodes.csv": {
+      "rows": 1312,
+      "max_abs_difference": 251.9999999998256,
+      "metrics_above_rounding": [
+        "pnl",
+        "realized",
+        "fees",
+        "gross",
+        "max_drawdown",
+        "max_inventory",
+        "avg_abs_inventory",
+        "inventory_variance",
+        "fills",
+        "fill_rate",
+        "quoted_spread",
+        "effective_spread",
+        "realized_spread",
+        "adverse_selection",
+        "turnover",
+        "holding_seconds",
+        "cancel_rate",
+        "profit_per_fill",
+        "rejects",
+        "breaker",
+        "reward"
+      ]
+    },
+    "summary.csv": {
+      "rows": 82,
+      "max_abs_difference": 27.61374069535242,
+      "metrics_above_rounding": [
+        "mean",
+        "sd",
+        "sharpe",
+        "sortino",
+        "var95",
+        "cvar95",
+        "mean_max_drawdown",
+        "mean_peak_inventory",
+        "mean_abs_inventory",
+        "breaker_rate",
+        "mean_rejects"
+      ]
+    },
+    "paired.csv": {
+      "rows": 262,
+      "max_abs_difference": 25.87553162559412,
+      "metrics_above_rounding": [
+        "delta",
+        "lo",
+        "hi",
+        "sd",
+        "under",
+        "relative"
+      ]
+    },
+    "size-control.csv": {
+      "rows": 3,
+      "max_abs_difference": 5.384492851590039e-11,
+      "metrics_above_rounding": []
+    }
+  },
+  "paired_comparisons": 262,
+  "conclusion_changes": 0,
+  "headline_ppo_vs_skew_stable_pnl": [
+    {
+      "scenario": "stable",
+      "left": "ppo",
+      "right": "skew",
+      "metric": "pnl",
+      "delta_archived": 1.0275,
+      "delta_integer": 1.0275,
+      "delta_change": 0.0,
+      "lo_archived": -18.1800083824,
+      "hi_archived": 20.2350083824,
+      "lo_integer": -18.1800083824,
+      "hi_integer": 20.2350083824,
+      "verdict_archived": "inconclusive",
+      "verdict_integer": "inconclusive",
+      "changed": false
+    }
+  ]
+}

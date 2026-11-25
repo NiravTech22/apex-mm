@@ -1,0 +1,18 @@
+2026-11-25T17:38:01Z
+de14bcebf2b032d578eac382ba578989b6b01d37
+{"completed": "experiments\\integer-ledger-2026-11-25", "episodes": 1312, "paired_comparisons": 262}
+
+real	3m56.574s
+user	0m0.000s
+sys	0m0.016s
+study exit=0
+baseline  size  mean_pnl  mean_abs_inventory  mean_max_drawdown  n  delta     lo    hi    sd  under  relative
+   fixed     2     14.92                2.17              49.24 16  19.46  -2.09 41.00 40.43   0.12      1.30
+    skew     2     54.15                2.78              28.92 16 -19.77 -40.22  0.68 38.38   0.69     -0.37
+      as     2     21.96                2.25              43.32 16  12.42  -9.13 33.97 40.44   0.31      0.57
+
+real	0m54.360s
+user	0m0.000s
+sys	0m0.046s
+size exit=0
+2026-11-25T17:42:52Z

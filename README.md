@@ -4,6 +4,8 @@ APEX-MM is a Python 3.12 research platform for testing market-making policies in
 
 **PPO did not establish a consistent advantage.** On 16 unseen stable-market seeds, PPO averaged **34.38** net ticks per session versus **33.35** for inventory skew. The paired difference was **+1.03** (95% interval **−18.18 to +20.24**). PPO also recorded a larger mean maximum drawdown, **45.19 versus 26.83**. At a matched two-unit quote size the skew benchmark averaged **54.15**. [Research report](docs/research.md) · [Scenario results](docs/results.md)
 
+**Integer-ledger re-check (2026-11-25).** The simulator's cash ledger now uses integer hundredths of a tick. Re-running the archived study with the same seeds and configs changed no paired-comparison verdict (0 of 262) and left the figures above unchanged to within 2e-10 ticks. The one exception is the retrained volatility-scaled-penalty ablation: its estimates moved (stable mean P&L 34.68 to 40.23) while staying inconclusive against PPO. [Comparison](artifacts/m8/comparison.md) · [details](docs/PROGRESS.md)
+
 ![Strategy comparison dashboard](docs/comparison.png)
 
 ## Run locally

@@ -1,0 +1,12 @@
+metric,rows,max_abs_difference,rows_above_rounding
+mean,82,25.07749999991009,3
+sd,82,27.61374069535242,3
+sharpe,82,0.13788619689838666,3
+sortino,82,4.50350463376958,3
+var95,82,17.180000000024542,3
+cvar95,82,16.160000000020666,3
+mean_max_drawdown,82,3.887500000004998,3
+mean_peak_inventory,82,0.25,3
+mean_abs_inventory,82,0.15206640625000034,3
+breaker_rate,82,0.125,1
+mean_rejects,82,0.5625,3

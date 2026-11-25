@@ -632,3 +632,69 @@ still passes.
     - 10000 passing, 0 failing, and 417 invalid test cases
 154 passed in 308.66s (0:05:08)
 ```
+
+### Milestone 8: integer cash ledger and re-check of the archived study passed
+
+`simulator/account.py` now keeps cash and fees as integers in hundredths of a
+tick (rounding rule in DECISIONS). New `tests/invariants/test_integer_ledger.py`:
+exact cash identity after any fill sequence, each fee applied once,
+`Equity = Cash + Inventory × Mid` with no tolerance and a whole number of units,
+realized + unrealized = gross exactly, and deterministic sessions that
+reconcile to the unit after terminal liquidation.
+
+Re-run of the archived study (same reference policy, sha256 `3be081b9…80a3`,
+same seeds 50000–50015, same configs, six variants retrained), into a new
+directory; `experiments/pilot/` was not modified:
+
+```text
+python -m apex_mm.training.experiments experiments/integer-ledger-2026-11-25 --reference artifacts/reference --seeds 16
+{"completed": "experiments\integer-ledger-2026-11-25", "episodes": 1312, "paired_comparisons": 262}   real 3m56.574s
+python scripts/size_control.py experiments/integer-ledger-2026-11-25                                    real 0m54.360s
+python scripts/compare_ledger_study.py experiments/pilot experiments/integer-ledger-2026-11-25 artifacts/m8
+```
+
+Result (`artifacts/m8/comparison.md`, `comparison.json`, `diff-*.csv`,
+`paired-conclusions.csv`):
+
+```text
+strategy      episodes  max |dPnL|   episodes > 1e-6
+as/fixed/skew   256 each  < 1.3e-10   0
+ppo             256       1.9e-10     0
+seed23/seed31/high_penalty/zero_penalty/masked  48 each  <= 1.7e-10  0
+scaled          48        248.24      38
+paired comparisons 262; conclusion changes (95% interval verdict) 0
+headline stable PPO - skew P&L: +1.0275 [-18.18, +20.24], unchanged
+size control (skew at size 2): 54.15, unchanged
+```
+
+All differences except the `scaled` variant are float rounding (≤ 2e-10 ticks).
+Control (`scripts/m8_scaled_control.py`, `artifacts/m8/control/summary.txt`):
+retraining `scaled` on this host with the archived float ledger reproduces the
+archive exactly (0/48 episodes differ), and retraining with the integer ledger
+reproduces the re-run exactly (0/48). The change is therefore caused by the
+ledger switch, not by host or training nondeterminism; rounding-level reward
+differences presumably change that variant's PPO training path. Its estimates
+moved substantially while every verdict stayed inconclusive:
+
+```text
+scaled - ppo P&L     archived   integer-ledger [95% interval]
+stable               +0.300     +5.845 [-15.12, +26.81]
+switching            +6.062     -7.183 [-31.25, +16.88]
+vol_x1.7            +25.445     +0.368 [-57.14, +57.88]
+scaled mean P&L      stable 34.68 -> 40.23, switching 30.54 -> 17.30, vol_x1.7 145.87 -> 120.79
+```
+
+Conclusion: no reported conclusion changes; the README headline numbers are
+unchanged. The volatility-scaled-penalty ablation is sensitive to
+rounding-level reward perturbations, so its point estimates (e.g. in
+`docs/results.md`) should be read as one training draw. README gained a dated
+note; archived reports were not edited.
+
+`make lint test`: `All checks passed!`, `160 passed in 52.43s`.
+`make test-gate GATE_OUTPUT=artifacts/gate/m8-test-gate.txt`:
+
+```text
+tests/invariants/test_integer_ledger.py::test_cash_identity_equity_reconciliation_and_single_fees:
+    - 10000 passing, 0 failing, and 925 invalid test cases
+160 passed in 236.41s (0:03:56)
+```

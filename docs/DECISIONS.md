@@ -179,3 +179,10 @@
   of the traded fraction, history 1,260 days; weights at t use rows before t
   only. The asset list is today's holdings, so asset selection is not free of
   hindsight; the output says so.
+- M8 ledger: cash and fees are integers in hundredths of a tick; prices are
+  integer ticks and midprices whole or half ticks, so equity is exact. Fee per
+  fill = quantity × rate in units, rounded half up once per fill (exact for
+  every configured rate). Basis and realized P&L are exact fractions. The
+  float attributes remain as single conversions, so observations, rewards
+  and metrics keep their units. Archived artifacts are never edited; the
+  re-run lives in `experiments/integer-ledger-2026-11-25/`.
