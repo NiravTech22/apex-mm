@@ -1,0 +1,32 @@
+# Signal backtest (M6). Research output only. Frozen before any holdout evaluation;
+# every change is a new configuration and is counted in the registry (docs/DECISIONS.md).
+backtest:
+  horizons: [21, 63, 126]      # trading days, open to open
+  delay: 0                     # 0 = first open after SEC acceptance
+  delays: [0, 1, 2]            # sensitivity
+  cost_bps: 25                 # round trip, every event
+  holdout_start: "2023-01-01"  # events accepted on/after this New York date are the holdout
+  bootstrap: 2000              # month-block resamples
+  permutations: 1000           # random-date draws
+  placebo_peers: 5             # sector- and size-matched peers per event
+  placebo_size_ratio: 2.0      # peer market cap within [cap/2, cap*2]
+  window_days: 30              # placebo peers: no qualifying purchase in this many days
+  max_entry_gap_days: 5
+  cap_bands: {mid_cap: [2.0e9, 1.0e10]}   # USD, price x shares outstanding
+  size_buckets: [3, 4, 6]      # insiders: 3, 4-5, 6+
+  seed: 20261125
+  primary: {horizon: 63, reference: benchmark, bucket: mid_cap, alpha: 0.05}
+data:                          # real-data study inputs (pending: see docs/PROGRESS.md)
+  signals_config: configs/signals.yaml
+  bars: data/prices/daily      # CSVBarStore cache, filled by `apex-mm prices fetch`
+  benchmark: IJH               # mid-cap benchmark series (adjusted)
+  securities: data/reference/securities.csv   # ticker,sector,exchange
+  shares: data/reference/shares.csv           # date,ticker,shares_outstanding (public date)
+  start: "2006-01-01"
+  end: "2026-09-30"
+synthetic:                     # labeled synthetic worlds for engine checks only
+  tickers: 240
+  days: 2520
+  events: 400
+  start: "2012-01-02"
+  holdout_start: "2019-01-01"

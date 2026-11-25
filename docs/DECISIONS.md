@@ -77,3 +77,66 @@
   never echo webhook URLs. Live runs check those variables before starting.
 - `opportunistic_only` counts only opportunistic members toward the rule's
   insider and value thresholds; the alert still shows the whole cluster.
+
+## v0.3
+
+- M6 events: one event per issuer at the SEC acceptance time of the filing that
+  makes the M4 cluster rule true when it was false one second earlier (the
+  completing member). Each candidate moment re-runs `detect_clusters` with
+  the same visibility, amendment and classification logic as
+  `signals clusters --as-of`, restricted to one issuer.
+- M6 entry: adjusted open of the first trading day whose 09:30 New York open is
+  strictly after acceptance, plus `delay` trading days (default 0; sensitivity
+  0/1/2). A missing bar falls through to the next bar within five trading
+  days; otherwise the event is dropped and counted by reason. Exits are opens
+  `horizon` trading days later (21/63/126). Returns are open to open.
+- M6 cooldown: per issuer, an event whose first possible entry is within the
+  longest horizon (126 trading days) of the previous kept event is dropped and
+  counted, so no two measured windows of one issuer overlap.
+- M6 costs: a flat round-trip cost (default 25 bps) is subtracted from every
+  event's return. References (benchmark, placebo peers) are passive and gross,
+  so every abnormal return is net of cost.
+- M6 references: (a) benchmark-adjusted (event minus benchmark, beta assumed
+  one); (b) placebo: up to five seeded peers with the same sector and market
+  cap within a factor of two, with no qualifying purchase accepted in the 30
+  days up to the event, priced on the same entry and exit days; (c)
+  permutation: the same securities at uniformly random entry days inside the
+  same split, 1,000 draws, one-sided p for observed ≥ null. Each reported
+  number names its reference.
+- M6 statistics: standard errors and the bootstrap are clustered by the event's
+  acceptance month (CR1 variance with G/(G−1); month-block bootstrap of the
+  pooled mean, 2,000 draws); t has G−1 degrees of freedom.
+- M6 holdout: `holdout_start` 2023-01-01 (New York date of acceptance), fixed
+  before any real data was available. Pre-holdout events are purged when their
+  exit would reach the holdout, and the pre-holdout calendar is truncated at
+  `holdout_start`, so no holdout price enters in-sample results (tested by
+  corrupting post-cut prices). `--holdout` evaluates the holdout once per
+  (configuration hash, data hash); repeats are refused and point to the first
+  run. Every backtest run, in-sample or not, is a registry row with its
+  configuration hash; reports print configurations and runs tried on the same
+  data and holdout evaluations (the multiple-testing record).
+- M6 primary test, frozen before any holdout: 63 trading days, benchmark
+  reference, mid-cap bucket (USD 2–10B), delay 0; supported only if the
+  holdout mean is positive, the clustered two-sided p < 0.05 and the bootstrap
+  lower bound > 0. M7 Black–Litterman views and M9 labels read only this
+  decision, and only from non-synthetic runs.
+- M6 trade-date dating exists only as a labeled look-ahead diagnostic and may
+  never touch the holdout.
+- Prices: `CSVBarStore` (one CSV per symbol; raw and adjusted open/close). The
+  network adapter is Alpaca market data (`/v2/stocks/bars`, daily,
+  `adjustment=raw` and `adjustment=all`), chosen because the repository
+  already uses Alpaca for historical quotes; credentials only from
+  `APCA_API_KEY_ID`/`APCA_API_SECRET_KEY`. Terms of use: Alpaca market data is
+  governed by the account holder's Alpaca agreements and the data feed's
+  terms (IEX for the free feed); this session had no credentials and did not
+  review the owner's agreement, so whether redistribution of cached bars is
+  allowed is unverified. The cache lives under the git-ignored `data/`, and
+  no vendor data is committed. Free-feed coverage of delisted securities is
+  unverified, which matters for survivorship.
+- Benchmark: IJH (iShares Core S&P Mid-Cap ETF), adjusted, as the mid-cap
+  reference series. A fund is used because index levels are not available
+  through the bar adapter.
+- Market cap = latest shares outstanding public on or before the day (SEC XBRL
+  `dei:EntityCommonStockSharesOutstanding`, fallback
+  `us-gaap:CommonStockSharesOutstanding`, dated by `filed`, not period end)
+  times the latest raw close on or before the day, at most seven days stale.

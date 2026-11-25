@@ -38,7 +38,8 @@ def filing_link(issuer_cik: str, accession: str) -> str:
     )
 
 
-def qualifying_purchases(connection, start: str, as_of: str, settings: dict) -> list[dict]:
+def qualifying_purchases(connection, start: str, as_of: str, settings: dict,
+                         issuer_cik: str | None = None) -> list[dict]:
     codes = {f"code{i}": c for i, c in enumerate(settings["real_buy"]["codes"])}
     plan = (
         "AND COALESCE(f.aff10b5one, 0) = 0 AND t.footnote_10b5_1 = 0"
@@ -57,8 +58,10 @@ def qualifying_purchases(connection, start: str, as_of: str, settings: dict) -> 
           AND t.code IN ({','.join(':' + k for k in codes)})
           AND t.shares IS NOT NULL AND t.price IS NOT NULL AND t.transaction_date IS NOT NULL
           AND f.accepted_at > :start AND {visible_filter()} {plan}
+          {"AND f.issuer_cik = :issuer" if issuer_cik is not None else ""}
         ORDER BY f.issuer_cik, f.accepted_at, f.accession, t.seq"""
-    rows = connection.execute(query, {"start": start, "as_of": as_of, **codes}).fetchall()
+    params = {"start": start, "as_of": as_of, "issuer": issuer_cik, **codes}
+    rows = connection.execute(query, params).fetchall()
     return [dict(r) for r in rows]
 
 
@@ -102,12 +105,13 @@ def _member(rows: list[dict], connection, as_of: str, settings: dict) -> dict:
 
 
 def detect_clusters(connection, as_of: datetime, settings: dict,
-                    liquidity: dict[str, Decimal] | None = None) -> list[dict]:
+                    liquidity: dict[str, Decimal] | None = None,
+                    only_issuer: str | None = None) -> list[dict]:
     params = settings["clusters"]
     as_of_text = utc_text(as_of)
     start_text = utc_text(as_of - timedelta(days=params["window_days"]))
     by_issuer: dict[str, dict[str, list[dict]]] = {}
-    for row in qualifying_purchases(connection, start_text, as_of_text, settings):
+    for row in qualifying_purchases(connection, start_text, as_of_text, settings, only_issuer):
         by_issuer.setdefault(row["issuer_cik"], {}).setdefault(row["owner_cik"], []).append(row)
     clusters = []
     for issuer_cik, owners in by_issuer.items():

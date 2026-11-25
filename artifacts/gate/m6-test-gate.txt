@@ -1,0 +1,22 @@
+........................................................................ [ 54%]
+............................................................             [100%]
+============================ Hypothesis Statistics ============================
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+
+  - during generate phase (34.06 seconds):
+    - Typical runtimes: ~ 2-4 ms, of which < 1ms in data generation
+    - 10000 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+tests/signals/test_clusters.py::test_score_terms_sum_to_total:
+
+  - during generate phase (115.48 seconds):
+    - Typical runtimes: ~ 3-11 ms, of which ~ 0-3 ms in data generation
+    - 10000 passing, 0 failing, and 421 invalid test cases
+
+  - Stopped because settings.max_examples=10000
+
+
+132 passed in 256.57s (0:04:16)

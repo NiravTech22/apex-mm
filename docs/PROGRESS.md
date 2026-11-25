@@ -447,3 +447,116 @@ Historical calibration, larger held-out studies and GPU performance validation r
 
 Added a local read-only SnapTrade account terminal, individual execution CSV ingestion, historical quote adapters for IBKR TSE and Alpaca US equities, and midpoint matching using earlier quotes. The 18 additional cases cover provider request contracts and comparison failures. Browser verification exercised file upload, matching and report download. Personal account authorization and market-data entitlements remain required for live checks. See [account analysis](accounts.md).
 
+
+## v0.3
+
+### Milestone 6: signal backtest engine passed on synthetic worlds (real-data study pending)
+
+**Real-data study: pending.** Exact blockers, from the commands run on
+2026-11-25 (`artifacts/m6/real-data-blockers.txt`):
+
+```text
+$ apex-mm sec probe
+| Invalid value: Set APEX_SEC_USER_AGENT to a descriptive name and contact    |
+| email, for example 'ApexResearch admin@yourdomain'. It is read from the     |
+exit=2
+$ apex-mm prices fetch --symbols IJH --start 2006-01-01 --end 2026-09-30
+| Invalid value: set APCA_API_KEY_ID and APCA_API_SECRET_KEY to fetch Alpaca  |
+exit=2
+$ apex-mm signals backtest --db artifacts/m6/real.sqlite
+| Invalid value: real-data backtest blocked: insider store                    |
+| artifacts\m6\real.sqlite has no Form 4 filings (ingest a backfill first;    |
+| live SEC access needs APEX_SEC_USER_AGENT); no cached daily bars for        |
+| benchmark IJH in data\prices\daily (apex-mm prices fetch needs              |
+| APCA_API_KEY_ID/APCA_API_SECRET_KEY); securities file missing:              |
+| data/reference/securities.csv; shares file missing:                         |
+| data/reference/shares.csv                                                   |
+exit=2
+```
+
+No SEC data set was downloaded (SEC asks automated clients for a contact
+User-Agent and none was configured), no price vendor credentials exist in this
+environment, and no synthetic data was substituted for the real study. To
+unblock: set `APEX_SEC_USER_AGENT`, download the SEC Insider Transactions Data
+Sets and ingest them (`apex-mm ingest edgar --from-dataset`, with acceptance
+times), set Alpaca keys and `apex-mm prices fetch` the universe plus IJH,
+build `data/reference/securities.csv` and `shares.csv` (XBRL company facts),
+then run `apex-mm signals backtest` (in-sample) and, once, `--holdout`.
+
+Added `data/providers/bars.py` (CSV bar cache, read-only Alpaca daily bars),
+`data/reference.py` (sector/exchange, point-in-time shares from SEC company
+facts, market cap), `signals/events.py` (filing-by-filing event replay over
+the M4 rule), `signals/backtest.py` (engine), `signals/synthetic_world.py`
+(labeled known-answer worlds), `signals/backtest_run.py` (registry run,
+holdout ledger, multiple-testing record, `signals.backtest` reproducer),
+`signals/backtest_report.py`, `configs/backtest.yaml`, and the commands
+`signals backtest`, `signals backtest-report`, `prices fetch`.
+`detect_clusters` gained an optional single-issuer filter (default unchanged).
+
+Gate runs (all SYNTHETIC, `artifacts/m6/`, registry `artifacts/m6/apex.sqlite`):
+
+```text
+apex-mm signals backtest --synthetic-world 11 --effect 0.04 --holdout --db artifacts/m6/apex.sqlite --report artifacts/m6/report-planted.md
+apex-mm signals backtest --synthetic-world 12 --holdout --db artifacts/m6/apex.sqlite --report artifacts/m6/report-null.md
+apex-mm signals backtest --synthetic-world 13 --trade-lag-days 4 --pre-filing-move 0.05 --db artifacts/m6/apex.sqlite
+apex-mm signals backtest --synthetic-world 13 --trade-lag-days 4 --pre-filing-move 0.05 --diagnostic-trade-date --db artifacts/m6/apex.sqlite
+```
+
+Pre-holdout, benchmark reference, all events (from the generated reports):
+
+```text
+world             h   events  mean     95% CI (month bootstrap)   p
+planted (+4.08%)  21  297     +0.0422  [+0.0310, +0.0534]         <0.0001   truth net of cost +0.0383
+null              21  303     -0.0133  [-0.0244, -0.0026]         0.0201    truth -0.0025
+trap, acceptance  21  301     +0.0026  [-0.0099, +0.0152]         0.6800    truth -0.0025
+trap, trade date  21  302     +0.0508  [+0.0376, +0.0639]         <0.0001   (look-ahead diagnostic)
+```
+
+The null world shown (seed 12) is itself a 5%-level false positive in the
+negative direction at 21 days (its permutation test gives one-sided p 0.978,
+placebo p 0.29). Rates over many seeds (`scripts/m6_known_answer_rates.py`,
+`artifacts/m6/known-answer-rates.json`):
+
+```text
+"null_seeds": 400, "null_rejection_rate_p_lt_0.05": 0.065,
+"planted_seeds": 40, "planted_ci95_coverage": 0.925, "planted_mean_error": 0.0016
+```
+
+The month-clustered test is slightly liberal at this size (6.5% vs 5%;
+binomial SE about 1.1 points), and bootstrap coverage is 92.5% vs 95%.
+
+**Power finding.** In the planted world, the frozen primary test (63 days,
+mid-cap, holdout) was *not* significant: 29 mid-cap holdout events, mean
++0.0176, p 0.61, although all holdout events at 63 days gave +0.0382
+(p 0.049). With a few dozen holdout events in a bucket, a real 4% effect is
+often undetectable at 63 days. The real study should count primary-bucket
+events before freezing; a null holdout from a small sample is weak evidence
+either way.
+
+A repeated `--holdout` with the same configuration and data was refused
+(`planted-repeat-holdout.txt`): `holdout already evaluated for this frozen
+configuration and data in run a872f9eecdb7499281dede10bc66a0d4`. `apex-mm
+reproduce a872f9ee…` returned `identical: true`. `docs/SIGNAL_BACKTEST.md`
+was generated by `apex-mm signals backtest-report` from that synthetic run
+and says so at the top.
+
+Tests (`tests/signals/test_backtest.py`, 28): clustered t and month bootstrap
+against hand values; entry timing (pre-open, exactly 09:30, after close,
+weekend, delay, halted bar); costs once; drop reasons; planted effect inside
+its CI (single seed, and coverage over 12/40 seeds); null rejection rate over
+80/400 seeds within [1%, 10%]; look-ahead trap; pre-holdout results identical
+after corrupting every post-cut price and with the holdout included; holdout
+once per configuration; synthetic and store-based reproduction, with loud
+failure after the insider store changes; event replay on the M4 fixtures
+(SYNW fires at `2026-03-11T22:00:00Z`, 3 insiders, $404,000, and not one
+second earlier); bar cache validation; Alpaca adapter with a fake session;
+company-facts shares dated by filing date.
+
+`make lint test`: `All checks passed!`, `132 passed in 56.01s`.
+`make test-gate GATE_OUTPUT=artifacts/gate/m6-test-gate.txt`:
+
+```text
+    - 10000 passing, 0 failing, and 0 invalid test cases
+    - 10000 passing, 0 failing, and 421 invalid test cases
+132 passed in 256.57s (0:04:16)
+```

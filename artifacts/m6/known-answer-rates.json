@@ -1,0 +1,8 @@
+{
+  "synthetic": true,
+  "null_seeds": 400,
+  "null_rejection_rate_p_lt_0.05": 0.065,
+  "planted_seeds": 40,
+  "planted_ci95_coverage": 0.925,
+  "planted_mean_error": 0.0016422392389067446
+}

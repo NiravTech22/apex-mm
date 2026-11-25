@@ -1,0 +1,19 @@
+{
+  "run_id": "a872f9eecdb7499281dede10bc66a0d4",
+  "artifact": "runs/a872f9eecdb7499281dede10bc66a0d4/backtest.json",
+  "output_sha256": "6a297c5fb99b96560c5085377927bbcb070e59019e4ad3e5b3dec6b88dbc1536",
+  "trials": {
+    "configurations_on_this_data": 1,
+    "backtest_runs_on_this_data": 1,
+    "holdout_evaluations_on_this_data": 1
+  },
+  "primary": "Holdout does NOT show a significant effect for the primary test: mean +0.0176, p=0.6099380792192121.",
+  "supports_signal": false,
+  "holdout_evaluated": true,
+  "synthetic": true,
+  "event_count": {
+    "input": 400,
+    "pre_holdout": 297,
+    "holdout": 100
+  }
+}

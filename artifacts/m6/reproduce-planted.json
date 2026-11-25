@@ -1,0 +1,9 @@
+{
+  "run_id": "a872f9eecdb7499281dede10bc66a0d4",
+  "kind": "signals.backtest",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "6a297c5fb99b96560c5085377927bbcb070e59019e4ad3e5b3dec6b88dbc1536",
+    "primary": "Holdout does NOT show a significant effect for the primary test: mean +0.0176, p=0.6099380792192121."
+  }
+}

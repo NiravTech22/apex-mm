@@ -191,6 +191,107 @@ def signals_clusters(
     typer.echo(json.dumps(result, indent=2))
 
 
+@signals.command("backtest")
+def signals_backtest(
+    config: Path = Path("configs/backtest.yaml"),
+    holdout: bool = typer.Option(
+        False, "--holdout", help="Also evaluate the holdout (allowed once per frozen config)."),
+    synthetic_world: Annotated[int | None, typer.Option(
+        help="Seed: run on a labeled SYNTHETIC price world instead of real data.")] = None,
+    effect: float = typer.Option(0.0, help="Synthetic only: planted log drift after events."),
+    trade_lag_days: int = typer.Option(0, min=0, help="Synthetic only: trade-to-filing lag."),
+    pre_filing_move: float = typer.Option(0.0, help="Synthetic only: log move before filing."),
+    diagnostic_trade_date: bool = typer.Option(
+        False, "--diagnostic-trade-date", help="Date events by trade date (look-ahead check)."),
+    db: Path = DEFAULT_DB,
+    report: Annotated[Path | None, typer.Option(help="Write the markdown report here.")] = None,
+):
+    """Event-study backtest of insider clusters; records a run and its holdout use."""
+    from apex_mm.core.config import load_config
+    from apex_mm.core.registry import load_run
+    from apex_mm.signals.backtest_report import render
+    from apex_mm.signals.backtest_run import run_backtest
+
+    try:
+        settings = load_config(config)
+        overrides = dict(settings.get("backtest", {}))
+        overrides["include_holdout"] = holdout
+        if diagnostic_trade_date:
+            overrides["date_by"] = "trade_date"
+        if synthetic_world is not None:
+            world = {k: v for k, v in settings.get("synthetic", {}).items()
+                     if k != "holdout_start"}
+            world.update(seed=synthetic_world, effect=effect, trade_lag_days=trade_lag_days,
+                         pre_filing_move=pre_filing_move)
+            if "holdout_start" in settings.get("synthetic", {}):
+                overrides["holdout_start"] = settings["synthetic"]["holdout_start"]
+            source = {"kind": "synthetic", "world": world}
+        else:
+            if effect or trade_lag_days or pre_filing_move:
+                raise ValueError("--effect/--trade-lag-days/--pre-filing-move need --synthetic-world")
+            source = {"kind": "store", **settings["data"]}
+        result = run_backtest(db, overrides, source)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if report is not None:
+        run = load_run(db, result["run_id"])
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(render(result["run_id"], run["created_at"], result["result"],
+                                 run["metrics"]), encoding="utf-8")
+    summary = {k: v for k, v in result.items() if k != "result"}
+    typer.echo(json.dumps(summary, indent=2))
+
+
+@signals.command("backtest-report")
+def signals_backtest_report(
+    run_id: str,
+    db: Path = DEFAULT_DB,
+    output: Path = Path("docs/SIGNAL_BACKTEST.md"),
+):
+    """Regenerate the markdown report from a stored backtest run (no hand-entered numbers)."""
+    from apex_mm.core.registry import load_run, resolve
+    from apex_mm.signals.backtest_report import render
+
+    try:
+        run = load_run(db, run_id)
+        if run["kind"] != "signals.backtest" or run["status"] != "complete":
+            raise ValueError(f"run {run_id} is not a complete signals.backtest run")
+        result = json.loads(resolve(db, run["artifacts"][0]).read_text(encoding="utf-8"))
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(render(run_id, run["created_at"], result, run["metrics"]), encoding="utf-8")
+    typer.echo(json.dumps({"run_id": run_id, "report": output.as_posix()}))
+
+
+prices = typer.Typer(no_args_is_help=True, help="Daily bar cache (market data, read-only).")
+app.add_typer(prices, name="prices")
+
+
+@prices.command("fetch")
+def prices_fetch(
+    symbols: str = typer.Option(..., help="Comma-separated tickers."),
+    start: str = typer.Option(...),
+    end: str = typer.Option(...),
+    bars: Path = Path("data/prices/daily"),
+    feed: str = typer.Option("iex", help="Alpaca feed: iex or sip."),
+):
+    """Fetch raw and adjusted daily bars from Alpaca into the local CSV cache."""
+    from apex_mm.data.providers.bars import AlpacaDailyBars, BarsError, CSVBarStore
+
+    fetcher = AlpacaDailyBars(CSVBarStore(bars), feed=feed)
+    written, failed = [], {}
+    for symbol in filter(None, (s.strip().upper() for s in symbols.split(","))):
+        try:
+            written.append(fetcher.fetch(symbol, date.fromisoformat(start),
+                                         date.fromisoformat(end)).as_posix())
+        except BarsError as exc:
+            failed[symbol] = str(exc)
+            if "APCA_API_KEY_ID" in str(exc):
+                raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps({"written": written, "failed": failed}, indent=2))
+
+
 def _alert_setup(config, dry_run, live, from_dir, from_dataset, cache_dir):
     from apex_mm.alerts.channels import ChannelError, build_channels
     from apex_mm.alerts.runner import load_alert_config

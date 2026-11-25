@@ -1,0 +1,19 @@
+{
+  "run_id": "2383993c964a4e25b83568fa23f32aef",
+  "artifact": "runs/2383993c964a4e25b83568fa23f32aef/backtest.json",
+  "output_sha256": "5a7025cdbc7d09b198a443c9f1e03ec097aa4e95f9ef5b8097d53f55263b9fc8",
+  "trials": {
+    "configurations_on_this_data": 1,
+    "backtest_runs_on_this_data": 1,
+    "holdout_evaluations_on_this_data": 0
+  },
+  "primary": "Holdout not evaluated; no out-of-sample evidence in this run.",
+  "supports_signal": null,
+  "holdout_evaluated": false,
+  "synthetic": true,
+  "event_count": {
+    "input": 400,
+    "pre_holdout": 301,
+    "holdout": 0
+  }
+}
