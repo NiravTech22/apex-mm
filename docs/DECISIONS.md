@@ -204,3 +204,76 @@
   real run without a holdout evaluation is also UNVALIDATED; an evaluated
   holdout without support puts a WARNING at the top. Synthetic backtests never
   count. The disclaimer is always the first line.
+
+## v1.0 "Challenger"
+
+- Base: v1.0 is branched from the unmerged `v0.3` branch at the owner's
+  request (2026-11-27); nothing was merged into `main` or pushed.
+- Real data: no SEC, Alpaca or SnapTrade credentials are configured, so W1/W2
+  challengers run only on labeled synthetic worlds. The harness records such
+  evaluations as `pending-real-data` with the rule's outcome beside it; a
+  synthetic result can never replace a champion. Market making (W3) is a
+  simulation domain, so its decisions are binding for the simulator only and
+  say nothing about real markets.
+- Champions (`configs/challenge.yaml`): signals = every qualifying v0.3
+  purchase cluster, equal weight per event month; market making = inventory
+  skew at one unit (the v0.3 study found no PPO advantage over it); portfolio
+  = the M7 optimizer set (challengers arrive with W2). A champion changes only
+  by editing that file and citing an `adopt` record.
+- Adoption rule (W4): paired observations per cluster (event month for
+  signals/portfolio, seed for market making), values net of costs and
+  higher-is-better. Adopt iff the 95% cluster-bootstrap CI (4,000 resamples,
+  seed 20261127) of the mean paired difference lies above zero, the
+  challenger's CVaR5% (mean of the worst ceil(5% n) observations) is not below
+  the champion's (tolerance 0), and at least 8 clusters were observed;
+  otherwise reject. P(underperform) is the bootstrap share of mean differences
+  below zero. The CVaR check uses the point estimate; its bootstrap CI is
+  reported, not gated.
+- Holdout discipline (W4): one evaluation per (domain, champion+rule hash,
+  challenger hash, data hash), kept in `challenge_evaluations`; repeats are
+  refused. Each record states how many challengers were tried on the same
+  holdout and in the domain. No multiplicity correction is applied to the
+  rule; the count is reported so the reader can apply one.
+- Signals pairing: a month with no selected event earns 0 (capital stays in
+  the benchmark), so a selective challenger is compared with the champion on
+  the same months. Decisions use the `mid_cap` bucket at h63, delay 0, 25 bp;
+  `all` and `other_cap` are reported descriptively.
+- Market-making holdout: seeds 900000-900063 in the listed scenarios are
+  reserved for `challenge`; parameter searches must use other seeds.
+
+## Champion/challenger decision records (generated)
+
+Written by `apex-mm challenge`; each entry is regenerated from its registry run, never typed by hand.
+
+### 2026-11-28 · mm · identity vs skew → **reject**
+
+- Run `a556160934474587bf1b60569e8728c4`; evidence **simulation**; rule outcome `reject`; metric `session pnl (ticks)` per seed (maker/taker fees from configs/market.yaml per scenario).
+- n=64 over 64 clusters. Champion mean +27.1944, challenger +27.1944; paired difference +0 [+0, +0], P(underperform) 0.000.
+- Tail CVaR0.05: champion -12.33, challenger -12.33, difference +0 [+0, +0].
+- Challengers tried on this holdout: 1 (domain total 1).
+- Reject reasons: CI of the paired mean difference does not lie above zero.
+
+### 2026-11-28 · mm · fixed vs skew → **reject**
+
+- Run `2ee5c093617543e092110bb72e171895`; evidence **simulation**; rule outcome `reject`; metric `session pnl (ticks)` per seed (maker/taker fees from configs/market.yaml per scenario).
+- n=64 over 64 clusters. Champion mean +27.1944, challenger +10.7275; paired difference -16.4669 [-22.1777, -11.1094], P(underperform) 1.000.
+- Tail CVaR0.05: champion -12.33, challenger -42.77, difference -30.44 [-44.231, -18.169].
+- Challengers tried on this holdout: 2 (domain total 2).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -30.44.
+
+### 2026-11-28 · signals · cash vs cluster_v03 → **pending-real-data**
+
+- Run `d58affc3041e4594966e746d30d57bc9`; evidence **synthetic**; rule outcome `adopt`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=16 over 16 clusters. Champion mean -0.366419, challenger +0; paired difference +0.366419 [+0.31565, +0.423598], P(underperform) 0.000.
+- Tail CVaR0.05: champion -0.635546, challenger +0, difference +0.635546 [+0.417575, +0.635546].
+- Challengers tried on this holdout: 1 (domain total 1).
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · cash vs cluster_v03 → **pending-real-data**
+
+- Run `7875b170539345c3b9d25b2b47592867`; evidence **synthetic**; rule outcome `reject`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=20 over 20 clusters. Champion mean +0.467953, challenger +0; paired difference -0.467953 [-0.576282, -0.358292], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0559684, challenger +0, difference +0.0559684 [-0.23499, +0.0559684].
+- Challengers tried on this holdout: 1 (domain total 2).
+- Reject reasons: CI of the paired mean difference does not lie above zero.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.

@@ -1,0 +1,25 @@
+# Champion/challenger harness (v1.0 W4). Research output only.
+# The champion of each domain is named here; a challenger replaces it only after
+# an `adopt` decision record AND an explicit edit of this file citing that record.
+rule:
+  alpha: 0.05              # two-sided bootstrap CI of the paired mean difference
+  bootstrap: 4000          # cluster resamples (event month or simulation seed)
+  tail_quantile: 0.05      # CVaR level for the tail-risk check (mean of worst 5%)
+  tail_tolerance: 0.0      # challenger CVaR may not be worse than champion's by more
+  min_clusters: 8          # fewer independent clusters -> reject (insufficient evidence)
+  seed: 20261127
+signals:
+  champion: cluster_v03    # every qualifying v0.3 purchase cluster, equal weight per month
+  backtest_config: configs/backtest.yaml
+  horizon: 63              # trading days; cost is the backtest's round trip (25 bp)
+  delay: 0
+  bucket: mid_cap          # decision bucket; others are reported descriptively
+  report_buckets: [all, mid_cap, other_cap]
+mm:
+  champion: skew           # v0.3 study: PPO did not beat inventory skew
+  metric: pnl              # net ticks per session after fees
+  holdout_first_seed: 900000   # frozen evaluation seeds, never used for tuning
+  holdout_seeds: 64
+  scenarios: [stable]
+portfolio:
+  champion: v03_optimizer

@@ -1,0 +1,118 @@
+{
+ "evidence": {
+  "breakdown": {
+   "all": {
+    "challenger_mean": 0.0,
+    "champion_mean": -0.34869666453353787,
+    "events": 100,
+    "mean_diff": 0.34869666453353787,
+    "months": 26
+   },
+   "mid_cap": {
+    "challenger_mean": 0.0,
+    "champion_mean": -0.3664192129159245,
+    "events": 27,
+    "mean_diff": 0.3664192129159245,
+    "months": 16
+   },
+   "other_cap": {
+    "challenger_mean": 0.0,
+    "champion_mean": -0.3446652121654319,
+    "events": 73,
+    "mean_diff": 0.3446652121654319,
+    "months": 26
+   }
+  },
+  "challenger": "cash",
+  "challenger_values": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "champion": "cluster_v03",
+  "champion_values": [
+   -0.5555421287430122,
+   -0.36760756988026216,
+   -0.4247373406782164,
+   -0.3127884557875151,
+   -0.2970840432521991,
+   -0.37711424797179505,
+   -0.6355462343504933,
+   -0.1715773500126153,
+   -0.3789297240794224,
+   -0.4175751103909166,
+   -0.3139938313336594,
+   -0.359068874651496,
+   -0.20801834857544382,
+   -0.27388885086578124,
+   -0.3792157682063784,
+   -0.39001952787558586
+  ],
+  "clusters": [
+   "2019-02",
+   "2019-06",
+   "2019-08",
+   "2019-09",
+   "2019-10",
+   "2020-01",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08",
+   "2020-09",
+   "2020-10",
+   "2020-11",
+   "2020-12"
+  ],
+  "costs": "25 bp round trip per event",
+  "domain": "signals",
+  "kind": "synthetic",
+  "metric": "net abnormal return, h63 d0, bucket mid_cap",
+  "notes": [
+   "100 holdout events, 27 in the decision bucket"
+  ],
+  "unit": "event_month"
+ },
+ "stats": {
+  "challenger_cvar": 0.0,
+  "challenger_mean": 0.0,
+  "champion_cvar": -0.6355462343504933,
+  "champion_mean": -0.3664192129159245,
+  "ci_hi": 0.4235980391315393,
+  "ci_lo": 0.31565028990892213,
+  "clusters": 16,
+  "mean_diff": 0.3664192129159245,
+  "metric": "net abnormal return, h63 d0, bucket mid_cap",
+  "n": 16,
+  "p_underperform": 0.0,
+  "reasons": [],
+  "rule": {
+   "alpha": 0.05,
+   "bootstrap": 4000,
+   "min_clusters": 8,
+   "seed": 20261127,
+   "tail_quantile": 0.05,
+   "tail_tolerance": 0.0
+  },
+  "rule_outcome": "adopt",
+  "tail_ci_hi": 0.6355462343504933,
+  "tail_ci_lo": 0.4175751103909166,
+  "tail_diff": 0.6355462343504933,
+  "unit": "event_month"
+ }
+}

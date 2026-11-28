@@ -772,3 +772,50 @@ holdings). There is therefore no finding, positive or null, about insider
 clusters in the owner's universe; all M6, M7 and M9 numbers above are
 synthetic. M8 used the project's own simulator and is a real result. CI and
 the Ubuntu path were not run from this host.
+
+## v1.0 "Challenger" (branch `v1.0`, based on unmerged `v0.3`)
+
+Started 2026-11-27 on Windows. Real-data inputs remain unavailable (no
+`APEX_SEC_USER_AGENT`, Alpaca or SnapTrade credentials), so W1/W2 decisions on
+this host are `pending-real-data`; see `docs/DECISIONS.md` (v1.0).
+
+### Step 1: champion/challenger harness and decision records passed
+
+`apex-mm challenge --domain signals|portfolio|mm --challenger X` (module
+`apex_mm.challenge`) evaluates a registered challenger against the domain
+champion on the frozen holdout, applies the adoption rule, stores a
+`challenge.<domain>` run, a `decisions` row and a `challenge_evaluations`
+ledger entry, and appends a generated record to `docs/DECISIONS.md`.
+`apex-mm reproduce` re-runs it. Evidence: `artifacts/v1/step1/`, registry
+`artifacts/v1/registry.sqlite`.
+
+Trivial challengers (commands as run, outputs saved beside them):
+
+| Command | Evidence | Rule | Decision | Paired diff [95% CI] | Tail diff | Clusters |
+|---|---|---|---|---|---|---|
+| `challenge --domain mm --challenger identity` | simulation | reject | reject | 0.0000 [0.0000, 0.0000] ticks | 0.00 | 64 seeds |
+| `challenge --domain mm --challenger fixed` | simulation | reject | reject | −16.4669 [−22.1777, −11.1094] ticks | −30.44 | 64 seeds |
+| `challenge --domain signals --challenger cash --synthetic-world 11 --effect -0.4` | SYNTHETIC | adopt | pending-real-data | +0.3664 [+0.3157, +0.4236] | +0.6355 | 16 months |
+| `challenge --domain signals --challenger cash --synthetic-world 11 --effect 0.4` | SYNTHETIC | reject | pending-real-data | −0.4680 [−0.5763, −0.3583] | +0.0560 | 20 months |
+
+The champion copy is rejected with an exactly-zero interval; fixed quotes lose
+to inventory skew over the 64 holdout seeds (bootstrap P(underperform) 1.000)
+and have a worse tail (CVaR5% −42.77 vs −12.33 ticks); "select nothing" wins
+only in the world with a planted negative post-filing drift. Both synthetic
+signal records leave the champion unchanged. A second `mm fixed` evaluation on
+the same holdout was refused (exit 2, "already evaluated … in run
+2ee5c093617543e092110bb72e171895"), and `apex-mm reproduce
+2ee5c093617543e092110bb72e171895` returned `identical: true` with output hash
+`29f4541b…05bb35`. Unit tests (`tests/challenge/test_harness.py`, 15) cover
+the rule on constructed known answers: better mean with a worse tail is
+rejected, fewer than 8 clusters is rejected, and duplicating observations
+inside a cluster leaves the CI unchanged.
+
+Gates (`artifacts/v1/step1/make-lint-test.txt`, `artifacts/v1/step1/test-gate.txt`):
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+181 passed in 59.68s
+make test-gate: 181 passed in 234.99s (0:03:54)
+```

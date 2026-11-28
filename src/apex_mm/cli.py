@@ -375,6 +375,47 @@ def recommend_command(
         typer.echo(json.dumps(result, indent=2, default=float))
 
 
+@app.command("challenge")
+def challenge_command(
+    domain: str = typer.Option(..., help="signals | portfolio | mm"),
+    challenger: Annotated[str | None, typer.Option(help="Registered challenger name.")] = None,
+    list_challengers: bool = typer.Option(False, "--list", help="List champion/challengers."),
+    config: Path = Path("configs/challenge.yaml"),
+    synthetic_world: Annotated[int | None, typer.Option(
+        help="Signals only: seed of a labeled SYNTHETIC world (decision stays pending).")] = None,
+    effect: float = typer.Option(0.0, help="Synthetic only: planted log drift after events."),
+    decisions_file: Path = Path("docs/DECISIONS.md"),
+    db: Path = DEFAULT_DB,
+):
+    """Frozen-holdout paired comparison of a challenger against the domain champion."""
+    from apex_mm.challenge.harness import load_domain, run_challenge
+    from apex_mm.core.config import load_config
+
+    try:
+        settings = load_config(config)
+        adapter = load_domain(domain)
+        if list_challengers:
+            typer.echo(json.dumps({
+                "domain": domain, "champion": settings.get(domain, {}).get("champion"),
+                "champions": {k: v.description for k, v in adapter.champions.items()},
+                "challengers": {k: v.description for k, v in adapter.challengers.items()}},
+                indent=2))
+            return
+        if challenger is None:
+            raise ValueError("--challenger is required (or use --list)")
+        if synthetic_world is None and effect:
+            raise ValueError("--effect needs --synthetic-world")
+        options = {"synthetic_world": synthetic_world, "effect": effect}
+        result = run_challenge(db, settings, domain, challenger, options, decisions_file)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    record = result["record"]
+    typer.echo(json.dumps({"run_id": result["run_id"], "decision": record["decision"],
+                           "evidence": record["evidence"], "stats": record["stats"],
+                           "tried": record["tried"], "breakdown": result["breakdown"]},
+                          indent=2, default=float))
+
+
 prices = typer.Typer(no_args_is_help=True, help="Daily bar cache (market data, read-only).")
 app.add_typer(prices, name="prices")
 
