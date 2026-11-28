@@ -307,6 +307,36 @@
 - Dependency: scikit-learn 1.9.1 (with joblib 1.6.0, threadpoolctl 3.8.0)
   added to `pyproject.toml` and both lock files on 2026-11-27.
 
+- W2 champion: minimum variance on Ledoit-Wolf covariance (the M7 default
+  estimator), long-only. Decision metric: monthly negative annualised
+  realised variance of daily net returns (every candidate is a risk-based
+  allocator); monthly net return and full-period statistics are reported
+  beside it. Holdout: months from 2019-01 on the synthetic universes.
+- W2 candidates (`apex_mm.portfolio.compare`): equal weight; minimum variance
+  on sample, Ledoit-Wolf, EWMA (lambda 0.94) and denoised covariance; risk
+  parity (Ledoit-Wolf); HRP (sample and denoised). HRP uses single linkage
+  on d = sqrt((1 - rho)/2) and inverse-variance cluster variances. Denoising
+  replaces correlation eigenvalues below the Marchenko-Pastur edge
+  (1 + sqrt(N/T))^2 by their mean and re-normalises to unit diagonal.
+- W2 walk-forward: window 252 days, rebalance every 21, 10 bp of the traded
+  fraction, cap 10% per name (40 names), one-way turnover limited to 0.5 per
+  rebalance (the portfolio moves part of the way to its target). Weights at t
+  use rows before t only.
+- W2 robustness: covariance misspecification is measured two ways: weight
+  instability (mean L1 change over 50 i.i.d. day-resamples of the estimation
+  window at the sample midpoint) and the true variance of each rule's weights
+  under the generator's known calm/stress covariance at every rebalance.
+- W2 Black-Litterman: views may come only from an adopted, calibrated signal
+  layer: view = the OOF mean abnormal return of the event's calibrated-
+  probability bin (annualised, clipped to 8%), confidence = the layer's Brier
+  skill score clipped to [0, 0.5]. No layer is adopted (W1 pending real
+  data), so the `black_litterman_calibrated` challenger refuses to run.
+- W2 synthetic universe (`apex_mm.portfolio.universe`): 40 assets, 6 sectors,
+  market + sector + idiosyncratic Student-t (df 5) shocks, Markov calm/stress
+  regime (enter 1%/day, exit 5%/day; stress scales factor vols 2.2x and
+  idiosyncratic 1.5x), 3,000 days from 2012-01-02, benchmark = equal-weighted
+  universe.
+
 ## Champion/challenger decision records (generated)
 
 Written by `apex-mm challenge`; each entry is regenerated from its registry run, never typed by hand.
@@ -399,4 +429,76 @@ Written by `apex-mm challenge`; each entry is regenerated from its registry run,
 - Tail CVaR0.05: champion -0.0108024, challenger -0.00448493, difference +0.00631748 [-0.0194699, +0.0353694].
 - Challengers tried on this holdout: 1 (domain total 8).
 - Reject reasons: CI of the paired mean difference does not lie above zero.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · identity vs min_variance_lw → **pending-real-data**
+
+- Run `3b70e66d83994da2b3df0ecead73ce5b`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0245026; paired difference +0 [+0, +0], P(underperform) 0.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.0627259, difference +0 [+0, +0].
+- Challengers tried on this holdout: 1 (domain total 1).
+- Reject reasons: CI of the paired mean difference does not lie above zero.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · equal_weight vs min_variance_lw → **pending-real-data**
+
+- Run `797d55b532904b179933d1e90014c981`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0385006; paired difference -0.013998 [-0.0185283, -0.0102391], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.120632, difference -0.0579059 [-0.0707979, -0.0337666].
+- Challengers tried on this holdout: 2 (domain total 2).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.0579059.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · min_variance_sample vs min_variance_lw → **pending-real-data**
+
+- Run `16844428cee04b3ab9116b3ee7894906`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0245603; paired difference -5.76601e-05 [-0.000133057, +1.9678e-05], P(underperform) 0.927.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.0629722, difference -0.000246287 [-0.00112926, +0.000268476].
+- Challengers tried on this holdout: 3 (domain total 3).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.000246287.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · min_variance_ewma vs min_variance_lw → **pending-real-data**
+
+- Run `5e353858086e43fe85bef16e30361a09`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0295046; paired difference -0.00500199 [-0.0070795, -0.00315149], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.08333, difference -0.020604 [-0.0309218, -0.00372496].
+- Challengers tried on this holdout: 4 (domain total 4).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.020604.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · min_variance_denoised vs min_variance_lw → **pending-real-data**
+
+- Run `f060cf259e0448f296505e601e052ab1`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0256832; paired difference -0.0011806 [-0.00191746, -0.000513298], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.0667458, difference -0.00401989 [-0.00657722, -0.00203049].
+- Challengers tried on this holdout: 5 (domain total 5).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.00401989.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · risk_parity_lw vs min_variance_lw → **pending-real-data**
+
+- Run `f783955e462e4f4285fd588fd1d750ba`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0339104; paired difference -0.00940782 [-0.0127074, -0.00670614], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.103235, difference -0.0405089 [-0.0485924, -0.0226041].
+- Challengers tried on this holdout: 6 (domain total 6).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.0405089.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · hrp vs min_variance_lw → **pending-real-data**
+
+- Run `f5a4e0d0970b4527a26eb34ed5603fde`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0313764; paired difference -0.00687383 [-0.00950937, -0.00467185], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.0936286, difference -0.0309027 [-0.0394262, -0.0167426].
+- Challengers tried on this holdout: 7 (domain total 7).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.0309027.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · portfolio · hrp_denoised vs min_variance_lw → **pending-real-data**
+
+- Run `18aebd57f0ec4a4f8340d434f8278d1f`; evidence **synthetic**; rule outcome `reject`; metric `monthly neg_variance (annualised), daily net returns` per event_month (10 bp of traded fraction; max one-way turnover 0.5 per rebalance).
+- n=54 over 54 clusters. Champion mean -0.0245026, challenger -0.0322456; paired difference -0.00774297 [-0.0106907, -0.00527845], P(underperform) 1.000.
+- Tail CVaR0.05: champion -0.0627259, challenger -0.097682, difference -0.034956 [-0.0439628, -0.0203211].
+- Challengers tried on this holdout: 8 (domain total 8).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.034956.
 - SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.

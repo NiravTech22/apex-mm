@@ -28,6 +28,7 @@ HANDLER_MODULES: tuple[str, ...] = (
     "apex_mm.signals.recommend",
     "apex_mm.signals.layer_study",
     "apex_mm.signals.l2_run",
+    "apex_mm.portfolio.compare_run",
     "apex_mm.challenge.harness",
 )
 REPRODUCERS: dict[str, Callable[[Path, dict], dict]] = {}

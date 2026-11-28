@@ -160,6 +160,42 @@ def portfolio_backtest(snapshot: str = typer.Option(...), config: Path = PORTFOL
     _analysis("portfolio.backtest", snapshot, config, bars, securities, as_of, db)
 
 
+@portfolio.command("compare")
+def portfolio_compare(
+    synthetic_universe: Annotated[int | None, typer.Option(
+        help="Seed of a labeled SYNTHETIC universe (real holdings are pending).")] = None,
+    world_param: Annotated[list[str] | None, typer.Option(
+        help="Universe parameter key=value (repeatable).")] = None,
+    config: Path = Path("configs/challenge.yaml"),
+    db: Path = DEFAULT_DB,
+):
+    """W2 walk-forward comparison: HRP, shrinkage/denoised min-variance, risk parity, 1/N."""
+    from apex_mm.core.config import load_config
+    from apex_mm.portfolio.compare_run import run_compare
+
+    try:
+        if synthetic_universe is None:
+            raise ValueError("real-data comparison blocked: no holdings snapshot with daily bars "
+                             "(SnapTrade/CSV holdings and Alpaca bars are not configured); use "
+                             "--synthetic-universe")
+        settings = load_config(config)
+        section = settings.get("portfolio", {})
+        universe = {**section.get("universe", {}), **_world_params(world_param),
+                    "seed": synthetic_universe}
+        for key in ("assets", "sectors", "days", "df"):
+            if key in universe:
+                universe[key] = int(universe[key])
+        result = run_compare(db, universe, section.get("compare", {}), settings.get("rule"))
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    r = result["result"]
+    typer.echo(json.dumps({"run_id": result["run_id"], "artifact": result["artifact"],
+                           "synthetic": True, "start": r["start"], "end": r["end"],
+                           "strategies": r["strategies"], "paired": r["paired"],
+                           "perturbation": r["perturbation"], "true_risk": r["true_risk"]},
+                          indent=2, default=float))
+
+
 @app.command("reproduce")
 def reproduce_run(run_id: str, db: Path = Path("artifacts/apex.sqlite")):
     """Verify a supported saved run using its hashed input snapshots."""

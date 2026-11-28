@@ -63,3 +63,16 @@ the bar cache hash and a copy of the securities file; `reproduce` recomputes
 and fails if any of them changed. Weights are illustrative research output,
 not orders or position sizes. Only synthetic inputs have been run so far
 (`artifacts/m7/`); real holdings and real bars are pending credentials.
+
+## v1.0 W2 comparison set
+
+`apex-mm portfolio compare --synthetic-universe SEED` runs equal weight,
+minimum variance (sample, Ledoit-Wolf, EWMA, denoised), risk parity and HRP
+(sample, denoised) through one walk-forward with costs, a 10% cap and a 0.5
+one-way turnover limit, and reports out-of-sample volatility, drawdown, daily
+CVaR, turnover, paired monthly CIs against equal weight and the benchmark,
+weight instability under resampled covariance inputs and (synthetic only) the
+true variance of the chosen weights. `apex-mm challenge --domain portfolio
+--challenger hrp --synthetic-world SEED` makes the frozen-holdout decision
+against the champion (minimum variance on Ledoit-Wolf). Real holdings are
+pending; see `docs/PROGRESS.md` (v1.0 step 4).

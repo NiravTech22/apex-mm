@@ -1,0 +1,8 @@
+equal_weight {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 10, 'mean_diff_avg': -0.013094922855193003}
+min_variance_sample {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 2, 'mean_diff_avg': -1.952363585126445e-05}
+min_variance_ewma {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 10, 'mean_diff_avg': -0.004259804012343952}
+min_variance_denoised {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 2, 'mean_diff_avg': -5.4521281914078414e-06}
+risk_parity_lw {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 10, 'mean_diff_avg': -0.008904711049646857}
+hrp {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 10, 'mean_diff_avg': -0.006717516453999252}
+hrp_denoised {'adopt': 0, 'seeds': 10, 'ci_above_zero': 0, 'ci_below_zero': 10, 'mean_diff_avg': -0.006604486082019423}
+exit 0

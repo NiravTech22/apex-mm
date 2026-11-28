@@ -154,8 +154,8 @@ def test_unknown_names_are_refused(tmp_path):
         run_challenge(tmp_path / "a.sqlite", settings(), "crypto", "x")
     with pytest.raises(ValueError, match="known: fixed, identity"):
         run_challenge(tmp_path / "a.sqlite", settings(), "mm", "ppo-magic")
-    with pytest.raises(ValueError, match="none registered"):
-        run_challenge(tmp_path / "a.sqlite", settings(), "portfolio", "hrp")
+    with pytest.raises(ValueError, match="unknown portfolio challenger"):
+        run_challenge(tmp_path / "a.sqlite", settings(), "portfolio", "kelly")
 
 
 def test_cli_lists_and_runs(tmp_path):

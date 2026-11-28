@@ -1,0 +1,9 @@
+Usage: apex-mm challenge [OPTIONS]
+Try 'apex-mm challenge --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: real-data portfolio challenge blocked: no holdings snapshot  |
+| with daily bars is available (apex-mm portfolio snapshot needs              |
+| APEX_SNAPTRADE_CLIENT_ID/APEX_SNAPTRADE_CONSUMER_KEY or a CSV, and prices   |
+| need APCA_API_KEY_ID/APCA_API_SECRET_KEY); use --synthetic-world for a      |
+| labeled synthetic universe                                                  |
++-----------------------------------------------------------------------------+

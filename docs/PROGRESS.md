@@ -962,3 +962,81 @@ All checks passed!
 201 passed in 110.23s (0:01:50)
 make test-gate: 201 passed in 879.90s (0:14:39)
 ```
+
+### Step 4: W2 portfolio engine v2 passed on synthetic universes (real holdings pending)
+
+Added HRP, Marchenko-Pastur denoising, a cap-redistribution helper and the
+calibration-gated Black-Litterman view mapping (`apex_mm.portfolio.robust`),
+a SYNTHETIC regime-switching fat-tailed universe with known covariance
+(`portfolio.universe`), the walk-forward comparison with costs, caps and a
+turnover limit plus perturbation and true-risk robustness
+(`portfolio.compare`, `apex-mm portfolio compare`), and the harness portfolio
+domain. Evidence: `artifacts/v1/step4/`. Real data: blocked
+(`challenge-real-data-blocked.txt`, exit 2: no holdings snapshot with daily
+bars; SnapTrade/CSV holdings and Alpaca bars not configured). The
+`black_litterman_calibrated` challenger refuses to run (exit 2) because no
+calibrated signal layer is adopted.
+
+Walk-forward comparison, SYNTHETIC universe seed 1000 (`fa971262`,
+2012-12-19 to 2023-06-30 out of sample; 40 assets, cap 10%, 10 bp, max
+one-way turnover 0.5; instability = mean L1 weight change over 50 resampled
+windows; true vol = sqrt of mean true variance of the chosen weights):
+
+| Rule | Ann. vol | Ann. return | Max DD | Daily CVaR5% | Turnover | Cost | Instability | True vol |
+|---|---|---|---|---|---|---|---|---|
+| equal_weight | 0.1935 | +0.0241 | −0.4439 | 0.0274 | 0.034 | 0.0098 | 0.000 | 0.1955 |
+| min_variance_lw (champion) | 0.1535 | +0.0148 | −0.3291 | 0.0215 | 0.087 | 0.0237 | 0.269 | 0.1525 |
+| min_variance_sample | 0.1537 | +0.0142 | −0.3356 | 0.0215 | 0.089 | 0.0243 | 0.271 | 0.1526 |
+| min_variance_ewma | 0.1676 | −0.0065 | −0.4048 | 0.0234 | 0.397 | 0.1041 | 1.000 | 0.1652 |
+| min_variance_denoised | 0.1564 | +0.0165 | −0.3325 | 0.0219 | 0.094 | 0.0254 | 0.288 | 0.1549 |
+| risk_parity_lw | 0.1814 | +0.0215 | −0.4090 | 0.0256 | 0.038 | 0.0110 | 0.082 | 0.1827 |
+| hrp | 0.1742 | +0.0166 | −0.4115 | 0.0244 | 0.093 | 0.0251 | 0.210 | 0.1752 |
+| hrp_denoised | 0.1764 | +0.0155 | −0.4112 | 0.0249 | 0.075 | 0.0205 | 0.166 | 0.1778 |
+| benchmark | 0.1934 | +0.0258 | −0.4381 | 0.0274 | 0 | 0 | | |
+
+Paired monthly comparisons against equal weight (month-block bootstrap, 95%):
+champion −(variance) +0.01389 [+0.01133, +0.01661], net return −0.00114
+[−0.00458, +0.00222]; HRP −(variance) +0.00712 [+0.00597, +0.00836], net return
+−0.00080 [−0.00217, +0.00054]; denoised min-variance +0.01302 [+0.01058,
++0.01564]. Against the benchmark the figures are within 0.0002 of these. Every
+risk-based rule lowers variance relative to 1/N; none shows a significant
+return difference.
+
+Frozen-holdout decisions vs the champion (holdout 2019-01 to 2023-06, 54
+months, metric −annualised realised variance; SYNTHETIC → `pending-real-data`):
+
+| Run | Challenger | Rule | Paired diff [95% CI] | Tail diff | P(under) |
+|---|---|---|---|---|---|
+| `3b70e66d` | identity | reject | +0.00000 [+0.00000, +0.00000] | 0 | 0.000 |
+| `797d55b5` | equal_weight | reject | −0.01400 [−0.01853, −0.01024] | −0.05791 | 1.000 |
+| `16844428` | min_variance_sample | reject | −0.00006 [−0.00013, +0.00002] | −0.00025 | 0.927 |
+| `5e353858` | min_variance_ewma | reject | −0.00500 [−0.00708, −0.00315] | −0.02060 | 1.000 |
+| `f060cf25` | min_variance_denoised | reject | −0.00118 [−0.00192, −0.00051] | −0.00402 | 1.000 |
+| `f783955e` | risk_parity_lw | reject | −0.00941 [−0.01271, −0.00671] | −0.04051 | 1.000 |
+| `f5a4e0d0` | hrp | reject | −0.00687 [−0.00951, −0.00467] | −0.03090 | 1.000 |
+| `18aebd57` | hrp_denoised | reject | −0.00774 [−0.01069, −0.00528] | −0.03496 | 1.000 |
+
+Across 10 further universes (`scripts/w2_seed_rates.py`,
+`artifacts/v1/step4/seed-rates.json`) no challenger was adopted; equal
+weight, EWMA, risk parity and both HRP variants had CIs entirely below zero
+in 10 of 10; sample and denoised min-variance were indistinguishable from the
+champion (mean differences −2e-5 and −5e-6; CI below zero in 2 of 10). **The
+champion is kept.** HRP is the more stable allocator (instability 0.21 vs
+0.27) but in these universes pays for it with about 2 points of extra
+volatility; the recommendation engine's portfolio fit is unchanged.
+Tests: `tests/portfolio/test_w2.py` (10; HRP = inverse variance on a diagonal
+covariance and 1/4 each on two identical blocks, denoised noise = identity
+correlation, cap redistribution, view gating, no look-ahead and the turnover
+limit in the simulator, true covariance vs a 40,000-day calm sample).
+
+Gates (`artifacts/v1/step4/make-lint-test.txt`, `artifacts/v1/step4/test-gate.txt`).
+The first gate run failed one stale step-1 test (`test_unknown_names_are_refused`
+expected the portfolio domain to have no challengers); it was updated and both
+gates re-run:
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+211 passed in 449.19s (0:07:29)
+make test-gate: 211 passed in 1336.17s (0:22:16)
+```

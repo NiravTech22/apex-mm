@@ -1,0 +1,68 @@
+{
+  "run_id": "f060cf259e0448f296505e601e052ab1",
+  "decision": "pending-real-data",
+  "evidence": "synthetic",
+  "stats": {
+    "n": 54,
+    "clusters": 54,
+    "unit": "event_month",
+    "metric": "monthly neg_variance (annualised), daily net returns",
+    "champion_mean": -0.024502618317017815,
+    "challenger_mean": -0.025683215273971455,
+    "mean_diff": -0.0011805969569536427,
+    "ci_lo": -0.0019174606717904798,
+    "ci_hi": -0.0005132984467006916,
+    "p_underperform": 0.99975,
+    "champion_cvar": -0.06272592948343614,
+    "challenger_cvar": -0.06674582111484163,
+    "tail_diff": -0.004019891631405495,
+    "tail_ci_lo": -0.006577223123669977,
+    "tail_ci_hi": -0.0020304930280246047,
+    "rule": {
+      "alpha": 0.05,
+      "bootstrap": 4000,
+      "tail_quantile": 0.05,
+      "tail_tolerance": 0.0,
+      "min_clusters": 8,
+      "seed": 20261127
+    },
+    "reasons": [
+      "CI of the paired mean difference does not lie above zero",
+      "worse tail: CVaR0.05 difference -0.00401989"
+    ],
+    "rule_outcome": "reject"
+  },
+  "tried": {
+    "challengers_on_this_holdout": 5,
+    "evaluations_in_domain": 5
+  },
+  "breakdown": {
+    "net_return": {
+      "champion_mean": 0.0036438105712080196,
+      "challenger_mean": 0.003595070853655768
+    },
+    "full_period": {
+      "min_variance_denoised": {
+        "days": 2748,
+        "annual_return": 0.016458154866302088,
+        "annual_volatility": 0.1564263933499396,
+        "max_drawdown": -0.33249293968758264,
+        "cvar_daily": 0.02194769853836665,
+        "mean_one_way_turnover": 0.09391475739359913,
+        "max_one_way_turnover": 0.2648220063871004,
+        "cost_fraction": 0.02541783692233578
+      },
+      "min_variance_lw": {
+        "days": 2748,
+        "annual_return": 0.01483831505954969,
+        "annual_volatility": 0.15353825270605911,
+        "max_drawdown": -0.3291430624402797,
+        "cvar_daily": 0.021463398420782886,
+        "mean_one_way_turnover": 0.0871184014499618,
+        "max_one_way_turnover": 0.20668632665493783,
+        "cost_fraction": 0.023650784376990076
+      }
+    },
+    "holdout_months": 54
+  }
+}

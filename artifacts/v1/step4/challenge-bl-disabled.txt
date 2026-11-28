@@ -1,0 +1,6 @@
+Usage: apex-mm challenge [OPTIONS]
+Try 'apex-mm challenge --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: black_litterman_calibrated is disabled: no calibrated signal |
+| layer has been adopted (W1 decisions are pending real data)                 |
++-----------------------------------------------------------------------------+

@@ -23,4 +23,17 @@ mm:
   holdout_seeds: 64
   scenarios: [stable]
 portfolio:
-  champion: v03_optimizer
+  champion: min_variance_lw   # v0.3 M7 default: minimum variance on Ledoit-Wolf, capped
+  metric: neg_variance        # monthly -(annualised realised variance); net_return reported too
+  holdout_start: "2019-01-01" # months on/after this are the frozen holdout
+  universe:                   # SYNTHETIC universe defaults (real holdings pending)
+    assets: 40
+    sectors: 6
+    days: 3000
+    start: "2012-01-02"
+  compare:
+    window: 252
+    rebalance_days: 21
+    cost_bps: 10
+    max_weight: 0.10
+    max_turnover: 0.5
