@@ -1,0 +1,140 @@
+{
+ "bucket": "mid_cap",
+ "chosen_l0": "l0_cluster",
+ "comparisons": [
+  {
+   "challenger": "l0_cluster",
+   "challenger_mean": -0.011096664601928583,
+   "champion": "cluster_v03",
+   "champion_mean": -0.019750101430039448,
+   "ci_hi": 0.025325372041441894,
+   "ci_lo": -0.007881030342206476,
+   "clusters": 64,
+   "mean_diff": 0.00865343682811086,
+   "n": 67,
+   "p_underperform": 0.14425,
+   "rule_outcome": "reject",
+   "tail_diff": -0.03536920552693598
+  },
+  {
+   "challenger": "l0_formula",
+   "challenger_mean": -0.01614844105754094,
+   "champion": "cluster_v03",
+   "champion_mean": -0.019750101430039448,
+   "ci_hi": 0.02033557138257061,
+   "ci_lo": -0.012420633307776114,
+   "clusters": 64,
+   "mean_diff": 0.0036016603724985056,
+   "n": 67,
+   "p_underperform": 0.331,
+   "rule_outcome": "reject",
+   "tail_diff": -0.029361343273892948
+  },
+  {
+   "challenger": "l1",
+   "challenger_mean": -0.0036147688297503847,
+   "champion": "l0_cluster",
+   "champion_mean": -0.011096664601928583,
+   "ci_hi": 0.026442251485298836,
+   "ci_lo": -0.011576601525224906,
+   "clusters": 64,
+   "mean_diff": 0.007481895772178199,
+   "n": 67,
+   "p_underperform": 0.2325,
+   "rule_outcome": "reject",
+   "tail_diff": 0.03183956544738023
+  },
+  {
+   "challenger": "l1",
+   "challenger_mean": -0.0036147688297503847,
+   "champion": "l0_formula",
+   "champion_mean": -0.01614844105754094,
+   "ci_hi": 0.03310168325035517,
+   "ci_lo": -0.009421374986944534,
+   "clusters": 64,
+   "mean_diff": 0.012533672227790555,
+   "n": 67,
+   "p_underperform": 0.13,
+   "rule_outcome": "reject",
+   "tail_diff": 0.025831703194337197
+  }
+ ],
+ "delay": 0,
+ "events_pre_holdout": 1171,
+ "folds": [
+  {
+   "fold": 0,
+   "months": 12,
+   "selected": {
+    "cluster_v03": 70,
+    "l0_cluster": 34,
+    "l0_formula": 43,
+    "l1": 31
+   },
+   "test": 141,
+   "test_in_bucket": 70,
+   "train": 432
+  },
+  {
+   "fold": 1,
+   "months": 14,
+   "selected": {
+    "cluster_v03": 74,
+    "l0_cluster": 35,
+    "l0_formula": 43,
+    "l1": 42
+   },
+   "test": 141,
+   "test_in_bucket": 74,
+   "train": 579
+  },
+  {
+   "fold": 2,
+   "months": 13,
+   "selected": {
+    "cluster_v03": 62,
+    "l0_cluster": 27,
+    "l0_formula": 27,
+    "l1": 34
+   },
+   "test": 141,
+   "test_in_bucket": 62,
+   "train": 714
+  },
+  {
+   "fold": 3,
+   "months": 14,
+   "selected": {
+    "cluster_v03": 62,
+    "l0_cluster": 33,
+    "l0_formula": 36,
+    "l1": 31
+   },
+   "test": 140,
+   "test_in_bucket": 62,
+   "train": 865
+  },
+  {
+   "fold": 4,
+   "months": 14,
+   "selected": {
+    "cluster_v03": 55,
+    "l0_cluster": 31,
+    "l0_formula": 39,
+    "l1": 36
+   },
+   "test": 140,
+   "test_in_bucket": 55,
+   "train": 1004
+  }
+ ],
+ "horizon": 63,
+ "means": {
+  "cluster_v03": -0.019750101430039448,
+  "l0_cluster": -0.011096664601928583,
+  "l0_formula": -0.01614844105754094,
+  "l1": -0.0036147688297503847
+ },
+ "note": "pre-holdout walk-forward diagnostic; not adoption evidence",
+ "synthetic": true
+}

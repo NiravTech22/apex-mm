@@ -63,6 +63,7 @@ def events_from_store(connection, settings: dict, start: datetime, end: datetime
                 "opportunistic_only": _opportunistic_qualifies(cluster, params),
                 "score": cluster["score"]["total"],
                 "accessions": sorted({p["accession"] for p in purchases}),
+                "members": sorted(f"{p['accession']}#{p['seq']}" for p in purchases),
             })
     return events
 

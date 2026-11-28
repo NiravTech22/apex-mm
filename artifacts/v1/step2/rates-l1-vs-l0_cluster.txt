@@ -1,0 +1,2 @@
+null {'params': {}, 'seeds': 20, 'adopt': 0, 'mean_diff_avg': 0.0023724909000175706, 'mean_diff_sd': 0.0080373971648312, 'ci_contains_zero': 20}
+feature {'params': {'skill_effect': 0.3, 'lone_skill_effect': 0.15, 'distance_effect': 0.6}, 'seeds': 20, 'adopt': 12, 'mean_diff_avg': 0.04604020806773098, 'mean_diff_sd': 0.018285302399808412, 'ci_contains_zero': 4}

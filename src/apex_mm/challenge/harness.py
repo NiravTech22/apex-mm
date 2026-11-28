@@ -255,6 +255,9 @@ def render_record(record: dict) -> str:
     ]
     if s["reasons"]:
         lines.append("- Reject reasons: " + "; ".join(s["reasons"]) + ".")
+    if not record.get("baseline_is_champion", True):
+        lines.append(f"- Baseline `{record['champion']}` is not the configured champion: this "
+                     "record ranks layers and cannot change the champion by itself.")
     if record["evidence"] == "synthetic":
         lines.append("- SYNTHETIC evidence: validates the machinery only; the champion is "
                      "unchanged until a real holdout is evaluated.")
@@ -282,13 +285,19 @@ def compute(settings: dict, domain_name: str, champion: str, challenger: str, so
 
 
 def run_challenge(db: Path, settings: dict, domain_name: str, challenger: str,
-                  options: dict | None = None, decisions_file: Path | None = None) -> dict:
+                  options: dict | None = None, decisions_file: Path | None = None,
+                  against: str | None = None) -> dict:
+    """Evaluate `challenger` against the configured champion, or against `against`.
+
+    `against` names another registered baseline (e.g. L1 against L0); the record
+    says so, and only a comparison with the configured champion can change it.
+    """
     db = Path(db)
     adapter = load_domain(domain_name)
     domain_settings = settings.get(domain_name)
     if domain_settings is None:
         raise ValueError(f"configuration has no section for domain {domain_name!r}")
-    champion = domain_settings["champion"]
+    champion = against or domain_settings["champion"]
     if champion not in adapter.champions:
         raise ValueError(f"unknown {domain_name} champion {champion!r}")
     if challenger not in adapter.challengers:
@@ -327,7 +336,8 @@ def run_challenge(db: Path, settings: dict, domain_name: str, challenger: str,
         output.parent.mkdir(parents=True, exist_ok=True)
         output.write_text(json.dumps(result, indent=1, sort_keys=True), encoding="utf-8")
         record = {"run_id": run_id, "created_at": created, "domain": domain_name,
-                  "champion": champion, "challenger": challenger, "evidence": evidence.kind,
+                  "champion": champion, "baseline_is_champion":
+                  champion == domain_settings["champion"], "challenger": challenger, "evidence": evidence.kind,
                   "decision": decision, "costs": evidence.costs, "stats": stats,
                   "tried": counts}
         summary = {k: stats[k] for k in ("n", "clusters", "mean_diff", "ci_lo", "ci_hi",

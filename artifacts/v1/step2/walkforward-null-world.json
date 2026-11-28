@@ -1,0 +1,139 @@
+{
+  "run_id": "04c327c9c52e47a38983d639edbb0d9d",
+  "artifact": "runs/04c327c9c52e47a38983d639edbb0d9d/layers.json",
+  "events_pre_holdout": 1171,
+  "folds": [
+    {
+      "fold": 0,
+      "train": 432,
+      "test": 141,
+      "test_in_bucket": 70,
+      "months": 12,
+      "selected": {
+        "cluster_v03": 70,
+        "l0_cluster": 34,
+        "l0_formula": 43,
+        "l1": 31
+      }
+    },
+    {
+      "fold": 1,
+      "train": 579,
+      "test": 141,
+      "test_in_bucket": 74,
+      "months": 14,
+      "selected": {
+        "cluster_v03": 74,
+        "l0_cluster": 35,
+        "l0_formula": 43,
+        "l1": 42
+      }
+    },
+    {
+      "fold": 2,
+      "train": 714,
+      "test": 141,
+      "test_in_bucket": 62,
+      "months": 13,
+      "selected": {
+        "cluster_v03": 62,
+        "l0_cluster": 27,
+        "l0_formula": 27,
+        "l1": 34
+      }
+    },
+    {
+      "fold": 3,
+      "train": 865,
+      "test": 140,
+      "test_in_bucket": 62,
+      "months": 14,
+      "selected": {
+        "cluster_v03": 62,
+        "l0_cluster": 33,
+        "l0_formula": 36,
+        "l1": 31
+      }
+    },
+    {
+      "fold": 4,
+      "train": 1004,
+      "test": 140,
+      "test_in_bucket": 55,
+      "months": 14,
+      "selected": {
+        "cluster_v03": 55,
+        "l0_cluster": 31,
+        "l0_formula": 39,
+        "l1": 36
+      }
+    }
+  ],
+  "means": {
+    "cluster_v03": -0.019750101430039448,
+    "l0_cluster": -0.011096664601928583,
+    "l0_formula": -0.01614844105754094,
+    "l1": -0.0036147688297503847
+  },
+  "comparisons": [
+    {
+      "challenger": "l0_cluster",
+      "champion": "cluster_v03",
+      "n": 67,
+      "clusters": 64,
+      "champion_mean": -0.019750101430039448,
+      "challenger_mean": -0.011096664601928583,
+      "mean_diff": 0.00865343682811086,
+      "ci_lo": -0.007881030342206476,
+      "ci_hi": 0.025325372041441894,
+      "p_underperform": 0.14425,
+      "tail_diff": -0.03536920552693598,
+      "rule_outcome": "reject"
+    },
+    {
+      "challenger": "l0_formula",
+      "champion": "cluster_v03",
+      "n": 67,
+      "clusters": 64,
+      "champion_mean": -0.019750101430039448,
+      "challenger_mean": -0.01614844105754094,
+      "mean_diff": 0.0036016603724985056,
+      "ci_lo": -0.012420633307776114,
+      "ci_hi": 0.02033557138257061,
+      "p_underperform": 0.331,
+      "tail_diff": -0.029361343273892948,
+      "rule_outcome": "reject"
+    },
+    {
+      "challenger": "l1",
+      "champion": "l0_cluster",
+      "n": 67,
+      "clusters": 64,
+      "champion_mean": -0.011096664601928583,
+      "challenger_mean": -0.0036147688297503847,
+      "mean_diff": 0.007481895772178199,
+      "ci_lo": -0.011576601525224906,
+      "ci_hi": 0.026442251485298836,
+      "p_underperform": 0.2325,
+      "tail_diff": 0.03183956544738023,
+      "rule_outcome": "reject"
+    },
+    {
+      "challenger": "l1",
+      "champion": "l0_formula",
+      "n": 67,
+      "clusters": 64,
+      "champion_mean": -0.01614844105754094,
+      "challenger_mean": -0.0036147688297503847,
+      "mean_diff": 0.012533672227790555,
+      "ci_lo": -0.009421374986944534,
+      "ci_hi": 0.03310168325035517,
+      "p_underperform": 0.13,
+      "tail_diff": 0.025831703194337197,
+      "rule_outcome": "reject"
+    }
+  ],
+  "chosen_l0": "l0_cluster",
+  "synthetic": true,
+  "note": "pre-holdout walk-forward diagnostic; not adoption evidence"
+}

@@ -11,6 +11,7 @@ rule:
 signals:
   champion: cluster_v03    # every qualifying v0.3 purchase cluster, equal weight per month
   backtest_config: configs/backtest.yaml
+  layers_config: configs/layers.yaml
   horizon: 63              # trading days; cost is the backtest's round trip (25 bp)
   delay: 0
   bucket: mid_cap          # decision bucket; others are reported descriptively

@@ -30,3 +30,9 @@ synthetic:                     # labeled synthetic worlds for engine checks only
   events: 400
   start: "2012-01-02"
   holdout_start: "2019-01-01"
+synthetic_insider:             # labeled SYNTHETIC transaction-level worlds (W1 layers)
+  tickers: 240
+  days: 2520
+  events: 1200
+  start: "2012-01-02"
+  holdout_start: "2019-01-01"

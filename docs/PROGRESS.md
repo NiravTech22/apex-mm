@@ -819,3 +819,78 @@ All checks passed!
 181 passed in 59.68s
 make test-gate: 181 passed in 234.99s (0:03:54)
 ```
+
+### Step 2: W1 L0/L1 features and purged walk-forward passed on synthetic worlds (real data pending)
+
+Added point-in-time event features (`apex_mm.signals.features`), store purchase
+records with point-in-time routine status (`signals.purchases`), layers L0
+(`l0_cluster`, `l0_formula`) and L1 with exact decompositions
+(`signals.layers`, `configs/layers.yaml`), purged walk-forward / purged
+K-fold folds (`signals.walkforward`), the pre-holdout layer study
+`apex-mm signals walkforward`, a SYNTHETIC transaction-level insider world
+(`signals.insider_world`) and layer challengers in the harness
+(`--world insider`, `--against`). Evidence: `artifacts/v1/step2/`.
+
+**Real data: blocked** (`artifacts/v1/step2/challenge-real-data-blocked.txt`,
+exit 2): "insider store … has no Form 4 filings … live SEC access needs
+APEX_SEC_USER_AGENT; no cached daily bars for benchmark IJH … needs
+APCA_API_KEY_ID/APCA_API_SECRET_KEY; securities file missing; shares file
+missing". `signals walkforward` without a synthetic world exits 2 likewise.
+
+No-look-ahead tests (`tests/signals/test_layers.py`, 13 tests): features of an
+event are unchanged when every later open, every same-day-or-later close and
+volume, and every later purchase are scrambled or removed; the pre-holdout
+walk-forward study is byte-identical when all holdout-period prices are
+scrambled and holdout events and purchases are dropped; folds are disjoint,
+purged and embargoed (Hypothesis, 300 examples in `make test`, 10,000 in the
+gate); a single lucky trade is shrunk to 1/6 of its distance from the
+population mean. Mutation check (run once, not committed): making the price
+context include the acceptance day, letting the track record see unrealized
+outcomes, letting the population prior see the future, or dating market cap
+three days late each made one of these tests fail.
+
+Pre-holdout walk-forward (20-year SYNTHETIC worlds, seed 1000, mid-cap,
+h63, 25 bp; 5 folds; month-clustered bootstrap):
+
+| World | cluster_v03 | l0_cluster | l0_formula | l1 | chosen L0 | l1 − l0_cluster [95% CI] |
+|---|---|---|---|---|---|---|
+| feature (`e65dda3f`) | 0.2199 | 0.2301 | 0.1811 | 0.2467 | l0_cluster | +0.0166 [−0.0111, +0.0435] |
+| null (`04c327c9`) | −0.0198 | −0.0111 | −0.0161 | −0.0036 | l0_cluster | +0.0075 [−0.0116, +0.0264] |
+
+Frozen-holdout decisions (recorded in `docs/DECISIONS.md`; all SYNTHETIC, so
+every decision is `pending-real-data` and the champion is unchanged):
+
+| Run | Comparison | World | Rule | Paired diff [95% CI] | Tail diff | P(under) | Months |
+|---|---|---|---|---|---|---|---|
+| `cf8e18ff` | l1 vs l0_cluster | feature | adopt | +0.0445 [+0.0156, +0.0741] | +0.0230 | 0.001 | 102 |
+| `cb21ba08` | l1 vs l0_cluster | null | reject | +0.0065 [−0.0092, +0.0217] | +0.0008 | 0.213 | 103 |
+| `b26b8177` | l1 vs cluster_v03 (champion) | feature | reject | +0.0165 [−0.0042, +0.0368] | −0.0152 | 0.058 | 102 |
+
+L1 beats L0 where the planted structure exists and not where it does not; it
+does not beat the select-everything champion even in the feature world, where
+every cluster carries positive planted drift and halving the selection
+forgoes some of it (CI includes zero and the tail is worse). Reproductions of
+`cf8e18ff` and walk-forward `e65dda3f` returned `identical: true`.
+
+Known-answer rates, l1 vs l0_cluster over 20 further seeds per world
+(`scripts/w1_known_answer_rates.py`, `artifacts/v1/step2/rates-l1-vs-l0_cluster.json`):
+
+| World | Adopted | Mean paired diff (SD across seeds) | CIs containing 0 |
+|---|---|---|---|
+| null | 0 / 20 | +0.0024 (0.0080) | 20 / 20 |
+| feature | 12 / 20 | +0.0460 (0.0183) | 4 / 20 |
+
+The rule's size is conservative (0 of 20 under the null) and its power at
+these planted effects is 60%; the CVaR check rejects four seeds whose CI
+excluded zero. Configurations tried on synthetic holdouts in this step:
+layers config 1 (unchanged), worlds as listed; the 10-year calibration
+attempts are described in `docs/DECISIONS.md`.
+
+Gates (`artifacts/v1/step2/make-lint-test.txt`, `artifacts/v1/step2/test-gate.txt`):
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+194 passed in 112.27s (0:01:52)
+make test-gate: 194 passed in 699.23s (0:11:39)
+```

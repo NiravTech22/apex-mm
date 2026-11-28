@@ -138,6 +138,27 @@ ranks mid-cap clusters, adjusts for portfolio fit and attaches the latest real
 backtest evidence; without it every ranking is labeled UNVALIDATED
 (`configs/recommend.yaml`). Methods are in `docs/DECISIONS.md` (v0.3).
 
+## Signal layers L0/L1 (v1.0)
+
+`apex-mm signals walkforward` compares layers on pre-holdout purged
+walk-forward folds (diagnostic); `apex-mm challenge --domain signals
+--challenger l1 --against l0_cluster` evaluates on the frozen holdout. Layers:
+
+| Layer | Score | Fitted on training data |
+|---|---|---|
+| `cluster_v03` (champion) | every qualifying cluster | nothing |
+| `l0_cluster` | M4 additive score | median threshold |
+| `l0_formula` | Σ role × type × min(value / own average, 5) × 0.5^(age/90d) | median threshold |
+| `l1` | Σ prior weight × z-scored feature (`configs/layers.yaml`) | feature means/SDs, median threshold |
+
+L1 features (all point in time; see `apex_mm.signals.features`): shrunk
+insider track record (mean, max, win rate, number of realized trades), size
+versus prior holdings, distance from 52-week high/low, trailing 63-day return
+and volatility, summed role weight, opportunistic share, breadth, filing span,
+log market cap and log 20-day dollar volume. Every L1 score decomposes exactly
+into its terms (`Scorer.decompose`). Without real data every decision is
+`pending-real-data`.
+
 ## Known limits
 
 - Form 4 is due within two business days of the trade, so disclosures lag

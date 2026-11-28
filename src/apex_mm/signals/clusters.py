@@ -92,6 +92,7 @@ def _member(rows: list[dict], connection, as_of: str, settings: dict) -> dict:
         "purchases": [
             {
                 "accession": r["accession"],
+                "seq": r["seq"],
                 "accepted_at": r["accepted_at"],
                 "transaction_date": r["transaction_date"],
                 "shares": r["shares"],

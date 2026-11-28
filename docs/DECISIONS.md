@@ -241,6 +241,46 @@
 - Market-making holdout: seeds 900000-900063 in the listed scenarios are
   reserved for `challenge`; parameter searches must use other seeds.
 
+- W1 features (`apex_mm.signals.features`): every feature of an event uses
+  only information before the SEC acceptance moment `m` of its completing
+  filing. Purchases: accepted at or before `m`. Prices, market cap and
+  liquidity: bars dated strictly before the New York acceptance date (an
+  after-close filing does not use that day's close; conservative). Track
+  record: an earlier purchase counts once its 63-day benchmark-adjusted
+  open-to-open outcome has been realized strictly before `m`; per-insider mean
+  and win rate are shrunk toward the population values realized before `m`
+  with 5 pseudo-trades. Store purchase records carry the M4 routine status
+  classified as of their own acceptance. Known gap: amendments accepted after
+  `m` but before the study's end date can still alter a record (the store's
+  visibility rule is applied at the study end, as in M6).
+- W1 L0: `l0_cluster` is the M4 score; `l0_formula` is sum over member
+  purchases of role weight (M4 table) × transaction weight (P = 1) ×
+  min(value / insider's mean prior purchase value, 5) (1 with no prior) ×
+  0.5^(age/90 days). L1 is a weighted sum of z-scored features with
+  fixed prior weights (`configs/layers.yaml`, signs are hypotheses set before
+  any evaluation); only feature means/SDs are estimated, from training-event
+  features, never from returns. Every layer selects events scoring at or
+  above the median of its training scores; selected events are equal-weighted
+  per month, other months earn 0.
+- W1 L0 choice: the L0 variant that L1 must beat is the one with the higher
+  pooled pre-holdout walk-forward monthly mean (purged walk-forward, 5 folds
+  after the first 40% of events). The holdout is not used for that choice.
+- W1 synthetic insider world (`apex_mm.signals.insider_world`): rosters with
+  latent skill {0, 1} (30%), routine insiders (25%) who buy in the same month
+  each year and carry no information, lone purchases (skill-dependent drift),
+  and clusters whose drift = effect + skill_effect × mean(skill × not
+  routine) + distance_effect × depth below the 52-week high. The gate worlds
+  are 20 years (2004–2023, holdout from 2014) with 2,400 events; the
+  "feature" world plants skill 0.3, lone skill 0.15, depth 0.6. The longer
+  world was chosen after a 10-year world gave only ~26 mid-cap holdout months
+  and no power (1 of 6 feature worlds adopted at these effects); that
+  calibration used synthetic seeds 1000–1005 and is a world-design choice, not
+  holdout tuning.
+- Walk-forward folds (`apex_mm.signals.walkforward`): forward folds train only
+  on events whose labels (acceptance to exit open) end before the test block
+  starts; purged K-fold drops overlapping labels and embargoes 10 days after a
+  test block. Both are checked by `assert_purged` in every study fold.
+
 ## Champion/challenger decision records (generated)
 
 Written by `apex-mm challenge`; each entry is regenerated from its registry run, never typed by hand.
@@ -276,4 +316,32 @@ Written by `apex-mm challenge`; each entry is regenerated from its registry run,
 - Tail CVaR0.05: champion -0.0559684, challenger +0, difference +0.0559684 [-0.23499, +0.0559684].
 - Challengers tried on this holdout: 1 (domain total 2).
 - Reject reasons: CI of the paired mean difference does not lie above zero.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · l1 vs l0_cluster → **pending-real-data**
+
+- Run `cf8e18ff8558469b8af21e61753882d2`; evidence **synthetic**; rule outcome `adopt`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=102 over 102 clusters. Champion mean +0.20348, challenger +0.248016; paired difference +0.0445358 [+0.0155698, +0.0740911], P(underperform) 0.001.
+- Tail CVaR0.05: champion -0.0490005, challenger -0.026018, difference +0.0229824 [-0.0276535, +0.0901419].
+- Challengers tried on this holdout: 1 (domain total 3).
+- Baseline `l0_cluster` is not the configured champion: this record ranks layers and cannot change the champion by itself.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · l1 vs l0_cluster → **pending-real-data**
+
+- Run `cb21ba08da1c4574a19e4ddee52af5c7`; evidence **synthetic**; rule outcome `reject`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=103 over 103 clusters. Champion mean -0.00372162, challenger +0.00273764; paired difference +0.00645926 [-0.00917848, +0.0216858], P(underperform) 0.213.
+- Tail CVaR0.05: champion -0.214292, challenger -0.213517, difference +0.000775141 [-0.0313006, +0.036458].
+- Challengers tried on this holdout: 1 (domain total 4).
+- Reject reasons: CI of the paired mean difference does not lie above zero.
+- Baseline `l0_cluster` is not the configured champion: this record ranks layers and cannot change the champion by itself.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · l1 vs cluster_v03 → **pending-real-data**
+
+- Run `b26b8177ad804a36b690d5db559f3a4e`; evidence **synthetic**; rule outcome `reject`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=102 over 102 clusters. Champion mean +0.231499, challenger +0.248016; paired difference +0.016517 [-0.00424611, +0.0367738], P(underperform) 0.058.
+- Tail CVaR0.05: champion -0.0108024, challenger -0.026018, difference -0.0152156 [-0.0316962, -0.00224105].
+- Challengers tried on this holdout: 1 (domain total 5).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.0152156.
 - SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.

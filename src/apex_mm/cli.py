@@ -375,6 +375,44 @@ def recommend_command(
         typer.echo(json.dumps(result, indent=2, default=float))
 
 
+def _world_params(items: list[str] | None) -> dict:
+    params = {}
+    for item in items or []:
+        key, sep, value = item.partition("=")
+        if not sep:
+            raise ValueError(f"world parameter must be key=value: {item!r}")
+        try:
+            params[key.strip()] = float(value)
+        except ValueError:
+            params[key.strip()] = value.strip()
+    return params
+
+
+@signals.command("walkforward")
+def signals_walkforward(
+    config: Path = Path("configs/backtest.yaml"),
+    layers: Path = Path("configs/layers.yaml"),
+    synthetic_world: Annotated[int | None, typer.Option(
+        help="Seed of a labeled SYNTHETIC insider world instead of the store.")] = None,
+    world_param: Annotated[list[str] | None, typer.Option(
+        help="Synthetic world parameter key=value (repeatable).")] = None,
+    db: Path = DEFAULT_DB,
+):
+    """Pre-holdout purged walk-forward comparison of layers L0/L1 (diagnostic; no holdout)."""
+    from apex_mm.core.config import load_config
+    from apex_mm.signals.layer_study import run_study
+
+    try:
+        options = {"synthetic_world": synthetic_world, "world_params": _world_params(world_param)}
+        result = run_study(db, load_config(config), str(layers), options)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps({k: result[k] for k in ("run_id", "artifact")} | {
+        k: result["result"][k] for k in ("events_pre_holdout", "folds", "means", "comparisons",
+                                         "chosen_l0", "synthetic", "note")},
+        indent=2, default=float))
+
+
 @app.command("challenge")
 def challenge_command(
     domain: str = typer.Option(..., help="signals | portfolio | mm"),
@@ -384,6 +422,11 @@ def challenge_command(
     synthetic_world: Annotated[int | None, typer.Option(
         help="Signals only: seed of a labeled SYNTHETIC world (decision stays pending).")] = None,
     effect: float = typer.Option(0.0, help="Synthetic only: planted log drift after events."),
+    world: str = typer.Option("clusters", help="Synthetic world: clusters | insider."),
+    world_param: Annotated[list[str] | None, typer.Option(
+        help="Synthetic world parameter key=value (repeatable).")] = None,
+    against: Annotated[str | None, typer.Option(
+        help="Compare with this registered baseline instead of the champion.")] = None,
     decisions_file: Path = Path("docs/DECISIONS.md"),
     db: Path = DEFAULT_DB,
 ):
@@ -405,8 +448,13 @@ def challenge_command(
             raise ValueError("--challenger is required (or use --list)")
         if synthetic_world is None and effect:
             raise ValueError("--effect needs --synthetic-world")
-        options = {"synthetic_world": synthetic_world, "effect": effect}
-        result = run_challenge(db, settings, domain, challenger, options, decisions_file)
+        params = _world_params(world_param)
+        if synthetic_world is None and params:
+            raise ValueError("--world-param needs --synthetic-world")
+        options = {"synthetic_world": synthetic_world, "effect": effect, "world": world,
+                   "world_params": params}
+        result = run_challenge(db, settings, domain, challenger, options, decisions_file,
+                               against)
     except (ValueError, OSError, KeyError) as exc:
         raise typer.BadParameter(str(exc)) from exc
     record = result["record"]
