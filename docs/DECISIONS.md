@@ -281,6 +281,32 @@
   starts; purged K-fold drops overlapping labels and embargoes 10 days after a
   test block. Both are checked by `assert_purged` in every study fold.
 
+- W1 L2 (`apex_mm.signals.l2`, `l2_run`): target = 1 if the 25 bp-net
+  benchmark-adjusted return at the horizon is positive (a probability, so it
+  can be calibrated and scored by Brier). Families: scikit-learn
+  `HistGradientBoostingClassifier` (min leaf 30, no early stopping, seed
+  20261127) and L2-regularized logistic regression (median imputation with
+  missing indicators, standardization). Fixed grid of 4 GBT + 2 logistic
+  configurations scored by OOF Brier on purged walk-forward folds of the
+  pre-holdout events; the better family wins. The calibration method (none,
+  Platt sigmoid, isotonic) is chosen by forward-chained validation over the
+  OOF test blocks, ties to the simpler method. This replaced an always-isotonic
+  calibrator after a 10-year synthetic world (seed 41) showed isotonic on ~300
+  OOF points overfitting (holdout Brier 0.1454 calibrated vs 0.1392 raw); the
+  change was made before any real data exists and is covered by a unit test.
+- L2 selection: like L0/L1, events at or above the median of the training
+  events' calibrated scores. L2 is challenged against the better of L0/L1 by
+  pooled pre-holdout walk-forward mean (L1 on both gate worlds).
+- L2 holdout reports compare Brier with the constant forecaster at the
+  training base rate (fair) and show the holdout base rate only as an oracle
+  reference. A model's holdout is evaluated once (`l2_holdout` ledger).
+- L2 artifacts: joblib pickle under `<registry>/models/<run_id>/`, SHA-256 in
+  the registry and checked before scoring. Reproduction retrains and requires
+  every metric equal within 1e-12 (the pickle bytes are not compared because
+  pickling is not guaranteed byte-stable across library builds).
+- Dependency: scikit-learn 1.9.1 (with joblib 1.6.0, threadpoolctl 3.8.0)
+  added to `pyproject.toml` and both lock files on 2026-11-27.
+
 ## Champion/challenger decision records (generated)
 
 Written by `apex-mm challenge`; each entry is regenerated from its registry run, never typed by hand.
@@ -344,4 +370,33 @@ Written by `apex-mm challenge`; each entry is regenerated from its registry run,
 - Tail CVaR0.05: champion -0.0108024, challenger -0.026018, difference -0.0152156 [-0.0316962, -0.00224105].
 - Challengers tried on this holdout: 1 (domain total 5).
 - Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.0152156.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · l2 vs l1 → **pending-real-data**
+
+- Run `e84c8f2201394f1480d386e362af6027`; evidence **synthetic**; rule outcome `reject`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=102 over 102 clusters. Champion mean +0.248016, challenger +0.257325; paired difference +0.00930854 [-0.0200088, +0.0382107], P(underperform) 0.259.
+- Tail CVaR0.05: champion -0.026018, challenger -0.00448493, difference +0.0215331 [-0.00275465, +0.0543706].
+- Challengers tried on this holdout: 1 (domain total 6).
+- Reject reasons: CI of the paired mean difference does not lie above zero.
+- Baseline `l1` is not the configured champion: this record ranks layers and cannot change the champion by itself.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · l2 vs l1 → **pending-real-data**
+
+- Run `62575e0722674739bc927181ded751f2`; evidence **synthetic**; rule outcome `reject`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=103 over 103 clusters. Champion mean +0.00273764, challenger -0.00951576; paired difference -0.0122534 [-0.0357259, +0.0117613], P(underperform) 0.828.
+- Tail CVaR0.05: champion -0.213517, challenger -0.268986, difference -0.055469 [-0.113462, +0.0228555].
+- Challengers tried on this holdout: 1 (domain total 7).
+- Reject reasons: CI of the paired mean difference does not lie above zero; worse tail: CVaR0.05 difference -0.055469.
+- Baseline `l1` is not the configured champion: this record ranks layers and cannot change the champion by itself.
+- SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.
+
+### 2026-11-28 · signals · l2 vs cluster_v03 → **pending-real-data**
+
+- Run `07967e5ed01249f385600c43aa726c61`; evidence **synthetic**; rule outcome `reject`; metric `net abnormal return, h63 d0, bucket mid_cap` per event_month (25 bp round trip per event).
+- n=102 over 102 clusters. Champion mean +0.231499, challenger +0.257325; paired difference +0.0258255 [-0.00723596, +0.0578545], P(underperform) 0.064.
+- Tail CVaR0.05: champion -0.0108024, challenger -0.00448493, difference +0.00631748 [-0.0194699, +0.0353694].
+- Challengers tried on this holdout: 1 (domain total 8).
+- Reject reasons: CI of the paired mean difference does not lie above zero.
 - SYNTHETIC evidence: validates the machinery only; the champion is unchanged until a real holdout is evaluated.

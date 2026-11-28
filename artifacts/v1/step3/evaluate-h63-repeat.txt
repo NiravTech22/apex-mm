@@ -1,0 +1,6 @@
+Usage: apex-mm signals evaluate [OPTIONS]
+Try 'apex-mm signals evaluate --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: holdout already evaluated for model                          |
+| 0d6b724b5f2d467e9e64326d1bbb1175 in run b5c2403db65e439ba9f04bdd1c38c4ef    |
++-----------------------------------------------------------------------------+

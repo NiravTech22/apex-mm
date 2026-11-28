@@ -236,7 +236,9 @@ def test_walkforward_cli_and_reproduction(tmp_path):
     assert out.exit_code == 0, out.output
     result = json.loads(out.output)
     assert result["synthetic"] is True and result["chosen_l0"] in ("l0_cluster", "l0_formula")
-    assert {c["challenger"] for c in result["comparisons"]} == {"l0_cluster", "l0_formula", "l1"}
+    assert {c["challenger"] for c in result["comparisons"]} == {"l0_cluster", "l0_formula", "l1",
+                                                                 "l2"}
+    assert result["better_of_l0_l1"] in ("l0_cluster", "l0_formula", "l1")
     assert reproduce(tmp_path / "a.sqlite", result["run_id"])["identical"] is True
 
 

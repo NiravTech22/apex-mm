@@ -1,0 +1,25 @@
+{
+  "run_id": "a734f06ea9944f1eb5d3e4824cc7b8f6",
+  "model": "models/a734f06ea9944f1eb5d3e4824cc7b8f6/model.joblib",
+  "report": "models/a734f06ea9944f1eb5d3e4824cc7b8f6/report.json",
+  "plot": "models/a734f06ea9944f1eb5d3e4824cc7b8f6/reliability.png",
+  "metrics": {
+    "family": "gbt",
+    "calibration": "none",
+    "n_train": 1193,
+    "n_oof": 716,
+    "base_rate": 0.9170159262363788,
+    "oof_brier_raw": 0.08123171620976731,
+    "oof_brier_base_rate": 0.09044661527417996,
+    "oof_log_loss_raw": 0.29014591583433424,
+    "oof_brier_calibrated_in_sample": 0.08123171620976731,
+    "gbt_oof_brier": 0.08123171620976731,
+    "logistic_oof_brier": 0.08218534061407282,
+    "threshold": 0.976592598523031,
+    "ece_raw": 0.0389572678377812,
+    "ece_calibrated": 0.0389572678377812,
+    "model_sha256": "faa71eeae24932e723890a5571175f4cb97e4ee7258705f16f8fcf97963cc6e8",
+    "data_sha256": "a81553659055148d54f8e81548e3f1d24c86b606b5c33bc91fa232beeed7d4fb",
+    "synthetic": true
+  }
+}

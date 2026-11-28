@@ -894,3 +894,71 @@ All checks passed!
 194 passed in 112.27s (0:01:52)
 make test-gate: 194 passed in 699.23s (0:11:39)
 ```
+
+### Step 3: W1 L2 learned layer, calibration and model card passed on synthetic worlds (real data pending)
+
+Added L2 (`apex_mm.signals.l2`, `signals.l2_run`): gradient-boosted trees and
+an L2-regularized logistic baseline predicting P(net abnormal return > 0),
+trained on purged walk-forward folds, calibration method chosen by
+forward-chained OOF validation, ablations and permutation importances;
+`apex-mm signals train|score|evaluate`, a generated model card
+(`docs/SIGNAL_MODEL_CARD.md`, reliability plot `docs/signal_reliability.png`),
+model artifacts with SHA-256 under `artifacts/v1/models/`, and an `l2`
+challenger in the harness. Dependency added: scikit-learn 1.9.1. Evidence:
+`artifacts/v1/step3/`. Real data remains blocked (`signals train` without a
+synthetic world exits 2, "real-data L2 blocked: …", covered by a test).
+
+L2 training on the 20-year SYNTHETIC feature world (seed 1000; pre-holdout
+only; holdout from 2014-01-01):
+
+| Run | Horizon | Family | Calibration | n train / OOF | Base rate | OOF Brier | Base-rate Brier | ECE |
+|---|---|---|---|---|---|---|---|---|
+| `0d6b724b` | 63 | logistic C=0.1 | none | 1171 / 703 | 0.8480 | 0.12437 | 0.13778 | 0.0139 |
+| `a734f06e` | 21 | gbt depth 2 | none | 1193 / 716 | 0.9170 | 0.08123 | 0.09045 | 0.0390 |
+
+The forward-chained check chose no recalibration for h63 (mean Brier none
+0.10787, sigmoid 0.11705, isotonic 0.11685). Ablations (h63, OOF Brier change
+when removed): 52-week distance +0.00950, track record −0.00001, size vs
+holdings −0.00010; `dist_high` has the largest permutation importance
+(+0.0213). In this world the planted skill signal reaches the model mainly
+through distance, not track record. Reproduction of `0d6b724b` retrained
+with identical metrics (tolerance 1e-12).
+
+Holdout calibration of the frozen h63 model (`b5c2403d`, evaluated once; a
+second request exited 2):
+
+| Bucket | n | Brier | Brier, training base rate | Log loss |
+|---|---|---|---|---|
+| all | 1192 | 0.12807 | 0.14047 | 0.40384 |
+| mid_cap | 378 | 0.12492 | 0.13358 | 0.39965 |
+| other_cap | 814 | 0.12954 | 0.14366 | 0.40578 |
+
+Pre-holdout walk-forward with L2 (`22fc80f7` feature, `d591fa14` null): the
+better of L0/L1 is L1 in both worlds; l2 − l1 = +0.0300 [−0.0090, +0.0717]
+(feature) and +0.0086 [−0.0149, +0.0323] (null).
+
+Frozen-holdout decisions (SYNTHETIC → `pending-real-data`; champion unchanged):
+
+| Run | Comparison | World | Rule | Paired diff [95% CI] | Tail diff | P(under) | Months |
+|---|---|---|---|---|---|---|---|
+| `e84c8f22` | l2 vs l1 | feature | reject | +0.0093 [−0.0200, +0.0382] | +0.0215 | 0.259 | 102 |
+| `62575e07` | l2 vs l1 | null | reject | −0.0123 [−0.0357, +0.0118] | −0.0555 | 0.828 | 103 |
+| `07967e5e` | l2 vs cluster_v03 (champion) | feature | reject | +0.0258 [−0.0072, +0.0579] | +0.0063 | 0.064 | 102 |
+
+Known-answer rates, l2 vs l1 over 20 seeds per world
+(`artifacts/v1/step3/rates-l2-vs-l1.json`): null 1 / 20 adopted (mean diff
++0.0001, SD 0.0097); feature 1 / 20 adopted (+0.0090, SD 0.0166; 19 of 20 CIs
+contain zero). **L2 is rejected against L1**: at this sample size the learned
+layer has no reliable advantage over the transparent prior-weighted L1 on the
+mid-cap decision bucket, although it calibrates better than a constant on the
+holdout. Per the layer rule the simpler layer (L1) is kept. Reproduction of
+`e84c8f22` returned `identical: true`.
+
+Gates (`artifacts/v1/step3/make-lint-test.txt`, `artifacts/v1/step3/test-gate.txt`):
+
+```text
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+201 passed in 110.23s (0:01:50)
+make test-gate: 201 passed in 879.90s (0:14:39)
+```

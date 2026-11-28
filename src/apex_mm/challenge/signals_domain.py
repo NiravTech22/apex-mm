@@ -38,6 +38,8 @@ LAYER_SPECS = {
                              {"selector": "layer", "layer": "l0_formula"}),
     "l1": Challenger("l1", "L1: top half by the prior-weighted standardized feature score",
                      {"selector": "layer", "layer": "l1"}),
+    "l2": Challenger("l2", "L2: top half by calibrated P(net abnormal > 0), GBT or logistic",
+                     {"selector": "layer", "layer": "l2"}),
 }
 
 
@@ -134,8 +136,9 @@ class SignalsDomain(Domain):
             elif kind == "none":
                 picks[side.name] = set()
             else:
+                train_rows = [r for r in rows if r["split"] == "pre_holdout"]
                 picks[side.name] = selection(side.params["layer"], train_ids, sorted(held_ids),
-                                             features, source["layers_config"])
+                                             features, source["layers_config"], train_rows)
         breakdown = {}
         for bucket in settings.get("report_buckets", ["all"]):
             subset = [r for r in holdout if bucket in r["buckets"]]

@@ -94,11 +94,45 @@ def features_for(inputs: dict, config: dict) -> dict[str, dict]:
                           config.get("features"))
 
 
-def selection(layer: str, train_ids, test_ids, features: dict, config: dict) -> set[str]:
+def label_end(row: dict) -> datetime:
+    from apex_mm.signals.form4_parser import EASTERN
+
+    day = datetime.fromisoformat(row["exit_date"]).date()
+    return datetime.combine(day, datetime.min.time().replace(hour=9, minute=30),
+                            EASTERN).astimezone(UTC)
+
+
+def fit_l2(train_rows: list[dict], features: dict, config: dict, report: bool = False):
+    """Train L2 on labelled rows (net abnormal > 0) with inner purged folds."""
+    from apex_mm.signals import l2
+    from apex_mm.signals.backtest import utc
+    from apex_mm.signals.walkforward import folds
+
+    rows = sorted(train_rows, key=lambda r: (r["accepted_at"], r["event_id"]))
+    ids = [r["event_id"] for r in rows]
+    labels = np.array([r["abnormal_benchmark"] > 0 for r in rows], float)
+    splits = folds([utc(r["accepted_at"]) for r in rows], [label_end(r) for r in rows],
+                   config.get("folds"))
+    return l2.train(features, ids, labels, splits, config.get("l2"), report=report)
+
+
+def selection(layer: str, train_ids, test_ids, features: dict, config: dict,
+              train_rows: list[dict] | None = None) -> set[str]:
     from apex_mm.signals import layers
+    from apex_mm.signals.l2 import matrix
 
     if layer == "cluster_v03":
         return set(test_ids)
+    if layer == "l2":
+        labelled = [r for r in train_rows or [] if r["event_id"] in set(train_ids)]
+        if len({r["abnormal_benchmark"] > 0 for r in labelled}) < 2:
+            return set()
+        model, _ = fit_l2(labelled, features, config)
+        test_ids = [i for i in test_ids if i in features]
+        if not test_ids:
+            return set()
+        probability = model.probability(matrix(features, test_ids, model.columns))
+        return {i for i, q in zip(test_ids, probability, strict=True) if q >= model.threshold}
     scorer = layers.fit(layer, [features[i] for i in train_ids if i in features],
                         config.get("layers"))
     return layers.select(scorer, features, test_ids)
@@ -116,7 +150,6 @@ def monthly(rows: list[dict], chosen: set[str], months: list[str]) -> list[float
 def walk_forward_study(inputs: dict, backtest: dict, config: dict) -> dict:
     from apex_mm.challenge.harness import Evidence, decide
     from apex_mm.signals.backtest import utc
-    from apex_mm.signals.form4_parser import EASTERN
     from apex_mm.signals.walkforward import assert_purged, folds
 
     study = {**DEFAULT_STUDY, **config.get("study", {})}
@@ -125,9 +158,7 @@ def walk_forward_study(inputs: dict, backtest: dict, config: dict) -> dict:
             if r["split"] == "pre_holdout"]
     features = features_for(inputs, config)
     times = [utc(r["accepted_at"]) for r in rows]
-    ends = [datetime.combine(datetime.fromisoformat(r["exit_date"]).date(),
-                             datetime.min.time().replace(hour=9, minute=30),
-                             EASTERN).astimezone(UTC) for r in rows]
+    ends = [label_end(r) for r in rows]
     fold_config = config.get("folds", {})
     splits = folds(times, ends, fold_config)
     names = sorted({n for pair in study["pairs"] for n in pair})
@@ -140,7 +171,9 @@ def walk_forward_study(inputs: dict, backtest: dict, config: dict) -> dict:
         test_rows = [rows[i] for i in test if study["bucket"] in rows[i]["buckets"]]
         test_ids = [r["event_id"] for r in test_rows]
         months = sorted({r["month"] for r in test_rows})
-        picks = {n: selection(n, train_ids, test_ids, features, config) for n in names}
+        train_rows = [rows[i] for i in train]
+        picks = {n: selection(n, train_ids, test_ids, features, config, train_rows)
+                 for n in names}
         for n in names:
             series[n].extend(monthly(test_rows, picks[n], months))
         clusters.extend(months)
@@ -159,11 +192,16 @@ def walk_forward_study(inputs: dict, backtest: dict, config: dict) -> dict:
                                                      "ci_hi", "p_underperform", "tail_diff",
                                                      "rule_outcome")}})
     means = {n: float(np.mean(series[n])) if series[n] else None for n in names}
-    l0 = max(("l0_cluster", "l0_formula"), key=lambda n: (means.get(n) is not None,
-                                                          means.get(n) or 0.0))
+
+    def better(options):
+        present = [n for n in options if means.get(n) is not None]
+        return max(present, key=lambda n: means[n]) if present else options[0]
+
+    l0 = better(["l0_cluster", "l0_formula"])
     return {"horizon": horizon, "delay": delay, "bucket": study["bucket"],
             "events_pre_holdout": len(rows), "folds": fold_rows, "means": means,
             "comparisons": comparisons, "chosen_l0": l0,
+            "better_of_l0_l1": better([l0, "l1"]) if "l1" in means else l0,
             "note": "pre-holdout walk-forward diagnostic; not adoption evidence"}
 
 

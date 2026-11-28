@@ -409,8 +409,80 @@ def signals_walkforward(
         raise typer.BadParameter(str(exc)) from exc
     typer.echo(json.dumps({k: result[k] for k in ("run_id", "artifact")} | {
         k: result["result"][k] for k in ("events_pre_holdout", "folds", "means", "comparisons",
-                                         "chosen_l0", "synthetic", "note")},
+                                         "chosen_l0", "better_of_l0_l1", "synthetic", "note")},
         indent=2, default=float))
+
+
+def _l2_options(synthetic_world, world_param):
+    return {"synthetic_world": synthetic_world, "world_params": _world_params(world_param)}
+
+
+@signals.command("train")
+def signals_train(
+    config: Path = Path("configs/backtest.yaml"),
+    layers: Path = Path("configs/layers.yaml"),
+    horizon: int = typer.Option(63, help="Trading days (21 or 63)."),
+    synthetic_world: Annotated[int | None, typer.Option(
+        help="Seed of a labeled SYNTHETIC insider world instead of the store.")] = None,
+    world_param: Annotated[list[str] | None, typer.Option(
+        help="Synthetic world parameter key=value (repeatable).")] = None,
+    model_card: Annotated[Path | None, typer.Option(
+        help="Write the generated model card here (e.g. docs/SIGNAL_MODEL_CARD.md).")] = None,
+    db: Path = DEFAULT_DB,
+):
+    """Train and register L2 on pre-holdout events (purged walk-forward, calibrated)."""
+    from apex_mm.core.config import load_config
+    from apex_mm.core.registry import load_run
+    from apex_mm.signals.l2_run import render_card, train_run
+
+    try:
+        result = train_run(db, load_config(config), str(layers),
+                           _l2_options(synthetic_world, world_param), horizon)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if model_card is not None:
+        run = load_run(db, result["run_id"])
+        model_card.parent.mkdir(parents=True, exist_ok=True)
+        model_card.write_text(render_card(result["run_id"], run, result["result"], None, None),
+                              encoding="utf-8")
+    typer.echo(json.dumps({k: result[k] for k in ("run_id", "model", "report", "plot",
+                                                  "metrics")}, indent=2, default=float))
+
+
+@signals.command("score")
+def signals_score(model: str = typer.Option(..., help="signals.l2 run id."),
+                  top: int = typer.Option(20, min=1), db: Path = DEFAULT_DB):
+    """Calibrated L2 probabilities for the model source's holdout events (no labels)."""
+    from apex_mm.signals.l2_run import score_run
+
+    try:
+        typer.echo(json.dumps(score_run(db, model, top), indent=2, default=float))
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+@signals.command("evaluate")
+def signals_evaluate(
+    model: str = typer.Option(..., help="signals.l2 run id."),
+    model_card: Annotated[Path | None, typer.Option(help="Regenerate the model card.")] = None,
+    plot_link: Annotated[str | None, typer.Option(help="Image path to embed in the card.")] = None,
+    db: Path = DEFAULT_DB,
+):
+    """Holdout calibration of a frozen L2 model (once per model); optionally the model card."""
+    from apex_mm.core.registry import load_run, resolve
+    from apex_mm.signals.l2_run import evaluate_run, render_card
+
+    try:
+        holdout = evaluate_run(db, model)
+        run = load_run(db, model)
+        report = json.loads(resolve(db, run["artifacts"][1]).read_text(encoding="utf-8"))
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    if model_card is not None:
+        model_card.parent.mkdir(parents=True, exist_ok=True)
+        model_card.write_text(render_card(model, run, report, holdout, plot_link),
+                              encoding="utf-8")
+    typer.echo(json.dumps(holdout, indent=2, default=float))
 
 
 @app.command("challenge")

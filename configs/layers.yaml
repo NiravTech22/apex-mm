@@ -32,3 +32,23 @@ study:
   horizon: 63
   delay: 0
   bucket: mid_cap
+  pairs:                 # walk-forward comparisons (challenger, baseline)
+    - [l0_cluster, cluster_v03]
+    - [l0_formula, cluster_v03]
+    - [l1, l0_cluster]
+    - [l1, l0_formula]
+    - [l2, l1]
+    - [l2, l0_cluster]
+l2:                      # learned layer; grid fixed before any holdout evaluation
+  seed: 20261127
+  min_samples_leaf: 30
+  bins: 10
+  permutation_repeats: 5
+  gbt_grid:
+    - {max_depth: 2, learning_rate: 0.05, max_iter: 150, l2_regularization: 1.0}
+    - {max_depth: 3, learning_rate: 0.05, max_iter: 150, l2_regularization: 1.0}
+    - {max_depth: 2, learning_rate: 0.05, max_iter: 300, l2_regularization: 1.0}
+    - {max_depth: 3, learning_rate: 0.03, max_iter: 300, l2_regularization: 3.0}
+  logistic_grid:
+    - {C: 0.1}
+    - {C: 1.0}

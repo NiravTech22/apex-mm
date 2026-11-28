@@ -1,0 +1,29 @@
+{
+  "model": "0d6b724b5f2d467e9e64326d1bbb1175",
+  "events": 1192,
+  "threshold": 0.882293552621987,
+  "selected": 538,
+  "top": [
+    {
+      "event_id": "synthetic-insider-1000-01011",
+      "probability": 0.995915427265027
+    },
+    {
+      "event_id": "synthetic-insider-1000-00398",
+      "probability": 0.9955787295498143
+    },
+    {
+      "event_id": "synthetic-insider-1000-00636",
+      "probability": 0.9920859279552138
+    },
+    {
+      "event_id": "synthetic-insider-1000-00065",
+      "probability": 0.9920644704552066
+    },
+    {
+      "event_id": "synthetic-insider-1000-01815",
+      "probability": 0.9916982881534934
+    }
+  ],
+  "synthetic": true
+}
