@@ -1040,3 +1040,105 @@ All checks passed!
 211 passed in 449.19s (0:07:29)
 make test-gate: 211 passed in 1336.17s (0:22:16)
 ```
+
+## Decision engine (branch `feature/decision-engine`)
+
+Spec: decision engine, market replay and pre-trade simulation (D0-D8). Evidence is under
+`artifacts/decision/`. Simulator tables are SYNTHETIC.
+
+### D0: repository inspection (2026-12-22)
+
+Baseline at `b21dc8c` before any change: `make lint test` = Ruff clean, 211 passed in
+298.98 s (`d0/make-lint-test.txt`). The checkout is ahead of the spec's section 3:
+
+| Spec section 3 says | Found |
+|---|---|
+| Simulator ledger still floats | Already integer hundredths of a tick (M8); D1 only adds bps fees |
+| Signal backtest, portfolio analytics, recommendations planned | Built (v0.3), plus L0-L2 signal layers, a challenger harness and portfolio v2 (v1.0) |
+| Check whether Alpaca can supply daily prices | Adapter exists (`data/providers/bars.py`); no credentials on this host |
+| Real insider data | Still pending: no `APEX_SEC_USER_AGENT` configured |
+
+Known problems, checked on the unchanged code (`scripts/d0_queue_probe.py`, 200 sessions,
+seeds 70000-70199, `stable`, skew):
+
+- Queue jump **confirmed**: 12757 of 12757 refreshes with
+  the agent behind other orders moved it ahead. Sending it to the back cut mean P&L from
+  26.27 to 20.14 ticks per session.
+- Fees too low **confirmed**: with 1/2-tick fees mean P&L is -13.79.
+- AS ignores fees and the grid stops at 3 ticks: **confirmed** by reading the code.
+- Simulator not calibrated: **confirmed**. Float ledger: **already fixed** in M8.
+
+Plan: D1-D8 in order, reusing the registry, holdout ledger, bar store, event builder and
+alert delivery; new code in `decision/`, `market/` and `simulator/`.
+
+The test runner now runs independent processes in parallel (`make test JOBS=4`); the same
+tests run.
+
+### D1: simulator corrections passed
+
+Background orders now persist between refreshes; shrinking levels lose their newest orders
+first and new depth joins the back. Requoting stays cancel/replace. Fees can be charged in
+bps of notional and default to Kraken's lowest tier (40/80 bps, `configs/costs.yaml`).
+Classical policies can quote any whole-tick offset, and `as-fee` adds the maker fee to the
+half-spread. `profile="legacy"` reproduces archived sessions exactly (tested against
+`experiments/integer-ledger-2026-11-25`), and archived runs still reproduce under it.
+
+Mean P&L ± SE, ticks per session, 200 paired SYNTHETIC sessions (run `a79bf16b`):
+
+| Policy | legacy | persistent | persistent_keep | persistent_1_2bps | persistent_retail |
+|---|---|---|---|---|---|
+| fixed | +13.44 ± 2.02 | +11.56 ± 2.02 | +17.75 ± 2.06 | -27.39 ± 1.64 | -124.03 ± 2.38 |
+| skew | +26.27 ± 1.58 | +21.42 ± 1.59 | +30.18 ± 1.49 | -14.54 ± 1.27 | -124.03 ± 2.38 |
+| as | +19.35 ± 1.87 | +16.82 ± 1.85 | +23.59 ± 1.85 | -22.80 ± 1.54 | -124.03 ± 2.38 |
+| as-free | +33.37 ± 1.76 | +28.04 ± 1.81 | +35.95 ± 1.79 | -8.18 ± 1.56 | -150.10 ± 5.63 |
+| as-fee | +33.84 ± 1.75 | +28.58 ± 1.79 | +36.25 ± 1.80 | +5.41 ± 0.63 | +0.00 ± 0.00 |
+| ppo-archived | +44.68 ± 3.31 | +40.71 ± 3.16 | +47.32 ± 3.28 | -10.18 ± 2.19 | -230.53 ± 4.07 |
+
+Paired difference from skew, 95% interval:
+
+| Rules | fixed | as | as-free | as-fee | ppo-archived |
+|---|---|---|---|---|---|
+| legacy | -12.8 [-15.4, -10.2] | -6.9 [-9.0, -4.9] | +7.1 [+5.6, +8.7] | +7.6 [+6.1, +9.1] | +18.4 [+13.1, +23.7] |
+| persistent | -9.9 [-12.5, -7.2] | -4.6 [-6.8, -2.4] | +6.6 [+4.8, +8.4] | +7.2 [+5.4, +9.0] | +19.3 [+14.4, +24.1] |
+| persistent_keep | -12.4 [-15.4, -9.5] | -6.6 [-8.8, -4.4] | +5.8 [+4.0, +7.5] | +6.1 [+4.3, +7.8] | +17.1 [+11.7, +22.5] |
+| persistent_1_2bps | -12.8 [-15.4, -10.3] | -8.3 [-10.2, -6.3] | +6.4 [+4.7, +8.0] | +20.0 [+17.6, +22.3] | +4.4 [+1.1, +7.6] |
+| persistent_retail | +0.0 [+0.0, +0.0] | +0.0 [+0.0, +0.0] | -26.1 [-36.6, -15.6] | +124.0 [+119.3, +128.7] | -106.5 [-115.1, -97.9] |
+
+`legacy`: archived rules. `persistent`: queue fixed, old fees. `persistent_keep`: also lets
+an unchanged quote keep its place. `persistent_1_2bps`: 1/2 bps. `persistent_retail`: 40/80 bps.
+
+- The queue defect inflated every policy; correcting it costs skew
+  4.8 ticks per session.
+- At 1/2 bps only `as-fee` stays positive. The archived PPO policy becomes a loser.
+- At real retail fees every policy that trades loses more than 120 ticks per session. The
+  loss limit (40 ticks) stops nearly all of them after about one fill, which is why fixed,
+  skew and AS are identical. `as-fee` quotes too wide to fill and earns exactly 0.
+- PPO here quotes up to two units, so its comparison with one-unit baselines is not
+  size-matched (D8).
+
+### D2: mathematics passed
+
+`docs/MATH.md`, `apex_mm.decision` and `simulator/hawkes.py`. Every known answer in the
+spec's section 5 is a test, plus property tests.
+
+### D3: costs, decisions, tickets and goal odds passed
+
+`apex-mm decide` and `apex-mm simulate-goal`. Tests cover: zero drift always gives `WAIT`
+(any spread, volatility or holding, even with zero costs); the entry half-spread is counted
+once; stale or future quotes and same-day closes are not used; every size limit binds.
+Two bugs were found by these tests and fixed: a linearized standard error let a limit price
+hide its uncertainty, and the reported flip threshold ignored limit orders.
+
+Cost finding: a US stock traded from a CAD Wealthsimple account costs about 320 bps per
+round trip, 300 of it currency conversion. A 21-day signal needs roughly 344 bps of validated
+drift before the engine would act (`d3/decide-wait.txt`, SYNTHETIC quote).
+
+Goal odds for an example of 1,000 to 1,500 in 4 months (`d3/goal-*.json`):
+
+| Sharpe | Vol | P(reach) | P(25% drawdown) | Median |
+|---|---|---|---|---|
+| 0 | 40% | 0.0643 | 0.463 | 975 |
+| 1 | 40% | 0.1651 | 0.284 | 1,114 |
+| 1 | 80% | 0.5004 | 0.913 | 1,177 |
+
+Without any return the target needs 125 per month. Suite: 257 passed (`d3/full-suite.txt`).

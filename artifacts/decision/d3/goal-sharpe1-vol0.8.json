@@ -1,0 +1,30 @@
+{
+  "example": "neutral example inputs, recomputed for the public copy",
+  "inputs": {
+    "start": 1000.0,
+    "target": 1500.0,
+    "months": 4,
+    "sharpe": 1.0,
+    "vol": 0.8,
+    "monthly_contribution": 0.0,
+    "drawdown": 0.25,
+    "paths": 40000,
+    "seed": 20261222
+  },
+  "probability_reach_target": 0.5004191140447343,
+  "method": "closed form",
+  "monte_carlo": {
+    "estimate": 0.5020956651134196,
+    "standard_error": 0.0024677396142435085
+  },
+  "probability_drawdown": 0.912925,
+  "final_value": {
+    "p05": 549.6620874171542,
+    "median": 1176.6792996074682,
+    "p95": 2512.2086718413902
+  },
+  "probability_end_below_contributed": 0.3643,
+  "monthly_contribution_needed_without_return": 125.0,
+  "required_total_return": 0.5,
+  "note": "Odds under a lognormal model with constant volatility. Higher volatility raises the chance of a large loss as well as the chance of reaching the target; this tool does not recommend changing risk. Research output, not investment advice."
+}

@@ -337,6 +337,33 @@
   idiosyncratic 1.5x), 3,000 days from 2012-01-02, benchmark = equal-weighted
   universe.
 
+## Decision engine
+
+- **Queue.** Persistent background depth is the default. When a level shrinks, its newest
+  orders leave first, so a withdrawal never helps the agent more than the displayed size
+  implies. Requoting at the same price loses priority (existing contract); keeping an
+  unchanged quote is an option and is reported only as a sensitivity.
+- **Fees** live in `configs/costs.yaml` with source and date. Defaults: Kraken Pro's lowest
+  tier (40/80 bps) and Wealthsimple US stocks from a CAD account (1.5% FX each way). The SEC
+  and FINRA sell fees are charged although Wealthsimple does not say it passes them all on.
+  Slippage values are assumptions and are labelled so.
+- **The challenge harness keeps `profile: legacy`** for market making, because its champion
+  was chosen under those rules and its holdout seeds are used. New comparisons use D5/D8.
+- **Limit fills** need the midpoint to trade one tick through the limit. Limit value is
+  averaged over the drift posterior.
+- **Problem inputs give `WAIT`.** A missing, stale or future quote, or unknown volatility,
+  returns a `WAIT` ticket with the reason and no edge figures.
+- **Privacy.** `decide`, `simulate-goal` and paper trading write to `private/` by default,
+  including their registry.
+- **Kraken data.** The recorder uses only the documented public WebSocket v2 API. Kraken's
+  terms (global and Canadian, updated 2026-12-02) do not address storing public market data;
+  they contain a general clause against extracting data from "Our Content" and limit use to
+  "your own benefit", with no explicit API exception. Recordings are therefore for private
+  research, stay in `data/` (ignored) and are never committed or shared; only aggregate
+  statistics are. The owner can ask api@kraken.com for a definitive answer.
+- **Fractional shares** default to 0.0001: Wealthsimple confirms fractional trading, but
+  its exact increments and order-type rules could not be read (help centre returned 403).
+
 ## Champion/challenger decision records (generated)
 
 Written by `apex-mm challenge`; each entry is regenerated from its registry run, never typed by hand.
