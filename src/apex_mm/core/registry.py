@@ -32,6 +32,7 @@ HANDLER_MODULES: tuple[str, ...] = (
     "apex_mm.challenge.harness",
     "apex_mm.training.sim_study",
     "apex_mm.decision.decide",
+    "apex_mm.market.study",
 )
 REPRODUCERS: dict[str, Callable[[Path, dict], dict]] = {}
 

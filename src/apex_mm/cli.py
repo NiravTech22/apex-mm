@@ -791,5 +791,123 @@ def market_record(
     typer.echo(json.dumps(result, indent=2))
 
 
+def _echo_run(function, *args, **kwargs):
+    try:
+        typer.echo(json.dumps(function(*args, **kwargs), indent=1))
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+
+
+@market.command("synthetic")
+def market_synthetic(
+    root: Annotated[Path, typer.Option(help="Output root; keep it apart from data/market.")],
+    seconds: int = typer.Option(600, min=10),
+    seed: int = 1,
+):
+    """Write a labelled SYNTHETIC recording for offline use."""
+    from apex_mm.market.synthetic import write_synthetic
+
+    typer.echo(json.dumps(write_synthetic(root, seed, seconds).counts))
+
+
+@market.command("verify")
+def market_verify(
+    date_: Annotated[str, typer.Option("--date", help="UTC date, YYYY-MM-DD.")],
+    pair: str = "BTC/USD",
+    root: Path = MARKET_ROOT,
+    db: Path = DEFAULT_DB,
+):
+    """Re-verify every checksum and list gaps for one recorded day."""
+    from apex_mm.market.study import run_verify
+
+    _echo_run(run_verify, db, root, pair.upper(), date_, date_)
+
+
+@market.command("calibrate")
+def market_calibrate(
+    start: Annotated[str, typer.Option("--from", help="UTC date.")],
+    end: Annotated[str, typer.Option("--to", help="UTC date.")],
+    pair: str = "BTC/USD",
+    window_seconds: float = typer.Option(300, min=30),
+    train_share: float = typer.Option(0.6, min=0.1, max=0.9),
+    root: Path = MARKET_ROOT,
+    db: Path = DEFAULT_DB,
+):
+    """Fit volatility, fill intensity, order flow and fair value; diagnose out of sample."""
+    from apex_mm.market.study import run_calibrate
+
+    _echo_run(run_calibrate, db, root, pair.upper(), start, end, window_seconds, train_share)
+
+
+CALIBRATION = typer.Option(..., help="market.calibrate run id (fixes data and split).")
+
+
+@mm.command("replay")
+def mm_replay(
+    strategy: str = typer.Option(...),
+    calibration: str = CALIBRATION,
+    queue: str = "conservative",
+    latency_ms: float = typer.Option(250, min=0),
+    schedule: Annotated[str | None, typer.Option(help="Fee schedule in configs/costs.yaml.")] = None,
+    db: Path = DEFAULT_DB,
+):
+    """Replay one strategy over recorded TRAINING windows. No order leaves the process."""
+    from apex_mm.market.study import run_replay
+
+    _echo_run(run_replay, db, calibration, strategy, queue, latency_ms, schedule)
+
+
+@mm.command("compare")
+def mm_compare(
+    calibration: str = CALIBRATION,
+    strategies: str = "fixed,skew,as,as-fee",
+    latency_ms: str = typer.Option("250,1000", help="Comma-separated; the first is used to tune."),
+    schedule: Annotated[str | None, typer.Option(help="Fee schedule in configs/costs.yaml.")] = None,
+    db: Path = DEFAULT_DB,
+):
+    """Tune on training windows, freeze, then replay the held-out windows once."""
+    from apex_mm.market.study import run_compare
+
+    _echo_run(run_compare, db, calibration, strategies.split(","),
+              latencies=[float(x) for x in latency_ms.split(",")], schedule=schedule)
+
+
+@app.command("backtest")
+def signal_backtest(
+    signal: str = typer.Option(..., help="insider-cluster or momentum-12-1."),
+    config: Path = DECISION_CONFIG,
+    open_holdout: bool = typer.Option(
+        False, help="Also evaluate the frozen choice on the holdout. This can be done once."),
+    synthetic: str = typer.Option("", help="SYNTHETIC world instead of real data: null or effect."),
+    seed: int = 1,
+    db: Path = DEFAULT_DB,
+):
+    """Walk-forward selection, freeze, and (with --open-holdout) the single holdout test."""
+    from apex_mm.decision import backtest as bt
+
+    if signal not in bt.SIGNALS or synthetic not in ("", "null", "effect"):
+        raise typer.BadParameter(f"signals: {', '.join(bt.SIGNALS)}; synthetic: null or effect")
+    try:
+        settings_ = bt.load_config(config)
+        if synthetic:
+            source = bt.synthetic_source(signal, seed, synthetic == "effect")
+            settings_["holdout_start"] = "2018-01-01"
+        else:
+            source = {"kind": "store", **{k: str(settings_[k]) for k in
+                                          ("bars", "benchmark", "start", "end", "signals_config")}}
+            if problems := bt.preflight(db, signal, source):
+                typer.echo(json.dumps({"status": "pending", "signal": signal,
+                                       "missing": problems}, indent=1))
+                raise typer.Exit(2)
+        chosen = bt.run_select(db, signal, settings_, source)
+        out = {"label": "SYNTHETIC" if synthetic else "real data", "selection": chosen}
+        if open_holdout:
+            out["holdout"] = bt.run_holdout(db, chosen["run_id"])
+            out = {"verdict": out["holdout"]["verdict"], **out}
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(out, indent=1))
+
+
 if __name__ == "__main__":
     app()

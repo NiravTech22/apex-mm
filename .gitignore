@@ -33,6 +33,3 @@ private/
 *.db
 # Committed evidence databases are force-added deliberately.
 !artifacts/core/apex.sqlite
-# Decision engine: recorded third-party market data and anything personal stay local.
-/data/
-/private/
