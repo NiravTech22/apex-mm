@@ -1,0 +1,57 @@
+# Trading costs. Every venue entry names its source and the date it was checked; entries
+# marked `assumption` are modelling choices, not published prices. Nothing is hard-coded
+# elsewhere: the simulator, replay and decision engine all read this file.
+schedules:
+  kraken_pro_tier1:            # 30-day volume from $0
+    kind: crypto
+    maker_bps: 40
+    taker_bps: 80
+    source: https://www.kraken.com/pro/fees
+    checked: "2026-12-22"
+    note: page shows no effective date; discounted-pair list not checked for BTC/USD
+  kraken_pro_tier4:            # 30-day volume from $25K
+    kind: crypto
+    maker_bps: 20
+    taker_bps: 35
+    source: https://www.kraken.com/pro/fees
+    checked: "2026-12-22"
+  wealthsimple_us_from_cad:    # US-listed security traded in a CAD account
+    kind: equity
+    commission_per_order: 0
+    commission_bps: 0
+    fx_bps_per_side: 150       # charged on the buy and again on the sell
+    us_regulatory: true
+    source: https://www.wealthsimple.com/en-ca/legal/fees/trade
+    checked: "2026-12-22"
+  wealthsimple_us_from_usd:    # US-listed security traded in a USD account
+    kind: equity
+    commission_per_order: 0
+    commission_bps: 0
+    fx_bps_per_side: 0         # converting cash into the account still costs up to 150 bps
+    us_regulatory: true
+    account_fee_per_month_usd: 10
+    source: https://www.wealthsimple.com/en-ca/legal/fees/trade
+    checked: "2026-12-22"
+  wealthsimple_ca_listed:
+    kind: equity
+    commission_per_order: 0
+    commission_bps: 0
+    fx_bps_per_side: 0
+    us_regulatory: false
+    source: https://www.wealthsimple.com/en-ca/legal/fees/trade
+    checked: "2026-12-22"
+us_regulatory:                 # sells of US-listed securities only
+  sec_section31_per_million: 20.60
+  sec_source: https://www.sec.gov/rules-regulations/fee-rate-advisories/2026-2
+  finra_taf_per_share: 0.000166
+  finra_taf_cap: 8.30
+  finra_source: https://www.finra.org/rules-guidance/rulebooks/corporate-organization/section-1-member-regulatory-fees
+  checked: "2026-12-22"
+  note: >-
+    Wealthsimple's schedule reserves the right to pass on trading activity fees and does not
+    say whether the SEC fee is passed on; both are charged here (conservative).
+slippage_bps:                  # assumption, per side, beyond the quoted bid/ask
+  liquid: 2
+  mid_cap: 5
+default_equity_schedule: wealthsimple_us_from_cad
+default_crypto_schedule: kraken_pro_tier1

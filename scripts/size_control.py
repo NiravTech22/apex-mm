@@ -15,7 +15,7 @@ def comparison(run: Path) -> pd.DataFrame:
     ppo = episodes[(episodes.scenario == "stable") & (episodes.strategy == "ppo")].set_index("seed")
     rows = []
     for name in ("fixed", "skew", "as"):
-        values = [episode(Classical(name, size=2), int(seed))[0] for seed in ppo.index]
+        values = [episode(Classical(name, size=2), int(seed), profile="legacy")[0] for seed in ppo.index]
         control = pd.DataFrame(values, index=ppo.index)
         rows.append(
             {

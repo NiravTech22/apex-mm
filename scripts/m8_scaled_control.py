@@ -20,6 +20,7 @@ if __name__ == "__main__":
     out, label = Path(sys.argv[1]), sys.argv[2]
     torch.set_num_threads(1)
     seed, config = VARIANTS["scaled"]
+    config = config | {"profile": "legacy"}
     model = train(out / label / "model", seed, config)
     rows = []
     for scenario in ("stable", "switching", "vol_x1.7"):

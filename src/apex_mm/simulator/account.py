@@ -10,6 +10,9 @@ and rounded half up to a whole unit, once per fill. The configured rates (0.04,
 study configurations. Average cost basis and realized P&L are exact fractions.
 The float properties (`cash`, `fees`, `basis`, `gross_realized`, `equity`) keep
 the original interface; each is a single conversion of an exact value.
+
+A fee can also be a rate in basis points of notional (`fill(..., fee_bps=...)`):
+quantity x price x bps / 10,000 ticks, rounded half up once per fill.
 """
 
 from dataclasses import dataclass, field
@@ -21,6 +24,11 @@ UNITS_PER_TICK = 100
 
 def fee_units(quantity: int, unit_fee: float) -> int:
     exact = Decimal(abs(quantity)) * Decimal(str(unit_fee)) * UNITS_PER_TICK
+    return int(exact.quantize(Decimal(1), rounding=ROUND_HALF_UP))
+
+
+def fee_units_bps(quantity: int, price: int, fee_bps: float) -> int:
+    exact = Decimal(abs(quantity) * price) * Decimal(str(fee_bps)) * UNITS_PER_TICK / 10000
     return int(exact.quantize(Decimal(1), rounding=ROUND_HALF_UP))
 
 
@@ -37,7 +45,7 @@ class Account:
     realized_exact: Fraction = field(default_factory=Fraction)  # gross, in ticks
     fills: int = 0
 
-    def fill(self, signed: int, price: int, unit_fee: float):
+    def fill(self, signed: int, price: int, unit_fee: float = 0, *, fee_bps: float | None = None):
         if not isinstance(price, int) or not isinstance(signed, int) or signed == 0:
             raise ValueError("fills need a nonzero integer quantity and an integer tick price")
         old = self.inventory
@@ -52,7 +60,8 @@ class Account:
         if not new:
             self.basis_exact = Fraction(0)
         self.inventory = new
-        fee = fee_units(signed, unit_fee)
+        fee = (fee_units(signed, unit_fee) if fee_bps is None
+               else fee_units_bps(signed, price, fee_bps))
         self.fee_units += fee
         self.cash_units -= signed * price * UNITS_PER_TICK + fee
         self.fills += 1

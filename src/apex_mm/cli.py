@@ -18,6 +18,8 @@ signals = typer.Typer(no_args_is_help=True, help="Insider-transaction research s
 app.add_typer(signals, name="signals")
 alerts = typer.Typer(no_args_is_help=True, help="Insider alerts (research output only).")
 app.add_typer(alerts, name="alerts")
+mm = typer.Typer(no_args_is_help=True, help="Market-making simulation and replay (no real orders).")
+app.add_typer(mm, name="mm")
 DEFAULT_DB = Path("artifacts/apex.sqlite")
 DEFAULT_CACHE = Path("data/edgar-cache")
 
@@ -680,6 +682,113 @@ def alerts_daemon(
     daemon(lambda: alerts_pass(db, settings, None, dry_run=dry_run, channels=channels,
                                source=source, holdings=holdings),
            interval, max_passes=max_passes)
+
+
+@mm.command("sim-study")
+def mm_sim_study(
+    first_seed: int = 70000,
+    count: int = typer.Option(200, min=2),
+    workers: int = typer.Option(8, min=1),
+    db: Path = DEFAULT_DB,
+):
+    """Old versus corrected simulator rules for every baseline, on identical SYNTHETIC tapes."""
+    from apex_mm.training.sim_study import run
+
+    typer.echo(json.dumps(run(db, first_seed, count, workers), indent=1))
+
+
+PRIVATE_DB = Path("private/decisions.sqlite")
+DECISION_CONFIG = Path("configs/decision.yaml")
+
+
+@app.command("decide")
+def decide_command(
+    symbol: str = typer.Option(...),
+    as_of: Annotated[str | None, typer.Option(help="ISO time with offset. Default: now.")] = None,
+    quotes: Annotated[Path | None, typer.Option(
+        help="Quote CSV: symbol,listing,currency,quoted_at,bid,ask,feed.")] = None,
+    bid: Annotated[float | None, typer.Option()] = None,
+    ask: Annotated[float | None, typer.Option()] = None,
+    quoted_at: Annotated[str | None, typer.Option(help="ISO time of --bid/--ask.")] = None,
+    account: Annotated[Path | None, typer.Option(help="e.g. private/account.yaml")] = None,
+    bars: Path = Path("data/prices/daily"),
+    config: Path = DECISION_CONFIG,
+    evidence_db: Annotated[Path, typer.Option(help="Registry holding backtest runs.")] = DEFAULT_DB,
+    synthetic: bool = typer.Option(False, help="Label the inputs as synthetic."),
+    db: Path = PRIVATE_DB,
+):
+    """Buy now, sell now, rest a limit, or wait? Writes a ticket; never places an order."""
+    from datetime import UTC, datetime
+
+    from apex_mm.core.config import load_config
+    from apex_mm.decision.decide import decide, gather, utc_time
+    from apex_mm.decision.quotes import latest_quote
+
+    try:
+        moment = utc_time(as_of) if as_of else datetime.now(UTC)
+        quote = None
+        if quotes is not None:
+            quote = latest_quote(quotes, symbol, moment)
+        elif bid is not None and ask is not None and quoted_at:
+            quote = {"bid": bid, "ask": ask, "quoted_at": utc_time(quoted_at).isoformat(),
+                     "currency": "USD", "feed": "manual"}
+        elif any(v is not None for v in (bid, ask, quoted_at)):
+            raise ValueError("--bid, --ask and --quoted-at go together")
+        inputs = gather(symbol, moment, load_config(config), quote, bars, account, evidence_db,
+                        synthetic)
+        result = decide(db, inputs)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(result["text"])
+    typer.echo(f"run {result['run_id']}; {', '.join(result['artifacts'])}")
+
+
+@app.command("simulate-goal")
+def simulate_goal_command(
+    start: float = typer.Option(..., min=0.01),
+    target: float = typer.Option(..., min=0.01),
+    months: int = typer.Option(..., min=1),
+    sharpe: float = typer.Option(0.0, help="Leave at 0 unless a validated strategy supplies one."),
+    vol: float = typer.Option(0.4, min=0.0001),
+    contribution: float = typer.Option(0.0, min=0, help="Paid at each month end but the last."),
+    drawdown: float = typer.Option(0.25, help="Report the chance of losing this share from a peak."),
+    seed: int = 20261222,
+    db: Path = PRIVATE_DB,
+):
+    """Odds of reaching a target, and of a large loss. Reports risk; never suggests more."""
+    from apex_mm.decision.decide import record_goal
+
+    try:
+        result = record_goal(db, {"start": start, "target": target, "months": months,
+                                  "sharpe": sharpe, "vol": vol, "monthly_contribution": contribution,
+                                  "drawdown": drawdown, "seed": seed})
+    except ValueError as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
+
+
+market = typer.Typer(no_args_is_help=True, help="Public order-book recording (read-only).")
+app.add_typer(market, name="market")
+MARKET_ROOT = Path("data/market")
+
+
+@market.command("record")
+def market_record(
+    pair: str = typer.Option("BTC/USD"),
+    hours: float = typer.Option(24, min=0.001),
+    root: Path = MARKET_ROOT,
+):
+    """Record Kraken's public book and trades to Parquet. No account, no key, no orders."""
+    import asyncio
+
+    from apex_mm.market.kraken import record
+
+    try:
+        result = asyncio.run(record(root, pair.upper(), hours * 3600,
+                                    log=lambda text: typer.echo(text, err=True)))
+    except (ValueError, OSError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=2))
 
 
 if __name__ == "__main__":

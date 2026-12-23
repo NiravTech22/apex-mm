@@ -23,11 +23,12 @@ def policy(spec: Challenger):
     raise ValueError(f"unknown policy kind {kind!r}")
 
 
-def outcomes(spec: Challenger, scenarios: dict[str, dict], seeds: list[int], metric: str):
+def outcomes(spec: Challenger, scenarios: dict[str, dict], seeds: list[int], metric: str,
+             profile: str = "legacy"):
     from apex_mm.training.evaluate import episode
 
     model = policy(spec)
-    return {(name, seed): float(episode(model, seed, **config)[0][metric])
+    return {(name, seed): float(episode(model, seed, profile=profile, **config)[0][metric])
             for name, config in scenarios.items() for seed in seeds}
 
 
@@ -56,16 +57,21 @@ class MarketMakingDomain(Domain):
         first = int(settings["holdout_first_seed"])
         seeds = list(range(first, first + int(settings["holdout_seeds"])))
         source = {"kind": "simulation", "seeds": seeds, "scenarios": list(settings["scenarios"]),
+                  "profile": settings.get("profile", "legacy"),
                   "scenario_configs": scenario_configs(list(settings["scenarios"]))}
-        return source, {"seeds": {"first": first, "count": len(seeds)},
-                        "scenarios": source["scenario_configs"]}
+        snapshot = {"seeds": {"first": first, "count": len(seeds)},
+                    "scenarios": source["scenario_configs"]}
+        if source["profile"] != "legacy":  # legacy keeps its hash: used holdouts stay used
+            snapshot["profile"] = source["profile"]
+        return source, snapshot
 
     def evaluate(self, settings: dict, champion: Challenger, challenger: Challenger,
                  source: dict, db: Path) -> Evidence:
         scenarios = source["scenario_configs"]
         metric = settings.get("metric", "pnl")
-        a = outcomes(champion, scenarios, source["seeds"], metric)
-        b = outcomes(challenger, scenarios, source["seeds"], metric)
+        profile = source.get("profile", "legacy")  # runs saved before D1 used the legacy rules
+        a = outcomes(champion, scenarios, source["seeds"], metric, profile)
+        b = outcomes(challenger, scenarios, source["seeds"], metric, profile)
         keys = sorted(a)
         breakdown = {}
         for name in scenarios:

@@ -57,7 +57,7 @@ if page in ("Market microstructure", "Agent"):
     )
     key = (regime, seed, name, str(reference))
     if st.session_state.get("session_key") != key or st.sidebar.button("Restart session"):
-        env = environment(regime=regime)
+        env = environment(profile="legacy", regime=regime)  # rules of the archived study
         obs, _ = env.reset(seed=seed)
         st.session_state.update(session_key=key, env=env, obs=obs, probability=None)
     e = st.session_state.env

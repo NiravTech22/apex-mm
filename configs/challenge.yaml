@@ -22,6 +22,7 @@ mm:
   holdout_first_seed: 900000   # frozen evaluation seeds, never used for tuning
   holdout_seeds: 64
   scenarios: [stable]
+  profile: legacy          # champion was chosen under the archived rules; see docs/PROGRESS.md D1
 portfolio:
   champion: min_variance_lw   # v0.3 M7 default: minimum variance on Ledoit-Wolf, capped
   metric: neg_variance        # monthly -(annualised realised variance); net_return reported too

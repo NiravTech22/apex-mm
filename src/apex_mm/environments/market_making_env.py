@@ -1,5 +1,19 @@
+"""Discrete-time market-making session on the FIFO exchange (SYNTHETIC tape).
+
+`queue="persistent"` (default) keeps background orders resting between refreshes:
+an unchanged level is not touched, a shrinking level loses its newest orders first,
+and added depth joins the back. Requoting is cancel/replace, so it loses priority;
+`keep_quotes=True` instead leaves an agent quote resting when price and size are
+unchanged (a sensitivity case, more favourable to the agent). `queue="legacy"` cancels and resubmits every order each second, which
+moved agent quotes to the front for free; it exists only to reproduce archived runs.
+
+Fees are either per-unit ticks (`maker_fee`, `taker_fee`) or, when set, basis
+points of notional (`maker_fee_bps`, `taker_fee_bps`), which take precedence.
+"""
+
 import heapq
 import math
+from dataclasses import dataclass
 from typing import ClassVar
 
 import gymnasium as gym
@@ -16,6 +30,22 @@ ACTIONS = [
     (b, a, q) for q in (1, 2) for b, a in [(1, 1), (2, 2), (3, 3), (1, 2), (2, 1), (1, 3), (3, 1)]
 ]
 CANCEL, REDUCE = len(ACTIONS), len(ACTIONS) + 1
+QUEUES = ("persistent", "legacy")
+
+
+@dataclass(frozen=True)
+class Quote:
+    """Whole-tick offsets from the decision midpoint; None leaves that side unquoted."""
+
+    bid: int | None
+    ask: int | None
+    size: int = 1
+
+    def __post_init__(self):
+        offsets = [x for x in (self.bid, self.ask) if x is not None]
+        if any(type(x) is not int or x < 0 for x in offsets) or type(self.size) is not int \
+                or self.size < 1:
+            raise ValueError("quotes need nonnegative integer offsets and a positive integer size")
 
 
 class MarketMakingEnv(gym.Env):
@@ -35,6 +65,10 @@ class MarketMakingEnv(gym.Env):
         limits=None,
         render_mode=None,
         parameters=None,
+        queue="persistent",
+        maker_fee_bps=None,
+        taker_fee_bps=None,
+        keep_quotes=False,
     ):
         super().__init__()
         if (
@@ -42,11 +76,17 @@ class MarketMakingEnv(gym.Env):
             or latency_ms < 0
             or min(maker_fee, taker_fee, penalty) < 0
             or vol_multiplier <= 0
+            or queue not in QUEUES
+            or (keep_quotes and queue == "legacy")
+            or min(maker_fee_bps or 0, taker_fee_bps or 0) < 0
+            or (maker_fee_bps is None) != (taker_fee_bps is None)
             or regime not in (*REGIMES, *STRESSES, "mixed", "switching")
         ):
             raise ValueError("invalid session configuration")
         self.steps, self.latency, self.regime = steps, latency_ms, regime
         self.maker_fee, self.taker_fee = maker_fee, taker_fee
+        self.queue, self.keep_quotes = queue, keep_quotes
+        self.maker_fee_bps, self.taker_fee_bps = maker_fee_bps, taker_fee_bps
         self.multiplier, self.penalty = vol_multiplier, penalty
         self.imbalance, self.vol_scaled = imbalance, vol_scaled
         self.limits = limits or Limits()
@@ -86,7 +126,10 @@ class MarketMakingEnv(gym.Env):
                 continue
             sign = (1 if trade.side == "buy" else -1) * (-1 if passive else 1)
             self.account.fill(
-                sign * trade.quantity, trade.price, self.maker_fee if passive else self.taker_fee
+                sign * trade.quantity,
+                trade.price,
+                self.maker_fee if passive else self.taker_fee,
+                fee_bps=self.maker_fee_bps if passive else self.taker_fee_bps,
             )
             self.peak_inventory = max(self.peak_inventory, abs(self.account.inventory))
             self.passive_units += trade.quantity if passive else 0
@@ -108,15 +151,48 @@ class MarketMakingEnv(gym.Env):
                 self.cancels += int(o.trader_id == "agent")
         orders.clear()
 
-    def _refresh(self, ts, f):
-        self._clear(self.lp, ts)
-        for side, sign, size in [("buy", -1, f.bids), ("sell", 1, f.asks)]:
+    def _target(self, f):
+        """Background depth of a frame as (side, price, quantity), in submission order."""
+        return [
+            (side, f.center + sign * offset, qty)
+            for side, sign, size in [("buy", -1, f.bids), ("sell", 1, f.asks)]
             for offset, qty in [
                 (f.half, size),
                 (f.half + 2, size * 2),
                 (f.half + 12, max(self.limits.long, self.limits.short) + 64),
-            ]:
-                self.lp.append(self._send(ts, side, f.center + sign * offset, qty, "lp"))
+            ]
+        ]
+
+    def _refresh(self, ts, f):
+        target = self._target(f)
+        if self.queue == "legacy":
+            self._clear(self.lp, ts)
+            for side, price, qty in target:
+                self.lp.append(self._send(ts, side, price, qty, "lp"))
+            return
+        resting = {}
+        for o in self.lp:
+            if o.status in ("open", "partial"):
+                resting.setdefault((o.side, o.price_ticks), []).append(o)
+        wanted = {(side, price): qty for side, price, qty in target}
+        # Withdraw first on both sides, so new background quotes never meet stale ones.
+        for key, orders in resting.items():
+            excess = sum(o.remaining_quantity for o in orders) - wanted.get(key, 0)
+            for o in reversed(orders):  # newest first: nothing ahead of the agent disappears early
+                if excess <= 0:
+                    break
+                if o.remaining_quantity <= excess:
+                    excess -= o.remaining_quantity
+                    self.book.cancel(o.order_id, ts)
+                else:
+                    self.book.modify(o.order_id, ts, o.price_ticks, o.remaining_quantity - excess)
+                    excess = 0
+        for side, price, qty in target:
+            held = sum(o.remaining_quantity for o in resting.get((side, price), [])
+                       if o.status in ("open", "partial"))
+            if qty > held:
+                self.lp.append(self._send(ts, side, price, qty - held, "lp"))
+        self.lp = [o for o in self.lp if o.status in ("open", "partial")]
 
     def outstanding(self, side):
         return sum(
@@ -134,13 +210,42 @@ class MarketMakingEnv(gym.Env):
             if not all_units or old == self.account.inventory:
                 break
 
+    def _keep_unchanged(self, ts, wanted):
+        """Cancel agent orders except one per side already resting at the wanted price and size."""
+        kept, stale = {}, []
+        for o in self.live:
+            if o.status not in ("open", "partial"):
+                continue
+            price, size = wanted.get(o.side, (None, 0))
+            if o.side not in kept and o.price_ticks == price and o.remaining_quantity == size:
+                kept[o.side] = o
+            else:
+                stale.append(o)
+        self._clear(stale, ts)
+        self.live[:] = list(kept.values())
+        return kept
+
     def _deliver(self, ts, decision, action, mid):
-        self._clear(self.live, ts)
-        if action == REDUCE or self.halted:
-            self._liquidate(ts)
-        elif action != CANCEL:
-            b, a, size = ACTIONS[action]
-            for side, price in [("buy", math.floor(mid - b)), ("sell", math.ceil(mid + a))]:
+        quoting = isinstance(action, Quote) or action not in (CANCEL, REDUCE)
+        kept = {}
+        if quoting and not self.halted:
+            b, a, size = ((action.bid, action.ask, action.size) if isinstance(action, Quote)
+                          else ACTIONS[action])
+            prices = {"buy": None if b is None else math.floor(mid - b),
+                      "sell": None if a is None else math.ceil(mid + a)}
+            if self.keep_quotes and self._fresh(ts, decision):
+                kept = self._keep_unchanged(ts, {s: (p, size) for s, p in prices.items()})
+            else:
+                self._clear(self.live, ts)
+        else:
+            self._clear(self.live, ts)
+        if self.halted or not quoting:
+            if self.halted or action == REDUCE:
+                self._liquidate(ts)
+        else:
+            for side, price in prices.items():
+                if price is None or side in kept:
+                    continue
                 opposite = self.book.best("sell" if side == "buy" else "buy")
                 crossing = opposite is not None and (
                     price >= opposite if side == "buy" else price <= opposite
@@ -161,6 +266,10 @@ class MarketMakingEnv(gym.Env):
                 self.quoted_units += size
                 self.submitted += 1
 
+    def _fresh(self, ts, decision):
+        """Resting quotes may stay only while a new quote would pass the global risk checks."""
+        return 0 <= ts - decision <= self.limits.stale_ms and self.vol <= self.limits.vol_limit
+
     def _risk_mark(self, ts):
         mark = self.book.midprice or self.mid
         equity = self.account.equity(mark)
@@ -174,9 +283,10 @@ class MarketMakingEnv(gym.Env):
     def step(self, action):
         if self.t >= self.steps:
             raise RuntimeError("reset after termination")
-        if not self.action_space.contains(action):
-            raise ValueError("invalid discrete action")
-        action = int(action)
+        if not isinstance(action, Quote):
+            if not self.action_space.contains(action):
+                raise ValueError("invalid discrete action")
+            action = int(action)
         now = self.t * 1000
         before = self.account.equity(self.mid)
         frame = self.frames[self.t + 1]
@@ -185,11 +295,11 @@ class MarketMakingEnv(gym.Env):
             if self.regime == "delay" and self.steps // 3 <= self.t < 2 * self.steps // 3
             else 0
         )
-        heapq.heappush(self.pending, (now + latency, now, action, self.mid))
+        heapq.heappush(self.pending, (now + latency, now, self.t, action, self.mid))
         events = [(now + offset, 1, (side, size)) for offset, side, size in frame.flow]
         events.append((now + 900, 2, frame))
         while self.pending and self.pending[0][0] < now + 1000:
-            ts, decision, act, mark = heapq.heappop(self.pending)
+            ts, decision, _, act, mark = heapq.heappop(self.pending)
             events.append((ts, 0, (decision, act, mark)))
         first_trade = len(self.book.trades)
         for ts, kind, payload in sorted(events, key=lambda e: (e[0], e[1])):
@@ -226,7 +336,7 @@ class MarketMakingEnv(gym.Env):
             "exposure": inv,
             "drawdown": self.peak - equity,
             "mid": self.mid,
-            "action": action,
+            "action": -1 if isinstance(action, Quote) else action,
             "max_drawdown": self.max_dd,
             "peak_inventory": self.peak_inventory,
             "fill_rate": self.passive_units / max(1, self.quoted_units),

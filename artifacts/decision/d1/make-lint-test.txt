@@ -1,0 +1,27 @@
+﻿.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+.venv/Scripts/python.exe scripts/run_tests.py --jobs 5
+22 test files, 5 at a time
+tests/invariants/test_synthetic_sequences.py: exit 0, 5.0s, 1 passed in 2.84s
+tests/challenge/test_harness.py: exit 0, 40.0s, 15 passed in 36.45s
+tests/portfolio/test_w2.py: exit 0, 35.5s, 10 passed in 32.91s
+tests/invariants/test_integer_ledger.py: exit 0, 5.0s, 6 passed in 3.00s
+tests/alerts/test_alerts.py: exit 0, 10.2s, 13 passed in 7.91s
+tests/integration/test_synthetic_portfolio.py: exit 0, 10.0s, 5 passed in 7.39s
+tests/portfolio/test_analytics.py: exit 0, 25.8s, 22 passed in 23.11s
+tests/signals/test_backtest.py: exit 0, 70.6s, 28 passed in 68.00s (0:01:07)
+tests/signals/test_form4_ingest.py: exit 0, 4.8s, 16 passed in 2.74s
+tests/test_account_midpoint.py: exit 0, 7.7s, 18 passed in 5.18s
+tests/test_adversarial.py: exit 0, 2.6s, 4 passed in 0.73s
+tests/signals/test_clusters.py: exit 0, 20.4s, 17 passed in 17.82s
+tests/test_baselines.py: exit 0, 7.6s, 3 passed in 5.02s
+tests/signals/test_recommend.py: exit 0, 18.5s, 6 passed in 15.97s
+tests/test_exchange.py: exit 0, 2.0s, 11 passed in 0.37s
+tests/test_environment.py: exit 0, 2.9s, 10 passed in 1.16s
+tests/test_hygiene.py: exit 0, 8.4s, 5 passed in 6.12s
+tests/test_decision_math.py: exit 0, 16.8s, 20 passed in 14.61s
+tests/test_ppo.py: exit 0, 20.4s, 1 passed in 16.69s
+tests/test_queue_and_fees.py: exit 0, 22.2s, 9 passed in 19.11s
+tests/signals/test_layers.py: exit 0, 175.7s, 13 passed in 173.06s (0:02:53)
+tests/signals/test_l2.py: exit 0, 194.1s, 7 passed in 191.71s (0:03:11)
+240 passed in 194.09s (22 files)

@@ -1,7 +1,7 @@
+queue: persistent            # background orders keep their place between refreshes
 steps: 64
 latency_ms: 200
-maker_fee: 0.04
-taker_fee: 0.12
+fee_schedule: kraken_pro_tier1   # bps of notional, from configs/costs.yaml
 vol_multiplier: 1.0
 regime: stable
 # Per second: volatility (ticks), drift, half spread (ticks), near depth, market order rate, directional bias.
