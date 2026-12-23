@@ -1,0 +1,32 @@
+{
+ "checksum_failures": 0,
+ "checksums": 250765,
+ "covered_seconds": 1097.8416831999532,
+ "crossed_books": 0,
+ "data_sha256": "0c4d0c9b61d951f1c9ff1779a50a525f3d70328ba74cf73e781eff88654ba571",
+ "files": 12,
+ "first_ns": 1797986978907676800,
+ "gap_list": [],
+ "gap_rows": 0,
+ "gaps": 0,
+ "last_ns": 1797988076749360000,
+ "missed_trade_ids": 0,
+ "ok": true,
+ "pair": "BTC/USD",
+ "receive_minus_exchange_ms": {
+  "median": -1377.4287,
+  "note": "includes the offset between the local clock and the exchange clock",
+  "p01": -1402.2189,
+  "p99": -893.6515659999988
+ },
+ "receive_time_reversals": 0,
+ "rows": 600012,
+ "sequence_breaks": 0,
+ "sessions": [
+  "20261223T004937Z"
+ ],
+ "snapshots": 1,
+ "span_seconds": 1097.8416832,
+ "synthetic": false,
+ "trades": 2171
+}

@@ -1,0 +1,7 @@
+{
+ "status": "pending",
+ "signal": "momentum-12-1",
+ "missing": [
+  "no daily bars for the benchmark VTI in data/prices/daily (`apex-mm prices fetch` needs APCA_API_KEY_ID and APCA_API_SECRET_KEY, or import CSV files)"
+ ]
+}

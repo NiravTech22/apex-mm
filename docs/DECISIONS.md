@@ -364,6 +364,27 @@
 - **Fractional shares** default to 0.0001: Wealthsimple confirms fractional trading, but
   its exact increments and order-type rules could not be read (help centre returned 403).
 
+- **Market data.** Files hold the exchange's exact digits and every checksum, so any day can be
+  re-verified later. A checksum failure, disconnect, missing file or skipped trade id removes
+  the affected windows; nothing is interpolated. Windows use the local receive clock, which
+  on this host runs about 1.4 s behind Kraken's timestamps; latency is measured on one clock.
+- **Replay fills.** A trade and its own book update are matched so queue progress is counted
+  once. In the first recording the trade always came first, by 151 ms at most (949 trades).
+  Two limits remain: hidden orders are invisible, and our orders have no market impact.
+- **Replay parameters** are tuned on the first 60% of windows, four candidates per strategy,
+  frozen, then tested on the rest. Any later evaluation of an overlapping test period is
+  marked contaminated.
+- **Signal portfolio.** Idle money sits in the benchmark ETF, so return minus benchmark is the
+  signal's own contribution without cash drag. Each switch pays for the stock leg and the ETF
+  leg. A Canadian-listed fund equivalent to VTI is assumed for the ETF leg.
+- **Extra conditions, stricter than the rule.** A holdout with fewer than 30 trades cannot
+  pass, a second look at the same holdout cannot pass, and every score row sampled is
+  recomputed on data cut at its decision time.
+- **Assumptions** in the signal backtest: 10 bps stock half-spread, 30% loss when prices stop.
+- **Deflated Sharpe** uses every configuration recorded for the same data, across both signals.
+- **Signal freshness.** A validated signal contributes drift only at the first close after it
+  fires, because that is what the backtest measured.
+
 ## Champion/challenger decision records (generated)
 
 Written by `apex-mm challenge`; each entry is regenerated from its registry run, never typed by hand.

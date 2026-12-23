@@ -23,3 +23,18 @@ sizing:
   share_step: "0.0001"         # fractional shares; exact venue limits unverified (docs/DECISIONS.md)
 schedule: wealthsimple_us_from_cad
 slippage: mid_cap
+backtest:                      # walk-forward evaluation (docs/DECISIONS.md)
+  benchmark: VTI               # broad US market ETF, bought and held as the comparison
+  benchmark_schedule: wealthsimple_ca_listed   # assumes a Canadian-listed equivalent fund
+  half_spread_bps: 10          # assumption: daily bars contain no quotes
+  benchmark_half_spread_bps: 2 # assumption
+  trade_notional: 1000         # used only to express per-share fees in bps
+  slots: 10                    # at most ten positions of sizing.max_position each
+  blocks: 6                    # equal time blocks before the holdout
+  holdout_start: "2023-01-01"
+  min_holdout_trades: 30
+  delisting_loss: 0.30         # assumption, applied to the last price when prices stop
+  bars: data/prices/daily
+  start: "2006-01-01"
+  end: "2026-09-30"
+  signals_config: configs/signals.yaml

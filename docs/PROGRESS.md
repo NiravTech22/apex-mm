@@ -1142,3 +1142,33 @@ Goal odds for an example of 1,000 to 1,500 in 4 months (`d3/goal-*.json`):
 | 1 | 80% | 0.5004 | 0.913 | 1,177 |
 
 Without any return the target needs 125 per month. Suite: 257 passed (`d3/full-suite.txt`).
+
+### D4: market data and replay passed
+
+`market record`, `market verify`, `market synthetic` and `mm replay`. Tests use SYNTHETIC
+messages sent through the real recorder (no network): checksum failure, missed trade, missing
+file, resync, rebuilt book equals live book, and one hand-worked case per fill rule.
+Replays reproduce exactly. A cut in the future never changes earlier fills (property test).
+
+Live Kraken BTC/USD, first 18 minutes (run `57a6dd2f`, `d4/verify-first-20min.json`):
+600,012 rows, 250,765 checksums re-verified with 0 failures, 2,171 trades, 0 gaps.
+Suite: 285 passed (`d4/make-lint-test.txt`).
+
+### D6: signal evaluation passed on SYNTHETIC worlds; real data pending
+
+`apex-mm backtest --signal insider-cluster|momentum-12-1 [--open-holdout]`. Net excess per
+year with doubled costs, 95% interval (`d6/*.json`, all SYNTHETIC):
+
+| World | Verdict | Mean [interval] | Trades |
+|---|---|---|---|
+| insider, 12% planted effect | validated | +20.2% [+12.3%, +28.7%] | 140 |
+| insider, no effect | unvalidated | -11.6% [-16.3%, -7.1%] | 60 |
+| momentum, planted drift | validated | +93.1% [+68.0%, +118.0%] | 38 |
+| momentum, no effect | unvalidated | -24.1% [-36.1%, -11.6%] | 147 |
+
+Over 96 no-effect worlds the rule validated 0; with costs removed 3 of 96 intervals were
+above zero (2.5% expected). Over 16 planted worlds it validated 14 (`d6/worlds.json`). A signal
+dated by trade date or using tomorrow's price is rejected with an error.
+
+**Real data: pending.** No Alpaca or SEC settings on this host, so no signal is validated and
+`decide` uses zero drift (`d6/real-*-pending.json`).
