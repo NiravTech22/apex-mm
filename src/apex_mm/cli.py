@@ -839,6 +839,32 @@ def market_calibrate(
     _echo_run(run_calibrate, db, root, pair.upper(), start, end, window_seconds, train_share)
 
 
+@mm.command("stress")
+def mm_stress(
+    compare: str = typer.Option(..., help="mm.compare run id (supplies frozen strategies)."),
+    windows: int = typer.Option(24, min=2),
+    seed: int = 1,
+    db: Path = DEFAULT_DB,
+):
+    """SYNTHETIC stress: clustered flow, jumps, wide spreads, doubled costs, added latency."""
+    from apex_mm.market.stress import run_stress
+
+    _echo_run(run_stress, db, compare, windows, seed=seed)
+
+
+@mm.command("ppo-study")
+def mm_ppo_study(
+    calibration: str = typer.Option(..., help="market.calibrate run id."),
+    steps: int = typer.Option(100_000, min=1024, help="Training steps per policy."),
+    workers: int = typer.Option(7, min=1),
+    db: Path = DEFAULT_DB,
+):
+    """Retrain PPO on the calibrated simulator and compare it with tuned classical quoting."""
+    from apex_mm.training.ppo_study import run
+
+    _echo_run(run, db, calibration, steps, workers=workers)
+
+
 CALIBRATION = typer.Option(..., help="market.calibrate run id (fixes data and split).")
 
 
@@ -870,6 +896,83 @@ def mm_compare(
 
     _echo_run(run_compare, db, calibration, strategies.split(","),
               latencies=[float(x) for x in latency_ms.split(",")], schedule=schedule)
+
+
+paper = typer.Typer(no_args_is_help=True, help="Paper trading and calibration. No orders.")
+app.add_typer(paper, name="paper")
+
+
+@paper.command("run")
+def paper_run(
+    compare: Annotated[str | None, typer.Option(
+        help="Live book session with the frozen strategies of this `mm compare` run.")] = None,
+    minutes: float = typer.Option(60, min=1, help="Length of the live book session."),
+    symbols: Annotated[str | None, typer.Option(
+        help="Comma-separated stocks: one ticket each, with alerts for new non-WAIT ones.")] = None,
+    quotes: Annotated[Path | None, typer.Option(
+        help="Quote CSV. Default: Alpaca when APCA_API_KEY_ID is set, else no quote.")] = None,
+    account: Annotated[Path | None, typer.Option(help="e.g. private/account.yaml")] = None,
+    bars: Path = Path("data/prices/daily"),
+    alerts_config: Path = Path("configs/alerts.yaml"),
+    config: Path = DECISION_CONFIG,
+    root: Path = MARKET_ROOT,
+    evidence_db: Annotated[Path, typer.Option(help="Registry holding study runs.")] = DEFAULT_DB,
+    db: Path = PRIVATE_DB,
+):
+    """Predict live, log before the outcome, settle later. Safe to stop and restart."""
+    import os
+
+    if (compare is None) == (symbols is None):
+        raise typer.BadParameter("give either --compare (live book) or --symbols (tickets)")
+    try:
+        if compare:
+            from apex_mm.market.paper import run_live, settings_from
+
+            result = run_live(db, settings_from(evidence_db, compare), root, minutes * 60,
+                              log=lambda line: typer.echo(line, err=True))
+        else:
+            from apex_mm.accounts.providers import alpaca_quotes
+            from apex_mm.alerts.channels import build_channels
+            from apex_mm.alerts.runner import load_alert_config
+            from apex_mm.core.config import load_config
+            from apex_mm.decision.paper import run_pass
+            from apex_mm.decision.quotes import latest_quote
+
+            settings_, rules = load_config(config), load_alert_config(alerts_config)
+            key, secret = (os.environ.get(n) for n in ("APCA_API_KEY_ID", "APCA_API_SECRET_KEY"))
+
+            def quote_of(symbol, moment):
+                if quotes is not None:
+                    return latest_quote(quotes, symbol, moment)
+                if not (key and secret):
+                    return None
+                row = {"symbol": symbol, "listing": "XNYS", "currency": "USD",
+                       "executed_at": moment.isoformat()}
+                found = alpaca_quotes([row], key, secret, "iex",
+                                      int(1000 * settings_["max_quote_age_seconds"]))
+                return found[0] if found else None
+
+            result = run_pass(db, [s.strip().upper() for s in symbols.split(",")], settings_,
+                              quote_of, bars, account, evidence_db,
+                              build_channels(rules, typer.echo), rules)
+    except (ValueError, OSError, KeyError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(result, indent=1))
+
+
+@paper.command("reconcile")
+def paper_reconcile(
+    fills: Annotated[Path, typer.Option(
+        help="CSV: id,symbol,listing,currency,side,quantity,price,executed_at.")],
+    quotes: Annotated[Path | None, typer.Option(
+        help="Quote CSV. Default: the quote on each ticket.")] = None,
+    max_age_seconds: float = typer.Option(60, min=0.001),
+    db: Path = PRIVATE_DB,
+):
+    """Compare fills you entered by hand with the tickets and the midpoint."""
+    from apex_mm.decision.paper import reconcile
+
+    _echo_run(reconcile, db, fills, quotes, int(max_age_seconds * 1000))
 
 
 @app.command("backtest")

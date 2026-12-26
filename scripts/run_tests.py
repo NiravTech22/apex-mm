@@ -19,7 +19,8 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
 
 # Split by test function and started first, so no long process runs alone at the end.
-SPLIT = ("test_layers", "test_l2", "test_backtest", "test_harness", "test_signal_backtest")
+SPLIT = ("test_layers", "test_l2", "test_backtest", "test_harness", "test_signal_backtest",
+         "test_decision_engine", "test_queue_and_fees", "test_ppo_study", "test_paper", "test_replay")
 
 
 def test_units() -> list[str]:

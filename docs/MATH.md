@@ -77,6 +77,15 @@ Substituting `d' = d - fee` gives the no-fee problem with `A' = A e^{-k fee}`. T
 distance of the approximate solution does not depend on `A`, so the fee is added one for
 one. With wide fees most quotes never fill: no trade beats a losing trade.
 
+On recorded BTC/USD most orders stop at the touch, so the reach of orders has two parts:
+`touch` is the rate at distances up to `d0`, and `A e^{-k d}` is fitted to the orders that go
+further. `k` in the quotes above is the second one.
+
+Fill forecast for a quote at distance `d` over `T` seconds, ignoring the queue: `arrival`
+`1 - exp(-rate(d) T)`, `touch` `2 N(-d / (sigma sqrt(T)))` for a driftless mid, or `either`.
+Training probes pick one; its calibration is measured on later windows. All three ignore the
+queue ahead, so they lean high.
+
 Trades arrive with intensity `base + sum alpha e^{-beta (t - t_i)}`, `alpha/beta < 1`,
 simulated by Ogata thinning. If the model is right the compensator increments are iid
 `Exp(1)` (time rescaling), checked with a KS test. Parameters come from the first 70% of the

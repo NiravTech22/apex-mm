@@ -136,3 +136,37 @@ def test_rebuilt_windows_match_the_live_book(tmp_path):
         bids, asks = books[w.start_ns]
         assert w.bids == {int(p * 10): int(q * 10**8) for p, q in bids.items()}
         assert w.asks == {int(p * 10): int(q * 10**8) for p, q in asks.items()}
+
+
+def test_fitted_intensity_recovers_known_arrivals():
+    import numpy as np
+
+    from apex_mm.market.calibrate import arrival_rate, fit_intensity, intensity_check
+
+    rng = np.random.default_rng(3)
+    # 60% of orders stop at the touch, as on the recorded book; the rest reach further.
+    depths = np.where(rng.random(200_000) < 0.6, 0.5, 1 + rng.exponential(40, 200_000))
+    fit = fit_intensity(depths, 100_000)
+    assert fit["k"] == pytest.approx(1 / 40, rel=0.02)
+    assert fit["touch"] == 1  # one order a second per side
+    assert arrival_rate(fit, 41) == pytest.approx(0.4 * np.exp(-1), rel=0.03)
+    # Half the period with half the orders is the same rate, however far the quote.
+    for row in intensity_check(fit, depths[::2], 50_000):
+        noise = 4 / np.sqrt(row["observed_per_side_per_second"] * 100_000)
+        assert row["fitted"] == pytest.approx(row["observed_per_side_per_second"], rel=0.02 + noise)
+
+
+def test_fill_probability_limits():
+    import math
+
+    from apex_mm.market.calibrate import FILL_MODELS, fill_probability
+
+    fit = {"A": 0.4, "k": 0.03, "d0": 0.5, "touch": 0.5}
+    p = {m: [fill_probability(m, fit, 50, d, 30) for d in (0, 1, 20, 100, 1000)]
+         for m in FILL_MODELS}
+    for values in p.values():
+        assert values == sorted(values, reverse=True) and 0 <= values[-1] < 0.01
+    assert all(e >= max(a, t) for e, a, t in zip(p["either"], p["arrival"], p["touch"], strict=True))
+    # Reflection principle: P(touch) = 2 N(-d / (sigma sqrt(T))).
+    z = 100 / (50 * math.sqrt(30))
+    assert p["touch"][3] == pytest.approx(2 * 0.5 * math.erfc(z / math.sqrt(2)))

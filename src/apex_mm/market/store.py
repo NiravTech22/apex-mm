@@ -36,7 +36,8 @@ class Writer:
     """Buffers rows and writes complete Parquet files; a crash loses at most one buffer."""
 
     def __init__(self, root: Path, venue: str, pair: str, session: str, metadata: dict,
-                 flush_rows: int = 50000):
+                 flush_rows: int = 50000, listener=None):
+        self.listener = listener
         self.folder, self.session = pair_folder(root, venue, pair), session
         self.metadata = {"venue": venue, "pair": pair, "session": session, **metadata}
         self.flush_rows, self.rows, self.seq, self.part = flush_rows, [], 0, 0
@@ -51,6 +52,8 @@ class Writer:
         self.rows.append((self.session, self.seq, kind, exchange_ns, receive_ns, price, qty, ref,
                           note))
         self.seq += 1
+        if self.listener is not None:
+            self.listener(kind, receive_ns, price, qty)
 
     def flush(self) -> Path | None:
         if not self.rows:

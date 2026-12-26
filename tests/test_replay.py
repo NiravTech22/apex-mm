@@ -2,6 +2,7 @@
 
 from array import array
 
+import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
@@ -109,6 +110,12 @@ def test_inventory_never_exceeds_the_limit():
     assert result["passive_qty"] == 30
 
 
+def test_liquidation_never_invents_liquidity():
+    events = [(5, TRADE_SELL, 99, 1), (6, BID, 100, 2), (6, BID, 99, 0), (6, CHECK, 0, 0)]
+    with pytest.raises(RuntimeError, match="depth"):
+        run(events)
+
+
 def test_strategy_sees_only_the_book_before_its_decision():
     seen = {}
 
@@ -129,19 +136,20 @@ def test_changing_the_future_never_changes_the_past(events, cut):
         for i, (kind, offset, qty) in enumerate(rows):
             price = 100 - offset if kind in (BID, TRADE_SELL) else 102 + offset
             out += [(1 + i * 0.4, kind, price, qty), (1 + i * 0.4, CHECK, 0, 0)]
-        return out
+        # Depth for the final liquidation, which refuses to invent liquidity.
+        return [*out, (19.5, BID, 90, 10**4), (19.5, ASK, 112, 10**4), (19.5, CHECK, 0, 0)]
 
     def both(view):
         return view.bid, view.ask
 
     full, part = run(build(events), both), run(build(events[:cut]), both)
-    limit = (1 + cut * 0.4) * S
+    limit = int((1 + cut * 0.4) * S)  # rounded exactly like the event times
     before = [f for f in full["fills"] if f["ns"] < limit and f["passive"]]
     assert before == [f for f in part["fills"] if f["ns"] < limit and f["passive"]]
 
 
 @given(st.lists(st.tuples(st.booleans(), st.integers(0, 90)), max_size=30))
-def test_proportional_queue_never_fills_less_than_conservative(events):
+def test_proportional_queue_never_fills_later_than_conservative(events):
     size, rows = 50, []
     for i, (is_trade, qty) in enumerate(events):
         at = 1.5 + i * 0.6
@@ -151,8 +159,13 @@ def test_proportional_queue_never_fills_less_than_conservative(events):
         else:
             size = max(qty, 1)
         rows.append((at, BID, 100, size))
-    first = {q: run(rows, queue=q, max_units=1)["passive_qty"] for q in QUEUES}
-    assert first["proportional"] >= first["conservative"]
+    # One lot, so the first fill completes the order. After a partial fill the strategy
+    # requotes, and total quantity would then depend on that reaction as well.
+    first = {}
+    for queue in QUEUES:
+        fills = [f["ns"] for f in run(rows, queue=queue, size=1)["fills"] if f["passive"]]
+        first[queue] = min(fills, default=float("inf"))
+    assert first["proportional"] <= first["conservative"]
 
 
 def test_registered_runs_reproduce_and_record_second_looks(tmp_path):
@@ -167,7 +180,12 @@ def test_registered_runs_reproduce_and_record_second_looks(tmp_path):
     again = run_compare(db, fit["run_id"], ["fixed", "as-fee"], workers=1)
     assert not first["contaminated"] and again["contaminated"]
     assert first["table"] == again["table"]
-    for result in (verified, fit, single, first):
+    from apex_mm.market.stress import run_stress
+
+    with_skew = run_compare(db, fit["run_id"], ["fixed", "skew"], workers=1)
+    stress = run_stress(db, with_skew["run_id"], windows=2, seconds=30.0, workers=1)
+    assert stress["synthetic"] and set(stress["scenarios"]) >= {"jumps", "combined"}
+    for result in (verified, fit, single, first, stress):
         registry.reproduce(db, result["run_id"])
     # Parameters come from the training windows and each strategy had the same budget.
     _, tuned = load_result(db, first["tune_run"], "mm.tune")
@@ -176,6 +194,48 @@ def test_registered_runs_reproduce_and_record_second_looks(tmp_path):
     path.write_bytes(path.read_bytes() + b"x")
     with pytest.raises(ValueError, match="changed"):
         registry.reproduce(db, first["run_id"])
+
+
+def test_stress_books_follow_the_calibrated_inputs():
+    from apex_mm.market.calibrate import observe
+    from apex_mm.market.stress import SCENARIOS, make_window
+
+    fit = {"volatility_per_sqrt_second": {"train": 40.0}, "median_spread": {"train": 20.0},
+           "intensity": {"k": 0.02, "beyond_share": 0.4, "orders": 3000},
+           "train_seconds": 3000.0,
+           "mean_price": 475000.0}
+    seen = {}
+    for name in ("base", "hawkes_flow", "wide_spread"):
+        parts = [observe(make_window(i, 1, 300, fit, SCENARIOS[name])) for i in range(6)]
+        orders = sum(len(p["sweeps"]) for p in parts)
+        seen[name] = {"rate": orders / 1800,
+                      "spread": np.median(np.concatenate([p["spreads"] for p in parts])),
+                      "vol": np.std(np.concatenate([np.diff(p["mids"]) for p in parts]))}
+    # Orders that clear a level move the midpoint too, on top of the calibrated volatility.
+    assert 38 < seen["base"]["vol"] < 48
+    assert seen["base"]["rate"] == pytest.approx(1, rel=0.1)
+    assert seen["hawkes_flow"]["rate"] == pytest.approx(1, rel=0.25)
+    assert seen["base"]["spread"] == pytest.approx(20, abs=13)
+    assert seen["wide_spread"]["spread"] > 80
+    again = make_window(0, 1, 300, fit, SCENARIOS["combined"])
+    assert again == make_window(0, 1, 300, fit, SCENARIOS["combined"])
+
+
+def test_probe_does_not_resend_a_price_the_market_has_passed():
+    from apex_mm.market.strategies import Probe
+    from apex_mm.simulator.replay import View
+
+    probe = Probe(3, 30, 1)
+
+    def at(left, bid, ask):
+        return probe(View(bid, ask, 1, 1, 0.0, 0.0, left))
+
+    assert at(200, 100, 102) == (98, 104)
+    assert at(199, 101, 103) == (98, 104)  # unchanged: the quote keeps resting
+    assert at(198, 105, 107) == (98, None)  # the sell price was passed
+    assert at(197, 100, 102) == (98, None)  # and is not sent again when the price returns
+    assert at(169, 100, 102) == (None, None)
+    assert at(168, 100, 102) == (98, 104)  # next probe
 
 
 def test_window_columns_are_compact():

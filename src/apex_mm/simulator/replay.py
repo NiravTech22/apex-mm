@@ -53,6 +53,7 @@ class Resting:
     remaining: int
     active_at: int
     placed_mid: float
+    placed_ns: int
     ahead: int | None = None  # None: queue not visible yet
     live: bool = False
     cancel_at: int | None = None
@@ -123,7 +124,7 @@ class Agent:
     def _finish(self, order, now, filled):
         self.orders.remove(order)
         if order.live:
-            self.done.append({"side": order.side, "distance": order.side
+            self.done.append({"side": order.side, "placed_ns": order.placed_ns, "distance": order.side
                               * (order.placed_mid - order.price),
                               "seconds": (now - order.first_live) / 1e9, "filled": filled})
 
@@ -207,7 +208,7 @@ class Agent:
                 # Orders still waiting to be cancelled count toward the limit.
                 exposed = sum(o.remaining for o in self.orders if o.side == side)
                 if side * self.inventory + exposed + size <= limit:
-                    self.orders.append(Resting(side, price, size, arrive, view.mid))
+                    self.orders.append(Resting(side, price, size, arrive, view.mid, now))
 
     def due(self, next_decision: int) -> int:
         times = [next_decision]
@@ -231,74 +232,91 @@ class Agent:
             raise RuntimeError("displayed depth cannot absorb the final inventory")
 
 
-def replay(window: Window, strategies: dict[str, Strategy], config: ReplayConfig) -> dict:
-    """Run every strategy over one window. They never interact with each other."""
-    agents = [Agent(name, s, config) for name, s in strategies.items()]
-    bids, asks = dict(window.bids), dict(window.asks)
-    bid, ask = max(bids), min(asks)
-    step = int(config.decision_ms * 1e6)
-    decision, second = window.start_ns + step, window.start_ns
-    mids: list[float] = []
-    volatility = 0.0
-    wake = decision
-    for kind, now, price, qty in zip(window.kinds, window.times, window.prices, window.sizes,
-                                     strict=True):
-        while now >= wake and wake < window.end_ns:
-            # Timers fire with the book as it stood before this event.
-            while second <= wake:
-                mids.append((bid + ask) / 2)
-                second += 10**9
-            if wake >= decision:
-                recent = mids[-config.volatility_seconds - 1:]
+class Engine:
+    """Feeds one stream of book events to every strategy. Used by replay and by paper trading."""
+
+    def __init__(self, strategies: dict[str, Strategy], config: ReplayConfig, start_ns: int,
+                 end_ns: int, bids: dict[int, int], asks: dict[int, int]):
+        self.agents = [Agent(name, s, config) for name, s in strategies.items()]
+        self.config, self.end_ns = config, end_ns
+        self.bids, self.asks = dict(bids), dict(asks)
+        self.bid, self.ask = max(self.bids), min(self.asks)
+        self.step = int(config.decision_ms * 1e6)
+        self.decision, self.second = start_ns + self.step, start_ns
+        self.wake = self.decision
+        self.mids: list[float] = []
+        self.volatility = 0.0
+
+    def timers(self, now: int) -> None:
+        """Fire everything due by `now`, with the book as it stood before this event."""
+        while now >= self.wake and self.wake < self.end_ns:
+            wake = self.wake
+            while self.second <= wake:
+                self.mids.append((self.bid + self.ask) / 2)
+                self.second += 10**9
+            if wake >= self.decision:
+                recent = self.mids[-self.config.volatility_seconds - 1:]
                 if len(recent) > 1:
                     moves = [b - a for a, b in pairwise(recent)]
-                    volatility = (sum(m * m for m in moves) / len(moves)) ** 0.5
-            for agent in agents:
-                agent.wake(wake, bid, ask, bids, asks, volatility, decision, window.end_ns)
-            if wake >= decision:
-                decision += step
-            wake = min(agent.due(decision) for agent in agents)
-        if now >= window.end_ns:
-            break
-        if kind == BID or kind == DROP_BID:
-            old = bids.get(price, 0)
+                    self.volatility = (sum(m * m for m in moves) / len(moves)) ** 0.5
+            for agent in self.agents:
+                agent.wake(wake, self.bid, self.ask, self.bids, self.asks, self.volatility,
+                           self.decision, self.end_ns)
+            if wake >= self.decision:
+                self.decision += self.step
+            self.wake = min(agent.due(self.decision) for agent in self.agents)
+
+    def event(self, kind: int, now: int, price: int, qty: int) -> bool:
+        """Apply one event; returns False once the window is over."""
+        if now >= self.wake:
+            self.timers(now)
+        if now >= self.end_ns:
+            return False
+        if kind in (BID, ASK, DROP_BID, DROP_ASK):
+            side = 1 if kind in (BID, DROP_BID) else -1
+            levels = self.bids if side > 0 else self.asks
+            old = levels.get(price, 0)
             if qty:
-                bids[price] = qty
+                levels[price] = qty
             else:
-                bids.pop(price, None)
-            for agent in agents:
+                levels.pop(price, None)
+            known = kind in (BID, ASK)
+            for agent in self.agents:
                 if agent.orders:
-                    agent.level(1, price, old, qty, now, kind == BID)
-        elif kind == ASK or kind == DROP_ASK:
-            old = asks.get(price, 0)
-            if qty:
-                asks[price] = qty
-            else:
-                asks.pop(price, None)
-            for agent in agents:
-                if agent.orders:
-                    agent.level(-1, price, old, qty, now, kind == ASK)
+                    agent.level(side, price, old, qty, now, known)
         elif kind == CHECK:
-            new_bid, new_ask = max(bids), min(asks)
-            if new_bid != bid or new_ask != ask:
-                bid, ask = new_bid, new_ask
-                for agent in agents:
+            bid, ask = max(self.bids), min(self.asks)
+            if bid != self.bid or ask != self.ask:
+                self.bid, self.ask = bid, ask
+                for agent in self.agents:
                     if agent.orders:
                         agent.crossed(bid, ask, now)
         elif kind in (TRADE_BUY, TRADE_SELL):
-            taker = 1 if kind == TRADE_BUY else -1
-            for agent in agents:
+            taker, mid = (1 if kind == TRADE_BUY else -1), (self.bid + self.ask) / 2
+            for agent in self.agents:
                 if agent.orders:
-                    agent.trade(taker, price, qty, now, (bid + ask) / 2)
-    out = {}
-    for agent in agents:
-        agent.liquidate(window.end_ns, bids, asks)
-        passive = [f for f in agent.fills if f["passive"]]
-        out[agent.name] = {
-            "pnl": agent.cash, "fees": agent.fees, "gross": agent.cash + agent.fees,
-            "passive_qty": sum(f["qty"] for f in passive), "passive_fills": len(passive),
-            "taker_qty": sum(f["qty"] for f in agent.fills if not f["passive"]),
-            "turnover": sum(f["price"] * f["qty"] for f in agent.fills),
-            "quotes": len(agent.done), "rejects": agent.rejects,
-            "fills": agent.fills, "orders": agent.done}
-    return out
+                    agent.trade(taker, price, qty, now, mid)
+        return True
+
+    def finish(self, now: int) -> dict:
+        out = {}
+        for agent in self.agents:
+            agent.liquidate(now, self.bids, self.asks)
+            passive = [f for f in agent.fills if f["passive"]]
+            out[agent.name] = {
+                "pnl": agent.cash, "fees": agent.fees, "gross": agent.cash + agent.fees,
+                "passive_qty": sum(f["qty"] for f in passive), "passive_fills": len(passive),
+                "taker_qty": sum(f["qty"] for f in agent.fills if not f["passive"]),
+                "turnover": sum(f["price"] * f["qty"] for f in agent.fills),
+                "quotes": len(agent.done), "rejects": agent.rejects,
+                "fills": agent.fills, "orders": agent.done}
+        return out
+
+
+def replay(window: Window, strategies: dict[str, Strategy], config: ReplayConfig) -> dict:
+    """Run every strategy over one window. They never interact with each other."""
+    engine = Engine(strategies, config, window.start_ns, window.end_ns, window.bids, window.asks)
+    for event in zip(window.kinds, window.times, window.prices, window.sizes, strict=True):
+        if not engine.event(*event):
+            break
+    return engine.finish(window.end_ns)

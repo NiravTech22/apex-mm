@@ -63,13 +63,18 @@ class Probe:
     def __init__(self, distance: int, hold: float, tick: int):
         self.distance, self.hold, self.tick = distance, hold, tick
         self.since: float | None = None
-        self.prices = (0, 0)
+        self.prices: tuple[int | None, int | None] = (None, None)
 
     def __call__(self, v: View) -> tuple[int | None, int | None]:
         if self.since is not None and self.since - v.seconds_left < self.hold:
+            # Once the market has passed a price the probe is over; sending it again would
+            # only be rejected. A side that went silent stays silent until the next probe.
+            bid, ask = self.prices
+            self.prices = (bid if bid is not None and bid < v.ask else None,
+                           ask if ask is not None and ask > v.bid else None)
             return self.prices
-        if self.since is not None and self.prices != (None, None):
-            self.prices = (None, None)  # one decision of silence separates probes
+        if self.since is not None:
+            self.since, self.prices = None, (None, None)  # one silent decision between probes
             return self.prices
         if v.seconds_left < self.hold + 5:
             return None, None

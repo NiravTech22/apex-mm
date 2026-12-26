@@ -370,6 +370,19 @@
   on this host runs about 1.4 s behind Kraken's timestamps; latency is measured on one clock.
 - **Replay fills.** A trade and its own book update are matched so queue progress is counted
   once. In the first recording the trade always came first, by 151 ms at most (949 trades).
+- **Fill curve (2026-12-23, before any test window was replayed).** The first version fitted one
+  exponential to all orders and also biased `k` upward. In the 2026-12-22 evening session, all
+  of it training data, 60% of orders stopped at the touch and that curve was 3.4 times too low
+  at 50 price units. It now fits the touch rate and the deeper orders separately, and the fill
+  forecast is chosen on training probes.
+- **Recording length was fixed in advance** at 3 hours, added to the 2026-12-22 evening session.
+  The host lost power after 62 minutes on 2026-12-23, so the remaining 2 hours were recorded on
+  2026-12-24. A preview comparison (run `ca4b0071`) and a live paper session had already shown
+  results for windows on 2026-12-23. The 60/40 split therefore has to place every 2026-12-22
+  and 2026-12-23 window in training; only new 2026-12-24 windows are test data.
+- **Preview runs of 2026-12-23** were made before probes stopped resending passed prices. Their
+  profit figures stand; their fill calibration does not, and calibration run `3e333e19` and paper
+  run `58c1f31b` do not reproduce under the corrected probe.
   Two limits remain: hidden orders are invisible, and our orders have no market impact.
 - **Replay parameters** are tuned on the first 60% of windows, four candidates per strategy,
   frozen, then tested on the rest. Any later evaluation of an overlapping test period is

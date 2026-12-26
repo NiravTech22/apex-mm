@@ -23,8 +23,14 @@ page = st.sidebar.radio(
         "Strategy comparison",
         "Risk",
         "Experiment explorer",
+        "Decision engine",
     ],
 )
+if page == "Decision engine":
+    from apex_mm.dashboard.decision import page as decision_page
+
+    decision_page(st)
+    st.stop()
 st.sidebar.caption("Personal account execution analysis: run `make accounts` locally.")
 runs = sorted(p.parent for p in Path("experiments").glob("*/manifest.json"))
 run = st.sidebar.selectbox("Experiment", runs, format_func=lambda p: p.name) if runs else None

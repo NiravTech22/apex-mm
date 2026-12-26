@@ -53,28 +53,52 @@ def observe(window: Window) -> dict:
 
 
 def fit_intensity(depths: np.ndarray, seconds: float) -> dict:
-    """Two-sided arrivals reaching distance d: A exp(-k d) per side per second (max likelihood).
+    """Arrivals per side per second that reach distance d from mid (max likelihood).
 
-    Depths start at the half-spread, so the excess over the smallest one is exponential.
+    Most orders stop at the touch, so one exponential cannot describe them all: `touch` is the
+    rate at distances up to d0, and A exp(-k d) is fitted to the orders that go beyond d0.
     """
-    if len(depths) < 30:
-        raise ValueError("need at least 30 market orders to fit fill intensity")
-    d0 = float(np.quantile(depths, 0.05))
-    excess = float(np.mean(np.maximum(depths - d0, 0)))
+    d0 = float(np.quantile(depths, 0.05)) if len(depths) else 0.0
+    beyond = depths[depths > d0]
+    if len(beyond) < 30:
+        raise ValueError("need at least 30 market orders beyond the touch to fit fill intensity")
+    start = float(beyond.min())
+    excess = float(np.mean(beyond - start))
     if excess <= 0:
-        raise ValueError("all market orders stopped at the touch; k is not identified")
-    k = 1 / excess  # the curve holds for d >= d0; closer quotes fill at the d0 rate
-    return {"A": len(depths) / seconds / 2 * math.exp(k * d0), "k": k, "d0": d0,
-            "orders": len(depths)}
+        raise ValueError("all deeper orders stopped at one price; k is not identified")
+    k = 1 / excess
+    return {"A": len(beyond) / seconds / 2 * math.exp(k * start), "k": k, "d0": d0,
+            "touch": float((depths >= d0).sum()) / seconds / 2,
+            "beyond_share": len(beyond) / len(depths), "orders": len(depths)}
+
+
+def arrival_rate(fit: dict, distance: float) -> float:
+    if distance <= fit["d0"]:
+        return fit["touch"]
+    return min(fit["touch"], fit["A"] * math.exp(-fit["k"] * distance))
+
+
+FILL_MODELS = ("arrival", "touch", "either")
+
+
+def fill_probability(model: str, fit: dict, volatility: float, distance: float,
+                     seconds: float) -> float:
+    """P(a quote `distance` from mid fills within `seconds`), ignoring the queue ahead.
+
+    `arrival`: an order reaches the quote while mid stands still. `touch`: mid itself moves
+    to the quote (driftless Brownian motion). `either`: one or the other, as if independent.
+    """
+    arrival = 1 - math.exp(-arrival_rate(fit, distance) * seconds)
+    touch = math.erfc(max(distance, 0.0) / (volatility * math.sqrt(2 * seconds)))
+    return {"arrival": arrival, "touch": touch,
+            "either": 1 - (1 - arrival) * (1 - touch)}[model]
 
 
 def intensity_check(fit: dict, depths: np.ndarray, seconds: float) -> list[dict]:
     rows = []
     for d in sorted({float(np.quantile(depths, q)) for q in (0.1, 0.5, 0.75, 0.9, 0.97, 0.995)}):
         rows.append({"distance": d, "observed_per_side_per_second":
-                     float((depths >= d).sum() / seconds / 2),
-                     "fitted": min(fit["A"] * math.exp(-fit["k"] * d),
-                                   fit["orders"] / seconds)})
+                     float((depths >= d).sum() / seconds / 2), "fitted": arrival_rate(fit, d)})
     return rows
 
 
@@ -124,6 +148,5 @@ def calibrate(meta: dict, train: list[Window], test: list[Window]) -> dict:
         "median_spread": {"train": float(np.median(pool(a, "spreads"))),
                           "test": float(np.median(pool(b, "spreads")))},
         "intensity": intensity,
-        "intensity_test": intensity_check(intensity | {"orders": len(depths[0])}, depths[1],
-                                          seconds[1]),
+        "intensity_test": intensity_check(intensity, depths[1], seconds[1]),
         "flow": flow, "fair_value": fair}

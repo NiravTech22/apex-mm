@@ -40,7 +40,8 @@ class Recorder:
     """Protocol state machine: feed it messages, it verifies and stores them."""
 
     def __init__(self, root: Path, pair: str, session: str, flush_rows: int = 50000,
-                 synthetic: bool = False):
+                 synthetic: bool = False, listener=None):
+        self.listener = listener  # called with every stored row, after it is stored
         self.root, self.pair, self.session = Path(root), pair, session
         self.flush_rows, self.synthetic = flush_rows, synthetic
         self.writer: Writer | None = None
@@ -57,7 +58,7 @@ class Recorder:
                 self.writer = Writer(self.root, VENUE, self.pair, self.session, {
                     "price_decimals": decimals, "qty_decimals": self.qty_decimals,
                     "tick": str(item["price_increment"]), "depth": DEPTH, "started_ns": now,
-                    "synthetic": self.synthetic}, self.flush_rows)
+                    "synthetic": self.synthetic}, self.flush_rows, self.listener)
         return self.writer is not None
 
     def _units(self, value: Decimal, decimals: int) -> int:
@@ -148,10 +149,11 @@ def _subscribe(channel: str, **params) -> str:
 
 
 async def record(root: Path, pair: str, seconds: float, *, url: str = URL, timeout: float = 5.0,
-                 log=print) -> dict:
+                 log=print, listener=None) -> dict:
     import websockets
 
-    recorder = Recorder(root, pair, datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"))
+    recorder = Recorder(root, pair, datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ"),
+                        listener=listener)
     deadline, delay = time.monotonic() + seconds, 1.0
     book = {"symbol": [pair], "depth": DEPTH}
     next_log = time.monotonic() + 300

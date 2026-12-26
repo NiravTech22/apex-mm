@@ -7,7 +7,6 @@ an overlapping test period is recorded and marked contaminated.
 
 import hashlib
 import json
-import math
 import uuid
 from concurrent.futures import ProcessPoolExecutor
 from datetime import UTC, datetime
@@ -18,7 +17,12 @@ from apex_mm.config import settings
 from apex_mm.core import registry
 from apex_mm.core.db import connect
 from apex_mm.market import tape
-from apex_mm.market.calibrate import calibrate, split_windows
+from apex_mm.market.calibrate import (
+    FILL_MODELS,
+    calibrate,
+    fill_probability,
+    split_windows,
+)
 from apex_mm.market.store import files
 from apex_mm.market.strategies import GRIDS, Probe, Quoter
 from apex_mm.simulator.replay import QUEUES, ReplayConfig, replay
@@ -119,7 +123,7 @@ def _calibration(config: dict, expected=None) -> dict:
     result = calibrate(meta, train, test)
     result["windows"] = {"train": len(train), "test": len(test),
                          "first_ns": windows[0].start_ns, "last_ns": windows[-1].end_ns}
-    result["fill_model"] = _fill_model(result, test, config["workers"])
+    result["fill_model"] = _fill_model(result, train, test, config["workers"])
     return result
 
 
@@ -147,22 +151,25 @@ def _probe_job(job):
     return out
 
 
-def _fill_model(fit: dict, test, workers: int) -> dict:
-    """Out-of-sample calibration of P(fill in 30 s at distance d) = 1 - exp(-A e^{-kd} T).
+def _fill_model(fit: dict, train, test, workers: int) -> dict:
+    """Which fill forecast scores best on training probes, and its calibration afterwards.
 
     Probes trade one quantity unit, so they measure queue position, not order size.
     """
-    a, k, d0 = (fit["intensity"][name] for name in ("A", "k", "d0"))
-    distances = sorted({round(x / k) for x in (0.0, 0.5, 1, 2, 3)})
-    parts = _map(_probe_job, [(w, distances, 1) for w in test], workers)
-    out = {}
-    for queue in QUEUES:
-        rows = [r for p in parts for r in p[queue]]
-        if not rows:
-            continue
-        predicted = [1 - math.exp(-a * math.exp(-k * max(d, d0)) * PROBE_HOLD) for d, _, _ in rows]
-        out[queue] = brier(predicted, [r[2] for r in rows])
-    return out
+    curve, volatility = fit["intensity"], fit["volatility_per_sqrt_second"]["train"]
+    distances = sorted({round(x / curve["k"]) for x in (0.0, 0.5, 1, 2, 3)})
+    parts = _map(_probe_job, [(w, distances, 1) for w in [*train, *test]], workers)
+
+    def score(own, queue, model):
+        rows = [r for p in own for r in p[queue]]
+        return brier([fill_probability(model, curve, volatility, d, PROBE_HOLD)
+                      for d, _, _ in rows], [r[2] for r in rows]) if rows else None
+
+    tried = {m: s["brier"] for m in FILL_MODELS
+             if (s := score(parts[:len(train)], "conservative", m))}
+    chosen = min(tried, key=tried.get) if tried else FILL_MODELS[0]
+    return {"chosen": chosen, "train_brier": tried,
+            **{q: s for q in QUEUES if (s := score(parts[len(train):], q, chosen))}}
 
 
 # --- replay ------------------------------------------------------------------------------
