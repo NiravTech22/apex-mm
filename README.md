@@ -1,165 +1,66 @@
-# APEX-MM
+# APEX
 
-APEX-MM is a Python 3.12 research platform for testing market-making policies in a synthetic FIFO exchange. It includes a trained PPO policy, three classical benchmarks, a 1,312-session paired study, and a Streamlit terminal for inspecting executions and results.
+APEX scans [Kalshi](https://kalshi.com) for two things:
 
-**PPO did not establish a consistent advantage.** On 16 unseen stable-market seeds, PPO averaged **34.38** net ticks per session versus **33.35** for inventory skew. The paired difference was **+1.03** (95% interval **−18.18 to +20.24**). PPO also recorded a larger mean maximum drawdown, **45.19 versus 26.83**. At a matched two-unit quote size the skew benchmark averaged **54.15**. [Research report](docs/research.md) · [Scenario results](docs/results.md)
+- **Arbitrage:** a basket of contracts that makes money in every possible outcome, after fees.
+- **Mispricing:** a single contract that costs less than your best estimate of its value.
 
-![Strategy comparison dashboard](docs/comparison.png)
+It is a research tool. It reads public data, holds no credentials and has no code that places orders.
 
-## Run locally
+**Status:** the engine passes its tests on made-up markets. **It has not yet run against live
+Kalshi data**, so there is no evidence so far that it finds real, tradable profit.
 
-The backend-first expansion is tracked in [PROGRESS](docs/PROGRESS.md). The
-historical study below does not establish the new acceptance gates.
+## Try it
 
-The backend CLI provides `apex-mm bench-exchange`. Its measured,
-synthetic workloads and replay semantics are documented in
-[EXCHANGE](docs/EXCHANGE.md). `apex-mm portfolio import` and `apex-mm reproduce`
-provide CSV valuation and integrity-checked replay; see [PORTFOLIO](docs/PORTFOLIO.md).
-Portfolio analytics and the HTTP API remain pending.
-
-**Insider signals (v0.2).** SEC Form 4 filings are ingested into SQLite, dated
-by SEC acceptance time, classified as routine or opportunistic, grouped into
-purchase clusters, scored with a term-by-term decomposition, and turned into
-alerts. Research output only: nothing places orders. **Live EDGAR ingestion
-verified: no (2026-11-23).** No `APEX_SEC_USER_AGENT` was configured, so every
-result so far comes from synthetic fixtures. See [SIGNALS](docs/SIGNALS.md).
+Setup is the same as [before](docs/MARKET_MAKING.md#run-locally). Then:
 
 ```bash
-export APEX_SEC_USER_AGENT="YourApp you@yourdomain"   # required for any SEC request
-apex-mm sec probe                                      # one request; prints the HTTP status
-apex-mm ingest edgar --since 2026-03-01 --live         # or --from-dataset PATH / --from-dir PATH
-apex-mm signals transactions --ticker SYNW
-apex-mm signals clusters --window 30 --min-insiders 3 --min-value 250000 --as-of 2026-03-31
-apex-mm alerts run --dry-run                           # one pass: ingest, detect, fire
-apex-mm alerts daemon --interval 900
-apex-mm reproduce <run_id>                             # valuation and signals clusters runs
+apex-mm kalshi demo       # offline, made-up markets with known answers
+apex-mm kalshi probe      # check that live data still matches the expected format
+apex-mm kalshi scan       # scan every open event once
+make dashboard            # view saved scans
 ```
 
-**Verified platform.** The current `make lint test` gate was run on Windows 11
-Home with Python 3.12.16 in a repository-local `uv` virtual environment, CPU
-PyTorch 2.15.0 ([environment record](docs/ENVIRONMENT.md)). The Ubuntu 24.04
-instructions below come from the original development host and have not been
-re-run for the current code; GitHub Actions is configured for `ubuntu-24.04`,
-but its results were not inspected from the development host.
-
-On Windows, use Python 3.12 and a repository-local virtual environment. After
-installing `.[dev]` (with the CPU PyTorch index if desired), prepend
-`.venv\Scripts` to PATH and run `make lint test`. GNU Make is included in the
-Windows development dependencies. Tests clear `PYTHONPATH` and
-`AMENT_PREFIX_PATH` and disable automatic pytest plugin loading on both hosts.
-`make test` runs a 300-example Hypothesis profile for quick iteration;
-`make test-gate` runs the full 10,000-example gate and saves its output to
-`artifacts/gate/test-gate.txt`. Gate evidence always comes from `make test-gate`.
-
-Historical Ubuntu 24.04 setup (Python 3.12 with its venv module):
-
-```bash
-python3.12 -m venv .venv
-source .venv/bin/activate
-unset PYTHONPATH
-python -m pip install 'torch==2.15.0+cpu' --index-url https://download.pytorch.org/whl/cpu
-python -m pip install -r requirements-cpu.lock
-python -m pip install --no-deps -e .
-python -m pip check
-make test
-make dashboard
-```
-
-Open the local Streamlit URL printed in the terminal. The archived study, training log CSVs and a 176 KB policy ship with the project. Choose **Advance one second** or **Run simulation** in Market microstructure, or select **Strategy comparison** for the held-out paths. The explorer downloads filtered CSVs and Plotly charts support PNG export. The dashboard respects the Streamlit theme setting.
-
-![Simulated order book and trade history](docs/market.png)
-
-## Analyze brokerage executions
-
-Run `make accounts` to open the personal terminal on **http://127.0.0.1:8502**. Connect Wealthsimple or another SnapTrade-supported account through its read-only portal, or import individual fills. Compare prices to historical TSX quotes through IBKR, US quotes through Alpaca, or a timestamped bid/ask file. The report shows signed midpoint cost, quote age, currency, benchmark source and unmatched records. [Account setup, data requirements and methodology](docs/accounts.md)
-
-## Architecture
-
-```text
-Seeded background instructions       Policy or classical offsets
-             |                                    |
-             |                      delayed messages and risk checks
-             |                                    |
-             +------------ FIFO exchange ---------+
-                                |
-                      executions and fee ledger
-                                |
-                      observation, reward, risk
-                                |
-               PPO training / paired holdout evaluation
-                                |
-                 experiment registry and dashboard
-```
-
-| Component | Responsibility |
+| Command | What it answers |
 |---|---|
-| [Exchange](src/apex_mm/exchange/orderbook.py) | Integer orders, partial fills, market sweeps, cancellation, amendment priority, and trade history |
-| [Generator](src/apex_mm/simulator/market.py) | Five market regimes, exogenous tapes and seven stress interventions |
-| [Environment](src/apex_mm/environments/market_making_env.py) | Gymnasium discrete policy API, delayed messages, observations and terminal liquidation |
-| [Risk](src/apex_mm/risk/risk_engine.py) and [ledger](src/apex_mm/simulator/account.py) | Exposure limits, stale/volatile quote rejection, average cost and execution fees |
-| [Classical policies](src/apex_mm/baselines/policies.py) | Fixed spread, inventory skew and projected Avellaneda–Stoikov |
-| [Training](src/apex_mm/training/train.py) | Stable then mixed-regime PPO, validation callbacks, checkpoints, TensorBoard and CSV |
-| [Evaluation](src/apex_mm/training/experiments.py) | Independent training replicates, ablations, matched tapes and SQLite experiment registry |
-| [Analytics](src/apex_mm/analytics/performance.py) | Fill-based spreads, inventory holding times, tail metrics and paired intervals |
+| `scan` | Is there a basket that cannot lose, and is it still there seconds later? |
+| `record`, then `replay` | Would every leg have filled a few seconds after it was spotted? |
+| `mispricing` | Which quotes disagree with related quotes, a volatility model, or my forecasts? |
+| `history`, then `calibrate` | Are prices wrong on average, and does that hold on later events? |
 
-## Reproduce the study
+## The idea
 
-```bash
-source .venv/bin/activate
-python -m apex_mm.training.evaluate
-make train
-make study
-python scripts/size_control.py experiments/reproduction
-python scripts/report.py experiments/reproduction docs
-make benchmark
-make lint
-```
+A contract pays $1 or $0, so its price behaves like a probability. Related contracts have to agree:
+"above 110" can never be likelier than "above 100". When quotes break a rule like that by more than
+the fees, some basket profits whatever happens.
 
-The default reproduction uses new directories `artifacts/reproduction` and `experiments/reproduction`. For repeated runs set `MODEL` and `STUDY` to fresh paths on the Make commands. The suite retrains six variants in addition to the reference. One completed study writes a manifest, per-session metrics, selected paths, scenario distributions, paired comparisons and an entry in `experiments/registry.sqlite`. The post hoc size control uses 48 additional sessions. The report command regenerates the scenario tables and figure in its specified destination.
+APEX does not hard-code those patterns. It lists every way an event can settle, then solves an
+integer program for the basket with the best worst case. If none beats zero, the prices are
+consistent with some set of probabilities, and there is no arbitrage. [Maths and limits](docs/KALSHI.md)
 
-Market, reward, risk and training parameters live in [configs](configs). The pilot used CPU training. To use CUDA, install a compatible CUDA-enabled PyTorch wheel in a separate environment, install `.[dev]`, verify `torch.cuda.is_available()`, and change `device` in `configs/training.yaml`. A configured CUDA device falls back to CPU when unavailable.
+## Fees decide most cases
 
-```bash
-python -m apex_mm.training.train artifacts/parallel --parallel
-python -m apex_mm.training.train artifacts/resumed --resume artifacts/reproduction/stable/policy.zip
-python -m tensorboard.main --logdir artifacts/reproduction
-python -m apex_mm.training.train artifacts/dqn --algorithm dqn
-```
+Every basket is priced separately at each venue in [configs/kalshi.yaml](configs/kalshi.yaml).
 
-Checkpoint resumption restores policy, optimizer and update count and starts fresh simulation sessions. A checkpoint past the curriculum continues in the mixed stage. DQN is an auxiliary discrete-action training option. Published comparisons use PPO. The Dockerfile provides a CPU dashboard entry point. Docker execution remains unverified on the development host.
+| Venue | Fee to buy one 50-cent contract |
+|---|---:|
+| Direct Kalshi member | 1.75 cents |
+| Canada, through Wealthsimple or Interactive Brokers | 2 cents at any price |
 
-## Exchange benchmark
+Kalshi's agreement lists Canada as restricted, so Canadians go through those dealers, which offer
+only some economic, financial and climate contracts. The Canadian figures come from press reports
+in October 2026. Check your dealer's current schedule and edit the file if it differs.
 
-Current headline: `apex-mm bench-exchange --output artifacts/bench/exchange.json`
-on Windows 11, Python 3.12.16, at commit `3a1f452` (the exchange code has not
-changed since). Each workload sends 50,000 synthetic limit orders through the
-real matching book **including the accepted-command replay log**. Memory is the
-process-wide peak resident set size, sampled in the same process for both
-workloads, so the burst peak is not incremental. [Saved output](artifacts/bench/exchange.json) · [method](docs/EXCHANGE.md)
+## What can still go wrong
 
-| Workload | Orders/s | Service p50 / p95 / p99 (µs) | Peak process RSS |
-|---|---:|---:|---:|
-| Normal | 65,371 | 13.0 / 24.3 / 39.4 | 79.5 MB |
-| Burst | 65,226 | 12.9 / 25.1 / 42.0 | 96.2 MB |
+- **Partial fills.** Orders fill one at a time. If one leg misses, you hold an ordinary bet.
+- **Contract wording.** Two similar contracts can use different sources or cut-off times. Read the
+  rules printed with each result.
+- **Unusual settlements.** A voided or disputed market may not pay $1 or $0.
+- **Competition.** Obvious gaps are likely to be taken quickly by faster traders.
 
-Burst batch-completion p99 was 2,866.8 µs. These are single-host development
-measurements, not production exchange performance.
+## Earlier work
 
-**History: pre-replay-log measurements (not comparable).** Before replay
-logging existed, `scripts/benchmark.py` on the original development host
-reported the table below. It measured a different code path (no command log),
-on a different host, and its memory column is Python *traced allocation*, not
-RSS. Do not compare either column with the current table.
-
-| Workload (pre-replay-log) | Orders/s | Service p50 / p95 / p99 (µs) | Peak traced allocation |
-|---|---:|---:|---:|
-| Normal | 315,257 | 1.28 / 5.57 / 7.47 | 16.1 MB |
-| Burst | 447,445 | 1.13 / 5.03 / 6.68 | 16.2 MB |
-
-That run's burst completion p99 was 333.23 µs; profiling motivated eliminating
-duplicate best-price scans in midpoint reads (379,712 to 331,029 calls on the
-same 12-session profile). [Initial results](docs/benchmark.json) · [Final results](docs/benchmark-optimized.json) · [Profile](docs/benchmark-optimized.profile.txt)
-
-## Scope and limitations
-
-The simulator reproduces FIFO execution and inventory accounting under configured synthetic assumptions. Its coordinated background refresh, small quote grid and reliable deep liquidation liquidity affect achievable profits. Policies can alter the displayed midpoint and the queue encountered by later orders. Sixteen market seeds per condition and three training seeds give limited tail and training-stability precision. Historical execution, profitability in live markets and CUDA training performance remain unvalidated. [Research assumptions and failure analysis](docs/research.md) · [Development record](docs/PROGRESS.md)
+The reinforcement-learning market maker, insider-purchase alerts and account analysis still work:
+see [MARKET_MAKING](docs/MARKET_MAKING.md), [SIGNALS](docs/SIGNALS.md) and [accounts](docs/accounts.md).
+Development history is in [PROGRESS](docs/PROGRESS.md) and [DECISIONS](docs/DECISIONS.md).

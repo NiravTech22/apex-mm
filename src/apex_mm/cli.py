@@ -7,6 +7,8 @@ from typing import Annotated
 
 import typer
 
+from apex_mm.kalshi.cli import app as kalshi
+
 app = typer.Typer(no_args_is_help=True)
 portfolio = typer.Typer(no_args_is_help=True)
 app.add_typer(portfolio, name="portfolio")
@@ -18,6 +20,7 @@ signals = typer.Typer(no_args_is_help=True, help="Insider-transaction research s
 app.add_typer(signals, name="signals")
 alerts = typer.Typer(no_args_is_help=True, help="Insider alerts (research output only).")
 app.add_typer(alerts, name="alerts")
+app.add_typer(kalshi, name="kalshi")
 DEFAULT_DB = Path("artifacts/apex.sqlite")
 DEFAULT_CACHE = Path("data/edgar-cache")
 

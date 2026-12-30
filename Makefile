@@ -6,7 +6,7 @@ endif
 MODEL ?= artifacts/reproduction
 STUDY ?= experiments/reproduction
 GATE_OUTPUT ?= artifacts/gate/test-gate.txt
-.PHONY: test test-gate train study dashboard benchmark lint
+.PHONY: test test-gate train study dashboard dashboard-mm demo benchmark lint
 # `test` uses the quick Hypothesis profile; `test-gate` runs the full 10,000 examples
 # and saves its console output as evidence.
 test:
@@ -26,7 +26,11 @@ train:
 study:
 	$(PY) -m apex_mm.training.experiments $(STUDY) --reference $(MODEL)
 dashboard:
+	$(PY) -m streamlit run src/apex_mm/dashboard/kalshi.py --server.address=127.0.0.1
+dashboard-mm:
 	$(PY) -m streamlit run src/apex_mm/dashboard/app.py
+demo:
+	$(PY) -m apex_mm.cli kalshi demo
 benchmark:
 	$(PY) scripts/benchmark.py --output artifacts/benchmark.json
 lint:

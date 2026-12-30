@@ -1,0 +1,36 @@
+# Kalshi engine settings. Nothing in this project places orders.
+capital: 500            # most cash one basket may use, in USD
+min_profit: 0.25        # smallest guaranteed profit worth reporting, in USD
+hurdle_rate: 0.04       # yearly return this cash could earn elsewhere; an assumption, edit it
+confirm_seconds: 3      # an arbitrage must still exist after this pause
+max_skew_seconds: 5     # legs priced further apart in time than this are ignored
+alert_cooldown_hours: 6
+
+# Each opportunity is priced separately at every venue, because fees decide whether it is real.
+venues:
+  kalshi:                     # a direct Kalshi member: 0.07 x multiplier x P x (1 - P)
+    precision: "0.01"
+  canada:                     # Wealthsimple Predict and Interactive Brokers Canada
+    flat_per_contract: "0.02" # USD per contract, reported October 2026; check your own schedule
+    precision: "0.01"
+    categories: [Economics, Financials, Climate and Weather]
+    min_listed_days: 30       # only contracts listed at least 30 days before they close
+# Not modelled: currency conversion, and which contracts your dealer actually lists.
+
+# Series whose settlement value only moves in fixed steps, e.g. whole degrees. This lets
+# the engine see that "70 to 71" and "72 to 73" leave no gap. Only add one after reading
+# that series' rules: a wrong step can create false arbitrage.
+settlement_grid: {}
+
+# Links between contracts in different events, verified by you from the rules, e.g.
+# - name: march-cut-implies-first-half-cut
+#   markets: [TICKER-A, TICKER-B]
+#   rules:
+#     - implies: [TICKER-A, TICKER-B]   # also: equivalent, exclusive, exhaustive
+relations: []
+
+channels:                 # same channels and environment variables as configs/alerts.yaml
+  stdout: {enabled: false}
+  email: {enabled: false}
+  slack: {enabled: false}
+  ntfy: {enabled: false}
