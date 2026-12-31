@@ -3,6 +3,15 @@
 APEX has two parts: a daily outlook for mid-cap stocks, and a scanner for prediction markets.
 Neither places orders.
 
+## Install
+
+With Python 3.12, from the project folder (a full install adds PyTorch for the older work):
+
+```bash
+pip install --no-deps -e .
+pip install -r requirements-lite.txt
+```
+
 ## Stocks
 
 ```bash
@@ -32,8 +41,6 @@ The Kalshi scanner reads public data and holds no credentials.
 Kalshi data**, so there is no evidence so far that it finds real, tradable profit.
 
 ## Try it
-
-Setup is the same as [before](docs/MARKET_MAKING.md#run-locally). Then:
 
 ```bash
 apex-mm kalshi demo       # offline, made-up markets with known answers

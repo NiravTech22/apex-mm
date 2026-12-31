@@ -2,6 +2,7 @@
 
 import ast
 import json
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -12,7 +13,7 @@ from typer.testing import CliRunner
 from apex_mm.cli import app
 from apex_mm.kalshi import scan
 from apex_mm.kalshi.calibrate import calibrate, collect
-from apex_mm.kalshi.client import BASE, KalshiClient, KalshiError
+from apex_mm.kalshi.client import BASE, KalshiClient, KalshiError, in_maintenance
 from apex_mm.kalshi.fees import FeeModel
 
 ROOT = Path(__file__).parents[2]
@@ -71,6 +72,9 @@ def fake_exchange(path, params):
         return Reply({"series": list(saved["series"].values())})
     if path == "/events":
         return Reply({"events": saved["events"], "cursor": ""})
+    if path == "/markets/orderbooks":
+        return Reply({"orderbooks": [{"ticker": t, "orderbook_fp": saved["books"][t]["orderbook_fp"]}
+                                     for t in params["tickers"]]})
     ticker = path.split("/")[2]
     return Reply({"orderbook_fp": saved["books"][ticker]["orderbook_fp"]})
 
@@ -81,7 +85,38 @@ def test_live_flow_fetches_depth_only_for_candidates(tmp_path):
     result = scan.run_scan(tmp_path / "a.sqlite", config, kalshi, sleep=lambda _: None)
     assert {x["group"] for x in result["confirmed"]} == {"SYNLADDER-26", "SYNDUTCH-26"}
     assert result["stats"] == {"events": 5, "markets": 12, "books_fetched": 5}
-    assert sum("orderbook" in path for path, _ in session.calls) == 10  # two passes
+    assert [len(p["tickers"]) for path, p in session.calls if "orderbooks" in path] == [5, 5]
+
+
+def test_batch_books_fall_back_when_a_key_is_required():
+    def answer(path, params):
+        return Reply({}, 401) if path == "/markets/orderbooks" else fake_exchange(path, params)
+
+    kalshi, session = client(answer)
+    tickers = ["SYNLADDER-26-T100", "SYNLADDER-26-T110"]
+    assert set(kalshi.books(tickers)) == set(tickers)
+    kalshi.books(tickers)
+    assert [path for path, _ in session.calls].count("/markets/orderbooks") == 1
+
+
+def test_pacing_charges_a_batch_for_every_market():
+    clock, waits = [0.0], []
+
+    def sleep(seconds):
+        waits.append(round(seconds, 6))
+        clock[0] += seconds
+
+    kalshi = KalshiClient(max_rps=10, session=Session(lambda *_: Reply({"orderbooks": [
+        {"ticker": f"T{i}", "orderbook_fp": {}} for i in range(120)]})),
+        clock=lambda: clock[0], sleep=sleep)
+    kalshi.books([f"T{i}" for i in range(120)])
+    assert waits == [5.0, 5.0]
+
+
+def test_weekly_maintenance_window():
+    for text, expected in (("2026-12-31T08:30+00:00", True), ("2026-12-31T10:00+00:00", False),
+                           ("2026-07-02T07:30+00:00", True), ("2026-12-30T08:30+00:00", False)):
+        assert in_maintenance(datetime.fromisoformat(text)) is expected
 
 
 def test_package_cannot_trade():

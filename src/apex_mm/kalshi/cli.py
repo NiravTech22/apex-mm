@@ -66,7 +66,7 @@ def scan(
     """Search open events for baskets that profit in every outcome, after fees."""
     from apex_mm.alerts.channels import ChannelError, build_channels
     from apex_mm.alerts.engine import daemon
-    from apex_mm.kalshi.client import KalshiError
+    from apex_mm.kalshi.client import KalshiError, in_maintenance
     from apex_mm.kalshi.scan import read_capture, run_scan, send_alerts
 
     settings = _settings(config)
@@ -81,6 +81,9 @@ def scan(
     client = None if capture else _client()
 
     def once():
+        if interval and in_maintenance(datetime.now(UTC)):
+            typer.echo("Kalshi weekly maintenance (Thursday 3 to 5 AM Eastern): scan skipped")
+            return {"fired": [], "deliveries": []}
         saved = [read_capture(p) for p in capture] if capture else None
         result = run_scan(db, settings, client, captures=saved, series=series)
         sent = [] if capture else send_alerts(db, result["confirmed"], channels,
@@ -123,13 +126,16 @@ def record(
     """Save order books over time so `replay` can test whether trades would have filled."""
     import time
 
-    from apex_mm.kalshi.client import KalshiError
+    from apex_mm.kalshi.client import KalshiError, in_maintenance
     from apex_mm.kalshi.scan import take_capture, write_capture
 
     settings, client = _settings(config), _client()
     for number in range(count):
         if number:
             time.sleep(interval)
+        if in_maintenance(datetime.now(UTC)):
+            typer.echo("Kalshi weekly maintenance: nothing recorded", err=True)
+            continue
         try:
             capture, stats = take_capture(client, settings, series=series, every_book=True)
         except KalshiError as exc:  # one bad poll must not end a long recording
@@ -157,7 +163,9 @@ def replay(
         report, outcomes = run(saved, settings, latency=latency), {}
         if results and report["trades"]:
             tickers = sorted({t for c in saved for t in c["books"]})
-            outcomes = {m["ticker"]: m.get("result") or "" for m in _client().markets(tickers)}
+            # A result can still be disputed and changed until the market is finalized.
+            outcomes = {m["ticker"]: m.get("result") or "" for m in _client().markets(tickers)
+                        if m.get("status") == "finalized"}
             report = run(saved, settings, latency=latency, results=outcomes)
     except (ValueError, OSError, KalshiError) as exc:
         _fail(exc)
@@ -211,7 +219,7 @@ def mispricing(
             raw = client.get(f"/events/{event}", with_nested_markets="true")["event"]
             active = [m["ticker"] for m in raw["markets"] if m.get("status") == "active"]
             data = {"series": client.series(), "events": [raw],
-                    "books": {t: client.book(t) for t in active},
+                    "books": client.books(active),
                     "taken_at": datetime.now(UTC).isoformat()}
         now = datetime.fromisoformat(data["taken_at"])
         views = read_forecasts(forecasts, now, max_age_hours) if forecasts else []

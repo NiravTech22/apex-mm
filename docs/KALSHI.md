@@ -55,7 +55,15 @@ at the `kalshi` venue. Sources: [fee schedule](https://kalshi.com/docs/kalshi-fe
 
 `scan` uses displayed best prices to rule out most events, downloads full books for the rest, waits
 `confirm_seconds` and checks again. Only baskets seen twice are "confirmed". Legs whose books were
-read more than `max_skew_seconds` apart are dropped, which excludes baskets with very many legs.
+read more than `max_skew_seconds` apart are dropped. Books are requested in batches so related
+prices share a moment; if Kalshi refuses batches without a key, APEX reads them one at a time and
+baskets with very many legs are dropped.
+
+Requests run at 8 a second. Kalshi's [Basic tier](https://docs.kalshi.com/getting_started/rate_limits)
+allows 20, but the page does not give a limit for requests without a key. Repeating scans and
+recordings pause during [weekly maintenance](https://docs.kalshi.com/getting_started/maintenance_and_pauses),
+Thursday 3 to 5 AM Eastern. Real outcomes are used only once a market is
+[finalized](https://docs.kalshi.com/getting_started/market_lifecycle), since a result can be disputed.
 
 Runs are saved with their raw inputs, so `apex-mm reproduce RUN_ID` recomputes them. A very wide
 event can hit the solver's 5-second limit and then differ between machines.
