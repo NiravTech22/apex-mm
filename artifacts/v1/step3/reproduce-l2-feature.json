@@ -1,0 +1,9 @@
+{
+  "run_id": "e84c8f2201394f1480d386e362af6027",
+  "kind": "challenge.signals",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "e27bd7689a3a3d6fabfb3b87bb0f2f47cb5a5058aa9178dccc840ea0c5935720",
+    "decision": "pending-real-data"
+  }
+}

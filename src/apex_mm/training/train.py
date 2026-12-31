@@ -10,7 +10,7 @@ from stable_baselines3.common.logger import configure
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv
 
 from apex_mm.config import settings
-from apex_mm.training.evaluate import environment
+from apex_mm.training.evaluate import PROFILES, environment
 
 
 class SessionLogger(BaseCallback):
@@ -42,7 +42,7 @@ def train(out: Path, seed: int, overrides=None, resume=None, algorithm="ppo", pa
     manifest = {
         "seed": seed,
         "training": cfg,
-        "market": settings("market"),
+        "market": settings(PROFILES[overrides.get("profile", "realistic")]),
         "risk": settings("risk"),
         "agent": settings("agent") | overrides,
         "device": device,

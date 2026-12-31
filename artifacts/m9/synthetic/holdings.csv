@@ -1,0 +1,3 @@
+symbol,quantity,cost_basis,currency,account_type
+HOLD1,2000,1,USD,TFSA
+HOLD2,800,1,USD,RRSP

@@ -24,6 +24,20 @@ from apex_mm.portfolio.holdings import read_holdings, value_holdings
 HANDLER_MODULES: tuple[str, ...] = (
     "apex_mm.signals.pipeline",
     "apex_mm.kalshi.scan",
+    "apex_mm.signals.backtest_run",
+    "apex_mm.portfolio.analytics_run",
+    "apex_mm.signals.recommend",
+    "apex_mm.signals.layer_study",
+    "apex_mm.signals.l2_run",
+    "apex_mm.portfolio.compare_run",
+    "apex_mm.challenge.harness",
+    "apex_mm.training.sim_study",
+    "apex_mm.decision.decide",
+    "apex_mm.market.study",
+    "apex_mm.decision.backtest",
+    "apex_mm.market.paper",
+    "apex_mm.market.stress",
+    "apex_mm.training.ppo_study",
 )
 REPRODUCERS: dict[str, Callable[[Path, dict], dict]] = {}
 

@@ -1,0 +1,370 @@
+{
+ "verdict": "unvalidated",
+ "label": "SYNTHETIC",
+ "selection": {
+  "run_id": "265db917fa9847c69f27f85d35b68d5d",
+  "signal": "momentum-12-1",
+  "frozen": {
+   "names": 10,
+   "min_dollar_volume": 10000000.0
+  },
+  "tau": 0.0,
+  "steps": [
+   {
+    "test_from": "2013-12-31",
+    "test_to": "2014-12-30",
+    "chosen": {
+     "names": 20,
+     "min_dollar_volume": 1000000.0
+    },
+    "trades": 28,
+    "excess_per_year": -0.0971004961215986
+   },
+   {
+    "test_from": "2014-12-31",
+    "test_to": "2015-12-30",
+    "chosen": {
+     "names": 20,
+     "min_dollar_volume": 1000000.0
+    },
+    "trades": 28,
+    "excess_per_year": -0.274697183147298
+   },
+   {
+    "test_from": "2015-12-31",
+    "test_to": "2016-12-29",
+    "chosen": {
+     "names": 10,
+     "min_dollar_volume": 1000000.0
+    },
+    "trades": 36,
+    "excess_per_year": -0.13682151393524422
+   },
+   {
+    "test_from": "2016-12-30",
+    "test_to": "2017-12-29",
+    "chosen": {
+     "names": 20,
+     "min_dollar_volume": 1000000.0
+    },
+    "trades": 31,
+    "excess_per_year": -0.14438722939895232
+   }
+  ],
+  "walk_forward": {
+   "excess_per_year": {
+    "n": 1040,
+    "mean": -0.1632516056507733,
+    "lo": -0.25532204841031086,
+    "hi": -0.07256058176264797
+   }
+  },
+  "trials": [
+   {
+    "params": {
+     "names": 10,
+     "min_dollar_volume": 1000000.0
+    },
+    "days": 1564,
+    "trades": 202,
+    "exposure": 0.8279357736900773,
+    "turnover_per_year": 3.202366354882994,
+    "costs_paid": 0.3361235394751012,
+    "net_return_per_year": -0.23112142084247117,
+    "volatility": 0.18849349067414434,
+    "max_drawdown": 0.807682611932772,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.095656897972384,
+     "lo": -0.1581293363268065,
+     "hi": -0.029946042312085107,
+     "newey_west_se": 0.03386536356585552
+    },
+    "excess_sharpe": {
+     "sharpe": -0.9220299751538031,
+     "lo": -1.5908735668165197,
+     "hi": -0.30159474899019934,
+     "n": 1564,
+     "skew": -0.19282055134968337,
+     "kurtosis": 3.9372059836822215
+    }
+   },
+   {
+    "params": {
+     "names": 10,
+     "min_dollar_volume": 10000000.0
+    },
+    "days": 1564,
+    "trades": 200,
+    "exposure": 0.8281989804507945,
+    "turnover_per_year": 3.202622725474372,
+    "costs_paid": 0.3361486053019197,
+    "net_return_per_year": -0.22484533333879653,
+    "volatility": 0.18857679761145626,
+    "max_drawdown": 0.8013079644754217,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.08938081046870933,
+     "lo": -0.15007912139697796,
+     "hi": -0.022559812135086232,
+     "newey_west_se": 0.03442766822004736
+    },
+    "excess_sharpe": {
+     "sharpe": -0.8629782360609158,
+     "lo": -1.5328353970406736,
+     "hi": -0.2559925509460061,
+     "n": 1564,
+     "skew": -0.21849202486200842,
+     "kurtosis": 3.9521917304505108
+    }
+   },
+   {
+    "params": {
+     "names": 20,
+     "min_dollar_volume": 1000000.0
+    },
+    "days": 1564,
+    "trades": 118,
+    "exposure": 0.8253665605622318,
+    "turnover_per_year": 2.0196067259381927,
+    "costs_paid": 0.21197907072042532,
+    "net_return_per_year": -0.20012321595749502,
+    "volatility": 0.18483386815720498,
+    "max_drawdown": 0.7687639223119971,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.06465869308740785,
+     "lo": -0.13103325626576592,
+     "hi": 0.00440170295117407,
+     "newey_west_se": 0.034275216004626435
+    },
+    "excess_sharpe": {
+     "sharpe": -0.6585995186965057,
+     "lo": -1.3794813283426135,
+     "hi": -0.04207741052553583,
+     "n": 1564,
+     "skew": -0.07265957252223923,
+     "kurtosis": 3.5297793552079604
+    }
+   },
+   {
+    "params": {
+     "names": 20,
+     "min_dollar_volume": 10000000.0
+    },
+    "days": 1564,
+    "trades": 117,
+    "exposure": 0.8251542858973392,
+    "turnover_per_year": 2.00994650110266,
+    "costs_paid": 0.2109641743936597,
+    "net_return_per_year": -0.1981732665216576,
+    "volatility": 0.18511921945351678,
+    "max_drawdown": 0.7662987355392328,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.06270874365157039,
+     "lo": -0.12969628941345832,
+     "hi": 0.00492946160942596,
+     "newey_west_se": 0.03410196315032879
+    },
+    "excess_sharpe": {
+     "sharpe": -0.6404248169013773,
+     "lo": -1.3520666386161553,
+     "hi": -0.040587169756875985,
+     "n": 1564,
+     "skew": -0.08175978479212428,
+     "kurtosis": 3.4801203135446475
+    }
+   }
+  ],
+  "causality_rows_checked": 188,
+  "drift_before_holdout": {
+   "mu_hat": 0.00021843411263606255,
+   "se": 0.003579376232774558,
+   "n": 620
+  },
+  "trial_sharpes_daily": [
+   -0.05808242894295301,
+   -0.054362519035199425,
+   -0.04148787000137591,
+   -0.04034297140369332
+  ],
+  "synthetic": true
+ },
+ "holdout": {
+  "run_id": "1b1444b9eec94b4fa2990d3343f83449",
+  "signal": "momentum-12-1",
+  "frozen": {
+   "min_dollar_volume": 10000000.0,
+   "names": 10
+  },
+  "results": {
+   "base_costs": {
+    "days": 954,
+    "trades": 147,
+    "exposure": 0.9597773763757081,
+    "turnover_per_year": 4.27287899655939,
+    "costs_paid": 0.2735966591922726,
+    "net_return_per_year": -0.1779097317959689,
+    "volatility": 0.18490110261242088,
+    "max_drawdown": 0.579519156228889,
+    "benchmark": {
+     "return_per_year": -0.047192885001430346,
+     "volatility": 0.15365811329041967,
+     "max_drawdown": 0.36914933770896474
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.13071684679453854,
+     "lo": -0.24266464235875365,
+     "hi": -0.012890446546750442,
+     "newey_west_se": 0.05993249363511413
+    },
+    "excess_sharpe": {
+     "sharpe": -1.1731340910880166,
+     "lo": -2.208942738412802,
+     "hi": -0.1697095733875469,
+     "n": 954,
+     "skew": -0.1493561106023176,
+     "kurtosis": 3.4623206813134417
+    }
+   },
+   "doubled_costs": {
+    "days": 954,
+    "trades": 147,
+    "exposure": 0.961184395463887,
+    "turnover_per_year": 3.5337232826447207,
+    "costs_paid": 0.4525295734288705,
+    "net_return_per_year": -0.2885746713390663,
+    "volatility": 0.19544627357964117,
+    "max_drawdown": 0.7095631229602533,
+    "benchmark": {
+     "return_per_year": -0.047192885001430346,
+     "volatility": 0.15365811329041967,
+     "max_drawdown": 0.36914933770896474
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.24138178633763596,
+     "lo": -0.36101850414558934,
+     "hi": -0.11645714811331752,
+     "newey_west_se": 0.06252054709707681
+    },
+    "excess_sharpe": {
+     "sharpe": -1.8811624931481346,
+     "lo": -2.818691220171782,
+     "hi": -0.9793811809485075,
+     "n": 954,
+     "skew": -0.9926838026641408,
+     "kurtosis": 6.5060031908293885
+    }
+   },
+   "zero_costs": {
+    "days": 954,
+    "trades": 147,
+    "exposure": 0.958144759462688,
+    "turnover_per_year": 5.286811230257388,
+    "costs_paid": 0.0,
+    "net_return_per_year": -0.06366437697822898,
+    "volatility": 0.18090415336390764,
+    "max_drawdown": 0.4827818306756685,
+    "benchmark": {
+     "return_per_year": -0.047192885001430346,
+     "volatility": 0.15365811329041967,
+     "max_drawdown": 0.36914933770896474
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.01647149197679864,
+     "lo": -0.12741116861052057,
+     "hi": 0.09823947526166779,
+     "newey_west_se": 0.0586564804822751
+    },
+    "excess_sharpe": {
+     "sharpe": -0.15773577107408407,
+     "lo": -1.2447279962101938,
+     "hi": 0.9054125812270928,
+     "n": 954,
+     "skew": 0.06571296882433489,
+     "kurtosis": 3.1379224996155703
+    }
+   }
+  },
+  "drift": {
+   "mu_hat": -0.0029901839494009285,
+   "se": 0.005342647193640358,
+   "n": 440,
+   "tau": 0.0
+  },
+  "trials": 4,
+  "deflated_sharpe": 1.593811265984389e-05,
+  "minimum_track_record_days": null,
+  "days": 954,
+  "passes": false,
+  "rule": "validated only if the 95% block-bootstrap interval of the mean net excess return with doubled costs is above zero, with 30+ trades",
+  "stress": {
+   "base": {
+    "excess_per_year": -0.13071684679453854,
+    "max_drawdown": 0.579519156228889
+   },
+   "triple_spread": {
+    "excess_per_year": -0.14665424433675778,
+    "max_drawdown": 0.5915209554921205
+   },
+   "doubled_costs": {
+    "excess_per_year": -0.24138178633763596,
+    "max_drawdown": 0.7095631229602533
+   },
+   "one_day_late": {
+    "excess_per_year": -0.11643365010614043,
+    "max_drawdown": 0.5672306347986804
+   },
+   "three_days_late": {
+    "excess_per_year": -0.11150349358305217,
+    "max_drawdown": 0.5704885837017587
+   },
+   "jumps": {
+    "excess_per_year": -0.3042283970534282,
+    "max_drawdown": 0.7718399504171602
+   },
+   "bootstrap_one_year": {
+    "return_quantiles": {
+     "p05": -0.38444066314283754,
+     "p50": -0.18280701715366132,
+     "p95": 0.11596039089687249
+    },
+    "drawdown_p95": 0.42355138952822596,
+    "p_drawdown_15pct": 0.93325
+   }
+  },
+  "limitations": [
+   "Survivorship: results are only as complete as the price files. If delisted companies are missing, returns are overstated, momentum most of all.",
+   "A position whose prices stop is closed at the last price minus the configured delisting loss (an assumption).",
+   "Daily bars contain no quotes, so the half-spread is an assumption, not a measurement.",
+   "Orders are assumed too small to move prices."
+  ],
+  "contaminated": false,
+  "verdict": "unvalidated",
+  "synthetic": true
+ }
+}

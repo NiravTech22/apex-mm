@@ -1,0 +1,3 @@
+# configs/portfolio.yaml with the SYNTHETIC benchmark/calendar symbol substituted.
+benchmark: SYNMID
+calendar: SYNMID

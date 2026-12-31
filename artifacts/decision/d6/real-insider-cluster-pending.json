@@ -1,0 +1,8 @@
+{
+ "status": "pending",
+ "signal": "insider-cluster",
+ "missing": [
+  "no daily bars for the benchmark VTI in data/prices/daily (`apex-mm prices fetch` needs APCA_API_KEY_ID and APCA_API_SECRET_KEY, or import CSV files)",
+  "no Form 4 filings in artifacts/decision/apex.sqlite (`apex-mm ingest edgar` needs APEX_SEC_USER_AGENT)"
+ ]
+}

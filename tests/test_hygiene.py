@@ -46,7 +46,8 @@ def test_brokerage_wrapper_exposes_only_read_operations():
         and (inspect.isfunction(value) or inspect.isclass(value))
         and getattr(value, "__module__", "") == providers.__name__
     }
-    assert public == {"ProviderError", "personal_client", "portal", "accounts", "orders", "alpaca_quotes"}
+    assert public == {"ProviderError", "personal_client", "portal", "accounts", "orders", "positions",
+                      "alpaca_quotes"}
     order_words = re.compile(r"place|submit|cancel|replace|modify|amend|trade|buy|sell", re.IGNORECASE)
     assert not [name for name in public if order_words.search(name)]
     tsx_public = {n for n, v in vars(tsx).items() if inspect.iscoroutinefunction(v)}

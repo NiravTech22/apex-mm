@@ -1,13 +1,34 @@
 # APEX
 
+APEX has two parts: a daily outlook for mid-cap stocks, and a scanner for prediction markets.
+Neither places orders.
+
+## Stocks
+
+```bash
+apex-mm stocks update     # download daily prices (free Alpaca data keys needed)
+apex-mm stocks outlook    # price ranges for the next 1, 5 and 21 trading days
+apex-mm stocks score      # were past ranges right?
+```
+
+Put tickers in [configs/watchlist.txt](configs/watchlist.txt), or pass the holdings CSV of a
+mid-cap fund such as IJH with `--watchlist`. Set `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` first.
+
+APEX gives a range for every stock. It says up or down **only if** a signal (insider buying or
+momentum) has passed `apex-mm backtest` on real data. None has yet, so expect "no direction".
+The free data covers one exchange, so closes on thinly traded stocks can differ slightly from
+official ones.
+
+## Prediction markets
+
 APEX scans [Kalshi](https://kalshi.com) for two things:
 
 - **Arbitrage:** a basket of contracts that makes money in every possible outcome, after fees.
 - **Mispricing:** a single contract that costs less than your best estimate of its value.
 
-It is a research tool. It reads public data, holds no credentials and has no code that places orders.
+The Kalshi scanner reads public data and holds no credentials.
 
-**Status:** the engine passes its tests on made-up markets. **It has not yet run against live
+**Status:** the scanner passes its tests on made-up markets. **It has not yet run against live
 Kalshi data**, so there is no evidence so far that it finds real, tradable profit.
 
 ## Try it

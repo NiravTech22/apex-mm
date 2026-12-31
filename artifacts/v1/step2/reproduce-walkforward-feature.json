@@ -1,0 +1,9 @@
+{
+  "run_id": "e65dda3faa6f452b961f42963bab06af",
+  "kind": "signals.layers",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "d3b967ac4d4118e2bef1578a8dc12168c2e2e835d8584cccbe7f47b50c2c1d8c",
+    "chosen_l0": "l0_cluster"
+  }
+}

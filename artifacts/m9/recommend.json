@@ -1,0 +1,339 @@
+{
+  "run_id": "c592fbcf28c74ad3ac66f8334f4d465e",
+  "artifact": "runs/c592fbcf28c74ad3ac66f8334f4d465e/recommend.json",
+  "result": {
+    "as_of": "2026-09-30",
+    "banner": [
+      "Research output only, not investment advice. Rankings are hypotheses for further research; what-if weights are illustrative and are not position sizes or orders.",
+      "UNVALIDATED: no completed real-data signal backtest exists; this ranking has no historical evidence behind it."
+    ],
+    "evidence": {
+      "status": "unvalidated",
+      "run_id": null,
+      "statement": "UNVALIDATED: no completed real-data signal backtest exists; this ranking has no historical evidence behind it."
+    },
+    "candidates": [
+      {
+        "ticker": "MIDB",
+        "issuer_cik": "0009700002",
+        "issuer_name": "Synthetic MIDB",
+        "market_cap_usd": 6055666670.130061,
+        "adv_usd": 40368502.65918898,
+        "exchange": "XNAS",
+        "sector": "Health",
+        "cluster_score": 5.9842,
+        "adjusted_score": 5.759597131680015,
+        "score_decomposition": {
+          "total": "5.9842",
+          "terms": {
+            "breadth": "1.0000",
+            "seniority": "1.3333",
+            "dollar_size": "1.2759",
+            "relative_size": "0.3750",
+            "opportunistic_share": "2.0000",
+            "liquidity": "0.0000"
+          },
+          "inputs": {
+            "insiders": 3,
+            "summed_role_weight": 2.0,
+            "total_value": "900000",
+            "mean_capped_relative_size": 0.25,
+            "opportunistic_members": 3,
+            "liquidity_usd": null
+          },
+          "flags": [
+            "liquidity unknown: no average daily dollar volume supplied"
+          ]
+        },
+        "cluster": {
+          "insiders": 3,
+          "total_value": "900000",
+          "first_filing_at": "2026-09-02T21:00:00Z",
+          "last_filing_at": "2026-09-04T21:00:00Z",
+          "window_days": 30
+        },
+        "members": [
+          {
+            "name": "Insider MIDB 0",
+            "roles": [
+              "ceo",
+              "officer"
+            ],
+            "title": "Chief Executive Officer",
+            "value": "300000",
+            "classification": "opportunistic",
+            "purchases": [
+              {
+                "accession": "0009999999-26-000020",
+                "accepted_at": "2026-09-02T21:00:00Z",
+                "transaction_date": "2026-09-01",
+                "shares": "10000",
+                "price": "30",
+                "value": "300000",
+                "link": "https://www.sec.gov/Archives/edgar/data/9700002/000999999926000020/0009999999-26-000020-index.htm"
+              }
+            ]
+          },
+          {
+            "name": "Insider MIDB 1",
+            "roles": [
+              "director"
+            ],
+            "title": null,
+            "value": "300000",
+            "classification": "opportunistic",
+            "purchases": [
+              {
+                "accession": "0009999999-26-000021",
+                "accepted_at": "2026-09-03T21:00:00Z",
+                "transaction_date": "2026-09-01",
+                "shares": "10000",
+                "price": "30",
+                "value": "300000",
+                "link": "https://www.sec.gov/Archives/edgar/data/9700002/000999999926000021/0009999999-26-000021-index.htm"
+              }
+            ]
+          },
+          {
+            "name": "Insider MIDB 2",
+            "roles": [
+              "director"
+            ],
+            "title": null,
+            "value": "300000",
+            "classification": "opportunistic",
+            "purchases": [
+              {
+                "accession": "0009999999-26-000022",
+                "accepted_at": "2026-09-04T21:00:00Z",
+                "transaction_date": "2026-09-01",
+                "shares": "10000",
+                "price": "30",
+                "value": "300000",
+                "link": "https://www.sec.gov/Archives/edgar/data/9700002/000999999926000022/0009999999-26-000022-index.htm"
+              }
+            ]
+          }
+        ],
+        "price_context": {
+          "last_close": 40.371111134200405,
+          "last_date": "2026-09-30",
+          "high_252d": 41.001591936529984,
+          "low_252d": 27.021678739898054,
+          "return_21d": 0.027125274309991676,
+          "return_63d": 0.10944169844920126,
+          "return_252d": 0.40184920759873966
+        },
+        "portfolio_fit": {
+          "available": true,
+          "illustrative_weight": 0.05,
+          "volatility_annual_before": 0.12104068110604081,
+          "volatility_annual_after": 0.11549142995950579,
+          "candidate_risk_share_after": 0.007426352333274207,
+          "sector": "Health",
+          "sector_weight_after": 0.05,
+          "correlations": {
+            "HOLD1": -0.047845,
+            "HOLD2": 0.111493
+          },
+          "most_overlapping_holding": {
+            "symbol": "HOLD2",
+            "correlation": 0.11149314166968984,
+            "weight": 0.3298411239445816,
+            "weight_scaled_correlation": 0.05487508182671875
+          },
+          "penalty_terms": {
+            "risk_share": 0.014852704666548413,
+            "sector_concentration": 0.1,
+            "correlation_to_large_holding": 0.1097501636534375
+          },
+          "penalty": 0.2246028683199859,
+          "estimation_rows": {
+            "rows": 200,
+            "complete_rows": 200,
+            "dropped_rows": 0
+          }
+        },
+        "rank": 1,
+        "validation": "unvalidated"
+      },
+      {
+        "ticker": "MIDA",
+        "issuer_cik": "0009700001",
+        "issuer_name": "Synthetic MIDA",
+        "market_cap_usd": 3404342344.7882557,
+        "adv_usd": 22439045.27268957,
+        "exchange": "XNYS",
+        "sector": "Technology",
+        "cluster_score": 5.9842,
+        "adjusted_score": 2.504064589893301,
+        "score_decomposition": {
+          "total": "5.9842",
+          "terms": {
+            "breadth": "1.0000",
+            "seniority": "1.3333",
+            "dollar_size": "1.2759",
+            "relative_size": "0.3750",
+            "opportunistic_share": "2.0000",
+            "liquidity": "0.0000"
+          },
+          "inputs": {
+            "insiders": 3,
+            "summed_role_weight": 2.0,
+            "total_value": "900000",
+            "mean_capped_relative_size": 0.25,
+            "opportunistic_members": 3,
+            "liquidity_usd": null
+          },
+          "flags": [
+            "liquidity unknown: no average daily dollar volume supplied"
+          ]
+        },
+        "cluster": {
+          "insiders": 3,
+          "total_value": "900000",
+          "first_filing_at": "2026-09-02T21:00:00Z",
+          "last_filing_at": "2026-09-04T21:00:00Z",
+          "window_days": 30
+        },
+        "members": [
+          {
+            "name": "Insider MIDA 0",
+            "roles": [
+              "ceo",
+              "officer"
+            ],
+            "title": "Chief Executive Officer",
+            "value": "300000",
+            "classification": "opportunistic",
+            "purchases": [
+              {
+                "accession": "0009999999-26-000010",
+                "accepted_at": "2026-09-02T21:00:00Z",
+                "transaction_date": "2026-09-01",
+                "shares": "10000",
+                "price": "30",
+                "value": "300000",
+                "link": "https://www.sec.gov/Archives/edgar/data/9700001/000999999926000010/0009999999-26-000010-index.htm"
+              }
+            ]
+          },
+          {
+            "name": "Insider MIDA 1",
+            "roles": [
+              "director"
+            ],
+            "title": null,
+            "value": "300000",
+            "classification": "opportunistic",
+            "purchases": [
+              {
+                "accession": "0009999999-26-000011",
+                "accepted_at": "2026-09-03T21:00:00Z",
+                "transaction_date": "2026-09-01",
+                "shares": "10000",
+                "price": "30",
+                "value": "300000",
+                "link": "https://www.sec.gov/Archives/edgar/data/9700001/000999999926000011/0009999999-26-000011-index.htm"
+              }
+            ]
+          },
+          {
+            "name": "Insider MIDA 2",
+            "roles": [
+              "director"
+            ],
+            "title": null,
+            "value": "300000",
+            "classification": "opportunistic",
+            "purchases": [
+              {
+                "accession": "0009999999-26-000012",
+                "accepted_at": "2026-09-04T21:00:00Z",
+                "transaction_date": "2026-09-01",
+                "shares": "10000",
+                "price": "30",
+                "value": "300000",
+                "link": "https://www.sec.gov/Archives/edgar/data/9700001/000999999926000012/0009999999-26-000012-index.htm"
+              }
+            ]
+          }
+        ],
+        "price_context": {
+          "last_close": 22.695615631921704,
+          "last_date": "2026-09-30",
+          "high_252d": 31.362000015671594,
+          "low_252d": 21.65523680227781,
+          "return_21d": 0.0050035447096286045,
+          "return_63d": 0.006815155300232911,
+          "return_252d": -0.2399217316843999
+        },
+        "portfolio_fit": {
+          "available": true,
+          "illustrative_weight": 0.05,
+          "volatility_annual_before": 0.12104068110604081,
+          "volatility_annual_after": 0.1220603552156826,
+          "candidate_risk_share_after": 0.058580258019687234,
+          "sector": "Technology",
+          "sector_weight_after": 0.6866509322526476,
+          "correlations": {
+            "HOLD1": 0.994837,
+            "HOLD2": -0.145079
+          },
+          "most_overlapping_holding": {
+            "symbol": "HOLD1",
+            "correlation": 0.9948365147810151,
+            "weight": 0.6701588760554186,
+            "weight_scaled_correlation": 0.994836514781015
+          },
+          "penalty_terms": {
+            "risk_share": 0.11716051603937447,
+            "sector_concentration": 1.3733018645052952,
+            "correlation_to_large_holding": 1.98967302956203
+          },
+          "penalty": 3.4801354101066995,
+          "estimation_rows": {
+            "rows": 200,
+            "complete_rows": 200,
+            "dropped_rows": 0
+          }
+        },
+        "rank": 2,
+        "validation": "unvalidated"
+      }
+    ],
+    "eligible": 2,
+    "clusters_seen": 6,
+    "excluded": [
+      {
+        "ticker": "BIGC",
+        "issuer_cik": "0009700003",
+        "reasons": [
+          "market cap 59,319,993,843 outside [2,000,000,000, 10,000,000,000)"
+        ]
+      },
+      {
+        "ticker": "ILLQ",
+        "issuer_cik": "0009700004",
+        "reasons": [
+          "average dollar volume 33,465 below 5,000,000"
+        ]
+      },
+      {
+        "ticker": "OTCX",
+        "issuer_cik": "0009700005",
+        "reasons": [
+          "exchange OTC not in filter"
+        ]
+      },
+      {
+        "ticker": "HOLD1",
+        "issuer_cik": "0009700006",
+        "reasons": [
+          "already held"
+        ]
+      }
+    ],
+    "disclaimer": "Research output only, not investment advice. Rankings are hypotheses for further research; what-if weights are illustrative and are not position sizes or orders."
+  }
+}

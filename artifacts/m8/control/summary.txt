@@ -1,0 +1,4 @@
+float-ledger retrain vs archive: max |dPnL| 0, episodes >1e-6: 0/48
+float-ledger retrain vs integer re-run: max |dPnL| 248, episodes >1e-6: 38/48
+integer-ledger retrain vs archive: max |dPnL| 248, episodes >1e-6: 38/48
+integer-ledger retrain vs integer re-run: max |dPnL| 0, episodes >1e-6: 0/48

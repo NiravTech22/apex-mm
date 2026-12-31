@@ -1,0 +1,15 @@
+SYNTHETIC INPUTS - NOT A REAL QUOTE
+Action:       WAIT  SYNX  as of 2026-12-22T15:00:05+00:00
+Reason:       no validated signal, so expected drift is zero and every trade loses its costs
+Price:        bid 49.95 / ask 50.05, limit n/a, quote 2026-12-22T15:00:00+00:00 (age 5.0 s), expires n/a
+Size:         0 shares, notional 0.00 USD, binding: no trade
+Expected:     best option LIMIT_BUY: edge -14.3 bps (-0.00 USD), standard error 0.0 bps, P(edge > 0) = 0.000
+              validated drift 0.0 bps over 21 days; price risk (1 sd) 845 bps
+Costs:        entry_fx 150.00; entry_slippage 5.00; exit_fx 150.00; exit_slippage 5.00; exit_sec_fee 0.21; exit_finra_taf 0.03; exit_half_spread 10.00; total 320.24 bps (entry half-spread is in the ask)
+Fill:         P(fill) = 0.044, E[value | fill] = 45.99
+Evidence:     insider-cluster: unvalidated, holdout run none, sample none
+Evidence:     momentum-12-1: unvalidated, holdout run none, sample none
+Would change: a validated signal with drift above 344 bps over 21 days; or an ask at or below 48.33 while fair value stays unchanged (a falling price normally means fair value fell too)
+Note:         Research output, not investment advice. No order has been placed.
+
+run 952cc31dcbbb471da8ee52305302e357; artifacts/decision/d3/tickets/SYNX-952cc31dcbbb.json, artifacts/decision/d3/tickets/SYNX-952cc31dcbbb.txt

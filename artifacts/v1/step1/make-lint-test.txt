@@ -1,0 +1,49 @@
+.venv/Scripts/python.exe -m ruff check src tests scripts
+All checks passed!
+.venv/Scripts/python.exe scripts/run_tests.py
+........................................................................ [ 39%]
+........................................................................ [ 79%]
+.....................................                                    [100%]
+============================ Hypothesis Statistics ============================
+tests/invariants/test_integer_ledger.py::test_cash_identity_equity_reconciliation_and_single_fees:
+
+  - during generate phase (0.60 seconds):
+    - Typical runtimes: ~ 0-2 ms, of which ~ 0-1 ms in data generation
+    - 300 passing, 0 failing, and 30 invalid test cases
+    - Events:
+      * 13.94%, Retried draw from integers(-6, 6).filter(bool) to satisfy filter
+      * 0.91%, gave up because: Aborted test because unable to satisfy integers(-6, 6).filter(bool)
+
+  - Stopped because settings.max_examples=300
+
+
+tests/invariants/test_synthetic_sequences.py::test_independent_seeded_sequences:
+
+  - during generate phase (0.70 seconds):
+    - Typical runtimes: ~ 1-2 ms, of which < 1ms in data generation
+    - 300 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=300
+
+
+tests/portfolio/test_analytics.py::test_component_contributions_sum_to_portfolio_volatility:
+
+  - during generate phase (0.22 seconds):
+    - Typical runtimes: < 1ms, of which < 1ms in data generation
+    - 300 passing, 0 failing, and 0 invalid test cases
+
+  - Stopped because settings.max_examples=300
+
+
+tests/signals/test_clusters.py::test_score_terms_sum_to_total:
+
+  - during generate phase (1.61 seconds):
+    - Typical runtimes: ~ 2-6 ms, of which ~ 0-2 ms in data generation
+    - 300 passing, 0 failing, and 14 invalid test cases
+
+  - Stopped because settings.max_examples=300
+
+
+181 passed in 59.68s
+lint-test exit 0
+gate exit 0

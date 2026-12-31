@@ -1,0 +1,3 @@
+# Stocks for `apex-mm stocks`, one ticker per line. Replace these examples with your own, or
+# pass an iShares holdings CSV (for example IJH, which tracks the S&P MidCap 400) instead.
+IJH

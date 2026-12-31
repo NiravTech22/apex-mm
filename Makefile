@@ -5,21 +5,22 @@ PY ?= .venv/bin/python
 endif
 MODEL ?= artifacts/reproduction
 STUDY ?= experiments/reproduction
+JOBS ?= 4
 GATE_OUTPUT ?= artifacts/gate/test-gate.txt
 .PHONY: test test-gate train study dashboard dashboard-mm demo benchmark lint
 # `test` uses the quick Hypothesis profile; `test-gate` runs the full 10,000 examples
 # and saves its console output as evidence.
 test:
 ifeq ($(OS),Windows_NT)
-	$(PY) scripts/run_tests.py
+	$(PY) scripts/run_tests.py --jobs $(JOBS)
 else
-	env -u PYTHONPATH -u AMENT_PREFIX_PATH PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(PY) -m pytest -q
+	env -u PYTHONPATH -u AMENT_PREFIX_PATH PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(PY) scripts/run_tests.py --jobs $(JOBS)
 endif
 test-gate:
 ifeq ($(OS),Windows_NT)
-	$(PY) scripts/run_tests.py --gate --output $(GATE_OUTPUT)
+	$(PY) scripts/run_tests.py --gate --jobs $(JOBS) --output $(GATE_OUTPUT)
 else
-	env -u PYTHONPATH -u AMENT_PREFIX_PATH PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(PY) scripts/run_tests.py --gate --output $(GATE_OUTPUT)
+	env -u PYTHONPATH -u AMENT_PREFIX_PATH PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(PY) scripts/run_tests.py --gate --jobs $(JOBS) --output $(GATE_OUTPUT)
 endif
 train:
 	$(PY) -m apex_mm.training.train $(MODEL)

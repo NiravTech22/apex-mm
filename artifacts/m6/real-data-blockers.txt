@@ -1,0 +1,30 @@
+$ apex-mm sec probe
+Usage: apex-mm sec probe [OPTIONS]
+Try 'apex-mm sec probe --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: Set APEX_SEC_USER_AGENT to a descriptive name and contact    |
+| email, for example 'ApexResearch admin@yourdomain'. It is read from the     |
+| environment only.                                                           |
++-----------------------------------------------------------------------------+
+exit=2
+$ apex-mm prices fetch --symbols IJH --start 2006-01-01 --end 2026-09-30
+Usage: apex-mm prices fetch [OPTIONS]
+Try 'apex-mm prices fetch --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: set APCA_API_KEY_ID and APCA_API_SECRET_KEY to fetch Alpaca  |
+| bars                                                                        |
++-----------------------------------------------------------------------------+
+exit=2
+$ apex-mm signals backtest --db artifacts/m6/real.sqlite
+Usage: apex-mm signals backtest [OPTIONS]
+Try 'apex-mm signals backtest --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: real-data backtest blocked: insider store                    |
+| artifacts\m6\real.sqlite has no Form 4 filings (ingest a backfill first;    |
+| live SEC access needs APEX_SEC_USER_AGENT); no cached daily bars for        |
+| benchmark IJH in data\prices\daily (apex-mm prices fetch needs              |
+| APCA_API_KEY_ID/APCA_API_SECRET_KEY); securities file missing:              |
+| data/reference/securities.csv; shares file missing:                         |
+| data/reference/shares.csv                                                   |
++-----------------------------------------------------------------------------+
+exit=2

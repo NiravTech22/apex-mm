@@ -1,11 +1,12 @@
 # APEX-MM: market making, insider signals and account analysis
 
-The original APEX-MM work, kept intact. The project now centres on the
-[Kalshi engine](../README.md).
+The original APEX-MM work, kept intact. See the [project overview](../README.md).
 
 APEX-MM is a Python 3.12 research platform for testing market-making policies in a synthetic FIFO exchange. It includes a trained PPO policy, three classical benchmarks, a 1,312-session paired study, and a Streamlit terminal for inspecting executions and results.
 
 **PPO did not establish a consistent advantage.** On 16 unseen stable-market seeds, PPO averaged **34.38** net ticks per session versus **33.35** for inventory skew. The paired difference was **+1.03** (95% interval **−18.18 to +20.24**). PPO also recorded a larger mean maximum drawdown, **45.19 versus 26.83**. At a matched two-unit quote size the skew benchmark averaged **54.15**. [Research report](research.md) · [Scenario results](results.md)
+
+**Integer-ledger re-check (2026-11-25).** The simulator's cash ledger now uses integer hundredths of a tick. Re-running the archived study with the same seeds and configs changed no paired-comparison verdict (0 of 262) and left the figures above unchanged to within 2e-10 ticks. The one exception is the retrained volatility-scaled-penalty ablation: its estimates moved (stable mean P&L 34.68 to 40.23) while staying inconclusive against PPO. [Comparison](../artifacts/m8/comparison.md) · [details](PROGRESS.md)
 
 ![Strategy comparison dashboard](comparison.png)
 
@@ -18,7 +19,7 @@ The backend CLI provides `apex-mm bench-exchange`. Its measured,
 synthetic workloads and replay semantics are documented in
 [EXCHANGE](EXCHANGE.md). `apex-mm portfolio import` and `apex-mm reproduce`
 provide CSV valuation and integrity-checked replay; see [PORTFOLIO](PORTFOLIO.md).
-Portfolio analytics and the HTTP API remain pending.
+Portfolio analytics (v0.3) run on holdings snapshots; the HTTP API remains pending (v0.4).
 
 **Insider signals (v0.2).** SEC Form 4 filings are ingested into SQLite, dated
 by SEC acceptance time, classified as routine or opportunistic, grouped into
@@ -26,6 +27,18 @@ purchase clusters, scored with a term-by-term decomposition, and turned into
 alerts. Research output only: nothing places orders. **Live EDGAR ingestion
 verified: no (2026-11-23).** No `APEX_SEC_USER_AGENT` was configured, so every
 result so far comes from synthetic fixtures. See [SIGNALS](SIGNALS.md).
+
+**v0.3 (2026-11-25).** Added an event-study backtest of insider clusters
+(`apex-mm signals backtest`), portfolio analytics on holdings snapshots
+(`apex-mm portfolio risk|optimize|backtest`), and research candidates
+(`apex-mm recommend`). **Real-data backtest: pending.** No SEC or price-vendor
+credentials were available, so there is no measured result about insider
+trading. On synthetic known-answer worlds, a planted +4.08% 21-day effect was
+recovered as +4.22% [+3.10%, +5.34%]. Null worlds rejected at 6.5% (400 seeds,
+nominal 5%), and the look-ahead trap showed a fake +5.08% edge only when events
+were dated by trade date ([report](SIGNAL_BACKTEST.md),
+[record](PROGRESS.md)). Every recommendation is labeled UNVALIDATED until
+a real holdout exists.
 
 ```bash
 export APEX_SEC_USER_AGENT="YourApp you@yourdomain"   # required for any SEC request

@@ -1,0 +1,61 @@
+{
+  "run_id": "cb21ba08da1c4574a19e4ddee52af5c7",
+  "decision": "pending-real-data",
+  "evidence": "synthetic",
+  "stats": {
+    "n": 103,
+    "clusters": 103,
+    "unit": "event_month",
+    "metric": "net abnormal return, h63 d0, bucket mid_cap",
+    "champion_mean": -0.003721618346408093,
+    "challenger_mean": 0.002737641145101748,
+    "mean_diff": 0.0064592594915098426,
+    "ci_lo": -0.0091784778513534,
+    "ci_hi": 0.02168581691826872,
+    "p_underperform": 0.2135,
+    "champion_cvar": -0.21429222859706687,
+    "challenger_cvar": -0.21351708713994558,
+    "tail_diff": 0.0007751414571212922,
+    "tail_ci_lo": -0.031300556919366236,
+    "tail_ci_hi": 0.03645800732203025,
+    "rule": {
+      "alpha": 0.05,
+      "bootstrap": 4000,
+      "tail_quantile": 0.05,
+      "tail_tolerance": 0.0,
+      "min_clusters": 8,
+      "seed": 20261127
+    },
+    "reasons": [
+      "CI of the paired mean difference does not lie above zero"
+    ],
+    "rule_outcome": "reject"
+  },
+  "tried": {
+    "challengers_on_this_holdout": 1,
+    "evaluations_in_domain": 4
+  },
+  "breakdown": {
+    "all": {
+      "months": 106,
+      "events": 1192,
+      "champion_mean": -0.013523453286754599,
+      "challenger_mean": -0.002386956792734643,
+      "mean_diff": 0.011136496494019956
+    },
+    "mid_cap": {
+      "months": 103,
+      "events": 325,
+      "champion_mean": -0.003721618346408093,
+      "challenger_mean": 0.002737641145101748,
+      "mean_diff": 0.0064592594915098426
+    },
+    "other_cap": {
+      "months": 106,
+      "events": 867,
+      "champion_mean": -0.018800449018939458,
+      "challenger_mean": -0.00983025209357608,
+      "mean_diff": 0.008970196925363376
+    }
+  }
+}

@@ -1,0 +1,23 @@
+!! Research output only, not investment advice. Rankings are hypotheses for further research; what-if weights are illustrative and are not position sizes or orders.
+!! UNVALIDATED: no completed real-data signal backtest exists; this ranking has no historical evidence behind it.
+
+Insider-cluster research candidates as of 2026-09-30 (2 eligible of 6 clusters)
+
+1. MIDB Synthetic MIDB [unvalidated] cluster score 5.9842, fit-adjusted 5.7596
+   score: breadth 1.0000 + seniority 1.3333 + dollar_size 1.2759 + relative_size 0.3750 + opportunistic_share 2.0000 + liquidity 0.0000
+   - Insider MIDB 0 (ceo, officer): trade 2026-09-01, accepted 2026-09-02T21:00:00Z, $300,000.00  https://www.sec.gov/Archives/edgar/data/9700002/000999999926000020/0009999999-26-000020-index.htm
+   - Insider MIDB 1 (director): trade 2026-09-01, accepted 2026-09-03T21:00:00Z, $300,000.00  https://www.sec.gov/Archives/edgar/data/9700002/000999999926000021/0009999999-26-000021-index.htm
+   - Insider MIDB 2 (director): trade 2026-09-01, accepted 2026-09-04T21:00:00Z, $300,000.00  https://www.sec.gov/Archives/edgar/data/9700002/000999999926000022/0009999999-26-000022-index.htm
+   what-if at an illustrative 5%: vol 0.1210 -> 0.1155; risk share 0.007; closest holding HOLD2 (corr 0.11)
+   price 40.37 on 2026-09-30, 63-day return +10.94%
+2. MIDA Synthetic MIDA [unvalidated] cluster score 5.9842, fit-adjusted 2.5041
+   score: breadth 1.0000 + seniority 1.3333 + dollar_size 1.2759 + relative_size 0.3750 + opportunistic_share 2.0000 + liquidity 0.0000
+   - Insider MIDA 0 (ceo, officer): trade 2026-09-01, accepted 2026-09-02T21:00:00Z, $300,000.00  https://www.sec.gov/Archives/edgar/data/9700001/000999999926000010/0009999999-26-000010-index.htm
+   - Insider MIDA 1 (director): trade 2026-09-01, accepted 2026-09-03T21:00:00Z, $300,000.00  https://www.sec.gov/Archives/edgar/data/9700001/000999999926000011/0009999999-26-000011-index.htm
+   - Insider MIDA 2 (director): trade 2026-09-01, accepted 2026-09-04T21:00:00Z, $300,000.00  https://www.sec.gov/Archives/edgar/data/9700001/000999999926000012/0009999999-26-000012-index.htm
+   what-if at an illustrative 5%: vol 0.1210 -> 0.1221; risk share 0.059; closest holding HOLD1 (corr 0.99)
+   price 22.70 on 2026-09-30, 63-day return +0.68%
+
+Evidence: UNVALIDATED: no completed real-data signal backtest exists; this ranking has no historical evidence behind it.
+Research output only, not investment advice. Rankings are hypotheses for further research; what-if weights are illustrative and are not position sizes or orders.
+run 1c8ae60d834f4eefb90e3473993b7762

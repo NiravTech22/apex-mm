@@ -1,0 +1,10 @@
+{
+  "run_id": "1c8ae60d834f4eefb90e3473993b7762",
+  "kind": "signals.recommend",
+  "identical": true,
+  "metrics": {
+    "candidates": 2,
+    "output_sha256": "cd701bbb0e69f042df136e9cb39db430ef40a7a70de038ee0e9a3da1bd9a6283",
+    "validation": "unvalidated"
+  }
+}

@@ -1,0 +1,276 @@
+{
+  "run_id": "9ff89be6e9d34c30af82e0b03170b6e5",
+  "kind": "portfolio.risk",
+  "output_sha256": "d3ce67d84a4c2f448036351092d058bad2b96ef670ce0876dd5725863adefead",
+  "artifact": "runs/9ff89be6e9d34c30af82e0b03170b6e5/risk.json",
+  "result": {
+    "notice": "Research output only, not investment advice. Weights are illustrative, not orders.",
+    "as_of": "2026-10-30",
+    "base_currency": "CAD",
+    "value": 59291.89268002033,
+    "positions": [
+      {
+        "symbol": "SYNAA",
+        "currency": "USD",
+        "quantity": 40.0,
+        "price": 86.69442129300353,
+        "price_date": "2026-10-30",
+        "fx": 1.0239224682842527,
+        "value": 3550.734633472282,
+        "weight": 0.0598856685623864
+      },
+      {
+        "symbol": "SYNBB",
+        "currency": "USD",
+        "quantity": 55.0,
+        "price": 73.90546863002459,
+        "price_date": "2026-10-30",
+        "fx": 1.0239224682842527,
+        "value": 4162.040842264755,
+        "weight": 0.07019578316931083
+      },
+      {
+        "symbol": "SYNCC",
+        "currency": "USD",
+        "quantity": 70.0,
+        "price": 47.76765909852726,
+        "price_date": "2026-10-30",
+        "fx": 1.0239224682842527,
+        "value": 3423.726558582734,
+        "weight": 0.05774358691937037
+      },
+      {
+        "symbol": "SYNDD",
+        "currency": "USD",
+        "quantity": 85.0,
+        "price": 37.05975350372685,
+        "price_date": "2026-10-30",
+        "fx": 1.0239224682842527,
+        "value": 3225.4367139310684,
+        "weight": 0.05439928745971619
+      },
+      {
+        "symbol": "SYNEE",
+        "currency": "USD",
+        "quantity": 100.0,
+        "price": 60.63182776479574,
+        "price_date": "2026-10-30",
+        "fx": 1.0239224682842527,
+        "value": 6208.2290741515335,
+        "weight": 0.10470620507352313
+      },
+      {
+        "symbol": "SYNFF",
+        "currency": "CAD",
+        "quantity": 115.0,
+        "price": 107.16619855674557,
+        "price_date": "2026-10-30",
+        "fx": 1.0,
+        "value": 12324.11283402574,
+        "weight": 0.20785494064989787
+      },
+      {
+        "symbol": "SYNGG",
+        "currency": "CAD",
+        "quantity": 130.0,
+        "price": 66.97563948097564,
+        "price_date": "2026-10-30",
+        "fx": 1.0,
+        "value": 8706.833132526834,
+        "weight": 0.14684694211930235
+      },
+      {
+        "symbol": "SYNHH",
+        "currency": "CAD",
+        "quantity": 145.0,
+        "price": 122.00537166251988,
+        "price_date": "2026-10-30",
+        "fx": 1.0,
+        "value": 17690.778891065384,
+        "weight": 0.2983675860464928
+      }
+    ],
+    "estimation": {
+      "window_days": 252,
+      "first": "2025-11-13",
+      "last": "2026-10-30",
+      "method": "ledoit_wolf",
+      "shrinkage": 0.05683730385143478,
+      "assets": {
+        "SYNAA": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNBB": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNCC": {
+          "currency": "USD",
+          "observations": 249,
+          "missing_days": 3,
+          "missing_fx_days": 0,
+          "coverage": 0.9880952380952381,
+          "suspect_corporate_actions": []
+        },
+        "SYNDD": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNEE": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNFF": {
+          "currency": "CAD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNGG": {
+          "currency": "CAD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNHH": {
+          "currency": "CAD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        }
+      },
+      "rows": 252,
+      "complete_rows": 249,
+      "dropped_rows": 3
+    },
+    "volatility_daily": 0.011309646996439156,
+    "volatility_annual": 0.17953508021103964,
+    "beta": 0.8512972836206202,
+    "beta_benchmark": "SYNMID",
+    "var_cvar_one_day": {
+      "0.95": {
+        "historical": {
+          "var": 0.01842401773831486,
+          "cvar": 0.02342963717084797
+        },
+        "parametric": {
+          "var": 0.019034193455761367,
+          "cvar": 0.023760033282070537
+        },
+        "monte_carlo": {
+          "var": 0.01902091100790268,
+          "cvar": 0.023699772156580066
+        }
+      },
+      "0.99": {
+        "historical": {
+          "var": 0.02524002148621309,
+          "cvar": 0.03207210417381882
+        },
+        "parametric": {
+          "var": 0.02674165282044621,
+          "cvar": 0.030574111576128465
+        },
+        "monte_carlo": {
+          "var": 0.02671748710816094,
+          "cvar": 0.030451835569326197
+        }
+      }
+    },
+    "risk_contributions_annual": {
+      "SYNAA": 0.009790539129508818,
+      "SYNBB": 0.013751159265535166,
+      "SYNCC": 0.006336619424948623,
+      "SYNDD": 0.007946901696753193,
+      "SYNEE": 0.00856914625238594,
+      "SYNFF": 0.028799350313444706,
+      "SYNGG": 0.031222891365401673,
+      "SYNHH": 0.07311847276306156
+    },
+    "risk_contributions_sum_annual": 0.17953508021103967,
+    "concentration": {
+      "hhi": 0.1795616521268289,
+      "effective_positions": 5.569117838666771,
+      "top_n": 5,
+      "top_n_weight": 0.827971457058527,
+      "largest_weight": 0.2983675860464928
+    },
+    "sector_exposure": {
+      "Energy": 0.20124622957901855,
+      "Financials": 0.20785494064989787,
+      "Health": 0.05774358691937037,
+      "Materials": 0.2983675860464928,
+      "Technology": 0.13008145173169722,
+      "Utilities": 0.10470620507352313
+    },
+    "correlation_clusters": [
+      [
+        "SYNAA"
+      ],
+      [
+        "SYNBB"
+      ],
+      [
+        "SYNCC"
+      ],
+      [
+        "SYNDD"
+      ],
+      [
+        "SYNEE"
+      ],
+      [
+        "SYNFF"
+      ],
+      [
+        "SYNGG"
+      ],
+      [
+        "SYNHH"
+      ]
+    ],
+    "drawdown": {
+      "max": -0.23008515708387856,
+      "peak": "2025-12-01",
+      "trough": "2026-06-30",
+      "current": -0.16651836180774426,
+      "month_end_history": {
+        "2025-11": 0.0,
+        "2025-12": -0.03219202540931709,
+        "2026-01": -0.1414326392353954,
+        "2026-02": -0.10362700939485181,
+        "2026-03": -0.10054107983981564,
+        "2026-04": -0.15165185254264169,
+        "2026-05": -0.17284530078713278,
+        "2026-06": -0.23008515708387856,
+        "2026-07": -0.20284025445428788,
+        "2026-08": -0.1746873558824541,
+        "2026-09": -0.1711590201778076,
+        "2026-10": -0.16651836180774426
+      }
+    }
+  }
+}

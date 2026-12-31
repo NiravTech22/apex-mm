@@ -1,0 +1,27 @@
+{
+  "label": "SYNTHETIC simulator, 200 stable sessions, seeds 70000-70199, skew policy",
+  "original": {
+    "mean_pnl": 26.266399999999997,
+    "se": 1.584606006608868,
+    "refreshes_with_agent_behind": 12757,
+    "moved_ahead": 12757
+  },
+  "agent_to_back": {
+    "mean_pnl": 20.1408,
+    "se": 1.5275266956191456,
+    "refreshes_with_agent_behind": 12610,
+    "moved_ahead": 12610
+  },
+  "original_fee_1_and_2_ticks": {
+    "mean_pnl": -13.785,
+    "se": 1.3111404660096646,
+    "refreshes_with_agent_behind": 12158,
+    "moved_ahead": 12158
+  },
+  "back_fee_1_and_2_ticks": {
+    "mean_pnl": -14.68,
+    "se": 1.255455632119712,
+    "refreshes_with_agent_behind": 11954,
+    "moved_ahead": 11954
+  }
+}

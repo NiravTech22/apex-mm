@@ -1,0 +1,7 @@
+Usage: apex-mm signals backtest [OPTIONS]
+Try 'apex-mm signals backtest --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: holdout already evaluated for this frozen configuration and  |
+| data in run a872f9eecdb7499281dede10bc66a0d4; a repeat evaluation is        |
+| refused (see docs/DECISIONS.md, rule 3)                                     |
++-----------------------------------------------------------------------------+

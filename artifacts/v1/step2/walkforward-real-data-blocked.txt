@@ -1,0 +1,11 @@
+Usage: apex-mm signals walkforward [OPTIONS]
+Try 'apex-mm signals walkforward --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: real-data layers blocked: insider store                      |
+| artifacts\v1\registry.sqlite has no Form 4 filings (ingest a backfill       |
+| first; live SEC access needs APEX_SEC_USER_AGENT); no cached daily bars for |
+| benchmark IJH in data\prices\daily (apex-mm prices fetch needs              |
+| APCA_API_KEY_ID/APCA_API_SECRET_KEY); securities file missing:              |
+| data/reference/securities.csv; shares file missing:                         |
+| data/reference/shares.csv                                                   |
++-----------------------------------------------------------------------------+
