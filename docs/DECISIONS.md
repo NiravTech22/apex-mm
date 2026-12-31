@@ -77,3 +77,13 @@
   never echo webhook URLs. Live runs check those variables before starting.
 - `opportunistic_only` counts only opportunistic members toward the rule's
   insider and value thresholds; the alert still shows the whole cluster.
+
+## Kalshi engine (2026-12-30)
+
+- The project's focus moves to Kalshi arbitrage and mispricing. Market-making, insider and account
+  code stays, unchanged, and is documented in MARKET_MAKING.md.
+- One integer program over settlement states replaces separate pattern detectors. States are built
+  so that uncertainty can hide an arbitrage but not create one.
+- `detect` is a pure function of a saved capture, which makes scans reproducible and replayable.
+- Fees belong to venues, not to the engine: a basket can be real at one venue and a loss at another.
+- The package has no credentials, no order paths and no HTTP verb except GET; a test enforces this.

@@ -447,3 +447,12 @@ Historical calibration, larger held-out studies and GPU performance validation r
 
 Added a local read-only SnapTrade account terminal, individual execution CSV ingestion, historical quote adapters for IBKR TSE and Alpaca US equities, and midpoint matching using earlier quotes. The 18 additional cases cover provider request contracts and comparison failures. Browser verification exercised file upload, matching and report download. Personal account authorization and market-data entitlements remain required for live checks. See [account analysis](accounts.md).
 
+## Kalshi engine (2026-12-30)
+
+Added `src/apex_mm/kalshi/`, `apex-mm kalshi ...`, `configs/kalshi.yaml` and a dashboard. On Linux
+with Python 3.12, `ruff` passed and the full suite gave 134 passed (104 existing, 30 new). The
+Kalshi tests also passed with the 10,000-example Hypothesis profile.
+
+**Live Kalshi data verified: no.** The development session could not reach the Kalshi API, so the
+parser follows its published documentation and all results use synthetic markets. Next: run
+`apex-mm kalshi probe`, then record a week of books and replay them.

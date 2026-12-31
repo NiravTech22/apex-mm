@@ -1,0 +1,523 @@
+{
+ "books": {
+  "SYNDUTCH-26-A": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.4800",
+      "50.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.5000",
+      "50.00"
+     ]
+    ]
+   }
+  },
+  "SYNDUTCH-26-B": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.6200",
+      "50.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.3600",
+      "50.00"
+     ]
+    ]
+   }
+  },
+  "SYNDUTCH-26-C": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.7800",
+      "50.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.2000",
+      "50.00"
+     ]
+    ]
+   }
+  },
+  "SYNGAP-26-HIGH": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.7000",
+      "80.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.2800",
+      "80.00"
+     ]
+    ]
+   }
+  },
+  "SYNGAP-26-LOW": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.7000",
+      "80.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.2800",
+      "80.00"
+     ]
+    ]
+   }
+  },
+  "SYNGAP-26-MID": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.7000",
+      "80.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.2800",
+      "80.00"
+     ]
+    ]
+   }
+  },
+  "SYNLADDER-26-T100": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.6000",
+      "100.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.3800",
+      "100.00"
+     ]
+    ]
+   }
+  },
+  "SYNLADDER-26-T110": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.5100",
+      "40.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.4700",
+      "40.00"
+     ]
+    ]
+   }
+  },
+  "SYNPLAYER-26-X": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.7800",
+      "100.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.2000",
+      "100.00"
+     ]
+    ]
+   }
+  },
+  "SYNPLAYER-26-Y": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.3800",
+      "100.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.6000",
+      "100.00"
+     ]
+    ]
+   }
+  },
+  "SYNTHIN-26-T1": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.5000",
+      "100.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.4800",
+      "100.00"
+     ]
+    ]
+   }
+  },
+  "SYNTHIN-26-T2": {
+   "at": "2026-11-01T15:00:10+00:00",
+   "orderbook_fp": {
+    "no_dollars": [
+     [
+      "0.4600",
+      "100.00"
+     ]
+    ],
+    "yes_dollars": [
+     [
+      "0.5200",
+      "100.00"
+     ]
+    ]
+   }
+  }
+ },
+ "events": [
+  {
+   "collateral_return_type": "DIRECNET",
+   "event_ticker": "SYNLADDER-26",
+   "markets": [
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNLADDER-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 100,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If the Synthetic Index closes above 100, this resolves to Yes.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater",
+     "ticker": "SYNLADDER-26-T100",
+     "yes_ask_dollars": "0.4000",
+     "yes_ask_size_fp": "100.00",
+     "yes_bid_dollars": "0.3800",
+     "yes_bid_size_fp": "100.00",
+     "yes_sub_title": "Above 100"
+    },
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNLADDER-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 110,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If the Synthetic Index closes above 110, this resolves to Yes.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater",
+     "ticker": "SYNLADDER-26-T110",
+     "yes_ask_dollars": "0.4900",
+     "yes_ask_size_fp": "40.00",
+     "yes_bid_dollars": "0.4700",
+     "yes_bid_size_fp": "40.00",
+     "yes_sub_title": "Above 110"
+    }
+   ],
+   "series_ticker": "SYNLADDER",
+   "title": "Synthetic index level"
+  },
+  {
+   "collateral_return_type": "MECNET",
+   "event_ticker": "SYNDUTCH-26",
+   "markets": [
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNDUTCH-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If A wins.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "custom",
+     "ticker": "SYNDUTCH-26-A",
+     "yes_ask_dollars": "0.5200",
+     "yes_ask_size_fp": "50.00",
+     "yes_bid_dollars": "0.5000",
+     "yes_bid_size_fp": "50.00",
+     "yes_sub_title": "A"
+    },
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNDUTCH-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If B wins.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "custom",
+     "ticker": "SYNDUTCH-26-B",
+     "yes_ask_dollars": "0.3800",
+     "yes_ask_size_fp": "50.00",
+     "yes_bid_dollars": "0.3600",
+     "yes_bid_size_fp": "50.00",
+     "yes_sub_title": "B"
+    },
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNDUTCH-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If C wins.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "custom",
+     "ticker": "SYNDUTCH-26-C",
+     "yes_ask_dollars": "0.2200",
+     "yes_ask_size_fp": "50.00",
+     "yes_bid_dollars": "0.2000",
+     "yes_bid_size_fp": "50.00",
+     "yes_sub_title": "C"
+    }
+   ],
+   "series_ticker": "SYNDUTCH",
+   "title": "Synthetic three-way outcome"
+  },
+  {
+   "collateral_return_type": "MECNET",
+   "event_ticker": "SYNGAP-26",
+   "markets": [
+    {
+     "can_close_early": false,
+     "cap_strike": 70,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNGAP-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "Below 70.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "less",
+     "ticker": "SYNGAP-26-LOW",
+     "yes_ask_dollars": "0.3000",
+     "yes_ask_size_fp": "80.00",
+     "yes_bid_dollars": "0.2800",
+     "yes_bid_size_fp": "80.00",
+     "yes_sub_title": "Below 70"
+    },
+    {
+     "can_close_early": false,
+     "cap_strike": 71,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNGAP-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 70,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "70 to 71.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "between",
+     "ticker": "SYNGAP-26-MID",
+     "yes_ask_dollars": "0.3000",
+     "yes_ask_size_fp": "80.00",
+     "yes_bid_dollars": "0.2800",
+     "yes_bid_size_fp": "80.00",
+     "yes_sub_title": "70 to 71"
+    },
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNGAP-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 72,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "72 or more.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater_or_equal",
+     "ticker": "SYNGAP-26-HIGH",
+     "yes_ask_dollars": "0.3000",
+     "yes_ask_size_fp": "80.00",
+     "yes_bid_dollars": "0.2800",
+     "yes_bid_size_fp": "80.00",
+     "yes_sub_title": "72 or more"
+    }
+   ],
+   "series_ticker": "SYNGAP",
+   "title": "Synthetic buckets with a gap"
+  },
+  {
+   "collateral_return_type": "",
+   "event_ticker": "SYNPLAYER-26",
+   "markets": [
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNPLAYER-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 5,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If Player X closes above 5, this resolves to Yes.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater",
+     "ticker": "SYNPLAYER-26-X",
+     "yes_ask_dollars": "0.2200",
+     "yes_ask_size_fp": "100.00",
+     "yes_bid_dollars": "0.2000",
+     "yes_bid_size_fp": "100.00",
+     "yes_sub_title": "Above 5"
+    },
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNPLAYER-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 10,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If Player Y closes above 10, this resolves to Yes.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater",
+     "ticker": "SYNPLAYER-26-Y",
+     "yes_ask_dollars": "0.6200",
+     "yes_ask_size_fp": "100.00",
+     "yes_bid_dollars": "0.6000",
+     "yes_bid_size_fp": "100.00",
+     "yes_sub_title": "Above 10"
+    }
+   ],
+   "series_ticker": "SYNPLAYER",
+   "title": "Synthetic player totals"
+  },
+  {
+   "collateral_return_type": "DIRECNET",
+   "event_ticker": "SYNTHIN-26",
+   "markets": [
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNTHIN-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 1,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If the Synthetic Index closes above 1, this resolves to Yes.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater",
+     "ticker": "SYNTHIN-26-T1",
+     "yes_ask_dollars": "0.5000",
+     "yes_ask_size_fp": "100.00",
+     "yes_bid_dollars": "0.4800",
+     "yes_bid_size_fp": "100.00",
+     "yes_sub_title": "Above 1"
+    },
+    {
+     "can_close_early": false,
+     "close_time": "2026-12-31T00:00:00Z",
+     "event_ticker": "SYNTHIN-26",
+     "expected_expiration_time": "2026-12-31T00:00:00Z",
+     "floor_strike": 2,
+     "market_type": "binary",
+     "open_time": "2026-10-01T00:00:00Z",
+     "result": "",
+     "rules_primary": "If the Synthetic Index closes above 2, this resolves to Yes.",
+     "settlement_bounds_type": "default",
+     "status": "active",
+     "strike_type": "greater",
+     "ticker": "SYNTHIN-26-T2",
+     "yes_ask_dollars": "0.5400",
+     "yes_ask_size_fp": "100.00",
+     "yes_bid_dollars": "0.5200",
+     "yes_bid_size_fp": "100.00",
+     "yes_sub_title": "Above 2"
+    }
+   ],
+   "series_ticker": "SYNTHIN",
+   "title": "Synthetic thin violation"
+  }
+ ],
+ "relation_markets": [],
+ "series": {
+  "SYNDUTCH": {
+   "category": "Financials",
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "ticker": "SYNDUTCH"
+  },
+  "SYNGAP": {
+   "category": "Financials",
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "ticker": "SYNGAP"
+  },
+  "SYNLADDER": {
+   "category": "Financials",
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "ticker": "SYNLADDER"
+  },
+  "SYNPLAYER": {
+   "category": "Financials",
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "ticker": "SYNPLAYER"
+  },
+  "SYNTHIN": {
+   "category": "Financials",
+   "fee_multiplier": 1,
+   "fee_type": "quadratic",
+   "ticker": "SYNTHIN"
+  }
+ },
+ "taken_at": "2026-11-01T15:00:10+00:00",
+ "version": 1
+}
