@@ -1196,3 +1196,9 @@ prices with changing volatility, 80% and 50% ranges held out of sample within 5 
 commands `kalshi touch` and `kalshi average` (`kalshi/simulate.py`). Checked against the binomial
 distribution, exact bivariate normal probabilities, the barrier formula and AR(1) variance. The
 correlation settings are assumptions, and nothing here has run on live Kalshi data.
+
+## Portfolio plan (2027-01-01)
+
+`apex-mm stocks plan` (`portfolio/plan.py`) turns holdings and the limits in `configs/plan.yaml` into
+trades to place by hand. Tested on SYNTHETIC prices only. The exchange rate is typed in, single-stock
+buys need a validated signal (none exists), and capital gains tax is not calculated.

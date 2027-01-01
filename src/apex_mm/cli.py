@@ -816,6 +816,51 @@ def stocks_outlook(
         raise typer.BadParameter(str(exc)) from exc
 
 
+@stocks.command("plan")
+def stocks_plan(
+    holdings: Annotated[Path, typer.Option(
+        help="CSV: symbol,shares,price,currency,account,kind,sector,proxy")] = Path(
+        "data/private/holdings.csv"),
+    usdcad: float = typer.Option(..., min=0.1, help="Canadian dollars per US dollar."),
+    new_money: float = typer.Option(0, min=0, help="Extra CAD to invest."),
+    account: str = typer.Option("", help="Account the new money is in, such as TFSA."),
+    rules: Path = Path("configs/plan.yaml"),
+    download: bool = typer.Option(False, "--download", help="Fetch missing price history first."),
+    bars: Path = Path("data/prices/daily"),
+    config: Path = DECISION_CONFIG,
+    evidence_db: Path = DEFAULT_DB,
+    as_json: bool = typer.Option(False, "--json"),
+):
+    """List the trades that would bring your holdings back inside your own rules."""
+    from datetime import timedelta
+
+    from apex_mm.core.config import load_config
+    from apex_mm.data.providers.bars import AlpacaDailyBars, BarsError, CSVBarStore
+    from apex_mm.decision.outlook import _drift, now
+    from apex_mm.portfolio.plan import make_plan, message, read_holdings, rules_from
+
+    try:
+        settings, decision = load_config(rules), load_config(config)
+        rows, options = read_holdings(holdings), settings.get("candidates") or []
+        moment = now()
+        if download:
+            wanted = {r["proxy"] or r["symbol"] for r in rows if r["kind"] != "cash"}
+            wanted |= {(c.get("proxy") or c["symbol"]).upper() for c in options}
+            fetcher = AlpacaDailyBars(CSVBarStore(bars), feed="iex")
+            for symbol in sorted(wanted):
+                fetcher.fetch(symbol, moment.date() - timedelta(days=1200), moment.date())
+
+        def yearly_drift(symbol):
+            return (_drift(symbol, moment, decision, bars, evidence_db)
+                    * 252 / decision["horizon_days"])
+
+        plan = make_plan(rows, options, rules_from(settings), bars, moment, usdcad=usdcad,
+                         new_money=new_money, new_money_account=account, drift_of=yearly_drift)
+    except (ValueError, OSError, KeyError, BarsError) as exc:
+        raise typer.BadParameter(str(exc)) from exc
+    typer.echo(json.dumps(plan, indent=2) if as_json else message(plan))
+
+
 @stocks.command("score")
 def stocks_score(bars: Path = Path("data/prices/daily"), db: Path = OUTLOOK_DB):
     """Grade saved forecasts: about 80% of prices should land inside the 80% range."""
