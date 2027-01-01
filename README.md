@@ -12,6 +12,8 @@ pip install --no-deps -e .
 pip install -r requirements-lite.txt
 ```
 
+For an always-on Raspberry Pi, see [pi/README.md](pi/README.md).
+
 ## Stocks
 
 ```bash

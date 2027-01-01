@@ -2,3 +2,6 @@
 artifacts/** -text
 # Fixture bytes feed content hashes; keep them identical on every OS.
 tests/fixtures/** -text
+*.sh text eol=lf
+pi/systemd/* text eol=lf
+pi/apex.env.example text eol=lf
