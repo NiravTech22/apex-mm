@@ -1189,3 +1189,10 @@ Merged `backup/decision-engine-2026-12-25` (M6 to D6 plus work in progress) with
 and added `apex-mm stocks update|outlook|score` (`decision/outlook.py`). On SYNTHETIC fat-tailed
 prices with changing volatility, 80% and 50% ranges held out of sample within 5 and 6 points at
 1, 5 and 21 days. **Real stock data verified: no.** No signal is validated, so drift is zero.
+
+## Monte Carlo upgrades (2026-12-31)
+
+`kalshi mispricing` simulates all suggested bets jointly and scales them to a loss limit; new
+commands `kalshi touch` and `kalshi average` (`kalshi/simulate.py`). Checked against the binomial
+distribution, exact bivariate normal probabilities, the barrier formula and AR(1) variance. The
+correlation settings are assumptions, and nothing here has run on live Kalshi data.

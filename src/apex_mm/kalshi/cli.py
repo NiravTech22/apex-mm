@@ -199,6 +199,7 @@ def mispricing(
         signal,
     )
     from apex_mm.kalshi.scan import groups, read_capture
+    from apex_mm.kalshi.simulate import group_for, resize, risk_settings, together
     from apex_mm.kalshi.states import has_strikes
     from apex_mm.kalshi.types import Book
 
@@ -212,6 +213,7 @@ def mispricing(
     if spot is not None and event is None:
         raise typer.BadParameter("--spot describes one underlying, so it needs --event")
     try:
+        risk, bets = risk_settings(settings), []
         if capture:
             data = read_capture(capture)
         else:
@@ -224,6 +226,7 @@ def mispricing(
         now = datetime.fromisoformat(data["taken_at"])
         views = read_forecasts(forecasts, now, max_age_hours) if forecasts else []
         consistency, signals = {}, []
+        owner = {m["ticker"]: e["series_ticker"] for e in data["events"] for m in e["markets"]}
         for _, space, markets, fee in groups({**data, "relation_markets": []},
                                              {**settings, "relations": []}, venue):
             books = {t: Book.from_api(data["books"][t]) for t in markets if t in data["books"]}
@@ -242,12 +245,61 @@ def mispricing(
             found = [signal(f, books[f.ticker], fee, bankroll=Decimal(str(bankroll)), z=z,
                             kelly=kelly, max_fraction=0.05, min_edge=Decimal("0.01"))
                      for f in local]
-            signals += [x for x in found if x]
+            found = [x for x in found if x]
+            signals += found
+            if found:
+                mids = {t: float(b.yes_ask + b.yes_bid) / 2 for t, b in books.items()
+                        if b.yes and b.no}
+                bets.append(group_for(space, owner[found[0]["ticker"]], found, mids))
+        portfolio = together(bets, bankroll, risk) if bets else None
+        if portfolio:
+            resize(signals, portfolio["scale"])
     except (KalshiError, ValueError, OSError, KeyError) as exc:
         _fail(exc)
     _show({"venue": venue, "signals": sorted(signals, key=lambda s: -float(s["haircut_ev"])),
-           "consistency": consistency,
+           "all_bets_together": portfolio, "consistency": consistency,
            "note": "Signals can lose money and are only as good as the forecast behind them."})
+
+
+@app.command()
+def touch(
+    spot: float = typer.Option(..., min=0, help="Price now."),
+    barrier: float = typer.Option(..., min=0, help="Price it has to reach."),
+    vol: float = typer.Option(..., min=0, help="Annual volatility, 0.5 = 50%."),
+    days: float = typer.Option(..., min=0, help="Calendar days left."),
+    tail: float = typer.Option(4.0, help="Fat tails: lower is fatter. 0 for a bell curve."),
+    closes_only: bool = typer.Option(False, "--closes-only", help="Count daily closes only."),
+):
+    """Simulate the chance a price touches a level at any time before the deadline."""
+    from apex_mm.kalshi.simulate import touch as run
+
+    try:
+        _show(run(spot, barrier, vol, days, tail=tail or None,
+                  watch="close" if closes_only else "always"))
+    except ValueError as exc:
+        _fail(exc)
+
+
+@app.command()
+def average(
+    level: float = typer.Option(..., help="The contract's strike."),
+    days_left: int = typer.Option(..., min=0, help="Days still to come."),
+    mean: float = typer.Option(..., help="Expected value for those days."),
+    spread: float = typer.Option(..., min=0, help="Usual day-to-day standard deviation."),
+    observed: str = typer.Option("", help="Days so far, separated by commas."),
+    persistence: float = typer.Option(0.7, min=0, max=0.99, help="Carry-over between days."),
+    mean_error: float = typer.Option(0.0, min=0, help="Standard error of --mean."),
+    decimals: Annotated[int | None, typer.Option(help="Decimals in the official figure.")] = None,
+):
+    """Simulate the chance a period average (such as monthly temperature) beats a level."""
+    from apex_mm.kalshi.simulate import average_above
+
+    try:
+        days = [float(x) for x in observed.split(",") if x.strip()]
+        _show(average_above(days, days_left, mean, spread, level, persistence=persistence,
+                            mean_error=mean_error, decimals=decimals))
+    except ValueError as exc:
+        _fail(exc)
 
 
 @app.command()

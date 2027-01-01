@@ -17,6 +17,14 @@ venues:
     min_listed_days: 30       # only contracts listed at least 30 days before they close
 # Not modelled: currency conversion, and which contracts your dealer actually lists.
 
+# `mispricing` simulates all suggested bets together and shrinks them to fit this limit.
+risk:
+  max_loss: 0.10          # in a bad case, lose at most this share of the bankroll
+  confidence: 0.99        # "bad case" means worse than this share of simulated futures
+  same_series: 0.8        # how strongly bets in one series move together; an assumption
+  other_series: 0.3       # and bets in different series; also an assumption
+  draws: 50000
+
 # Series whose settlement value only moves in fixed steps, e.g. whole degrees. This lets
 # the engine see that "70 to 71" and "72 to 73" leave no gap. Only add one after reading
 # that series' rules: a wrong step can create false arbitrage.

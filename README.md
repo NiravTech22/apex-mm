@@ -54,6 +54,7 @@ make dashboard            # view saved scans
 | `scan` | Is there a basket that cannot lose, and is it still there seconds later? |
 | `record`, then `replay` | Would every leg have filled a few seconds after it was spotted? |
 | `mispricing` | Which quotes disagree with related quotes, a volatility model, or my forecasts? |
+| `touch`, `average` | How likely is it to touch a price, or for a monthly average to beat a level? |
 | `history`, then `calibrate` | Are prices wrong on average, and does that hold on later events? |
 
 ## The idea
