@@ -1,0 +1,155 @@
+{
+ "contaminated": false,
+ "days": 954,
+ "deflated_sharpe": 7.866270359107525e-09,
+ "drift": {
+  "mu_hat": -0.006487296036368133,
+  "n": 60,
+  "se": 0.012779984568518792,
+  "tau": 0.0
+ },
+ "frozen": {
+  "ceo_cfo": true,
+  "min_insiders": 4
+ },
+ "limitations": [
+  "Survivorship: results are only as complete as the price files. If delisted companies are missing, returns are overstated, momentum most of all.",
+  "A position whose prices stop is closed at the last price minus the configured delisting loss (an assumption).",
+  "Daily bars contain no quotes, so the half-spread is an assumption, not a measurement.",
+  "Orders are assumed too small to move prices."
+ ],
+ "minimum_track_record_days": null,
+ "passes": false,
+ "results": {
+  "base_costs": {
+   "benchmark": {
+    "max_drawdown": 0.36914933770896474,
+    "return_per_year": -0.047192885001430346,
+    "volatility": 0.15365811329041967
+   },
+   "cash_return_per_year": 0.0,
+   "costs_paid": 0.1509993884141024,
+   "days": 954,
+   "excess_per_year": {
+    "hi": -0.02590455175222896,
+    "lo": -0.10328584782443118,
+    "mean": -0.06342989345059218,
+    "newey_west_se": 0.019864136482559202
+   },
+   "excess_sharpe": {
+    "hi": -0.6926920558798485,
+    "kurtosis": 6.143941331815408,
+    "lo": -2.4487445171024467,
+    "n": 954,
+    "sharpe": -1.6002259698961023,
+    "skew": -0.3079940686580972
+   },
+   "exposure": 0.12980647643187304,
+   "max_drawdown": 0.49413349254566485,
+   "net_return_per_year": -0.11062277845202248,
+   "trades": 60,
+   "turnover_per_year": 2.3563638026525866,
+   "volatility": 0.1582360391422954
+  },
+  "doubled_costs": {
+   "benchmark": {
+    "max_drawdown": 0.36914933770896474,
+    "return_per_year": -0.047192885001430346,
+    "volatility": 0.15365811329041967
+   },
+   "cash_return_per_year": 0.0,
+   "costs_paid": 0.27521821962445797,
+   "days": 954,
+   "excess_per_year": {
+    "hi": -0.07093056953712548,
+    "lo": -0.1629852448597473,
+    "mean": -0.11589130643348602,
+    "newey_west_se": 0.0224658080984947
+   },
+   "excess_sharpe": {
+    "hi": -1.8290272795394644,
+    "kurtosis": 5.814988685922493,
+    "lo": -3.564290582073863,
+    "n": 954,
+    "sharpe": -2.722019885745663,
+    "skew": -0.5671364694166323
+   },
+   "exposure": 0.1280849081725735,
+   "max_drawdown": 0.5741445725759933,
+   "net_return_per_year": -0.16308419143491637,
+   "trades": 60,
+   "turnover_per_year": 2.1474586474858244,
+   "volatility": 0.1594254777415982
+  },
+  "zero_costs": {
+   "benchmark": {
+    "max_drawdown": 0.36914933770896474,
+    "return_per_year": -0.047192885001430346,
+    "volatility": 0.15365811329041967
+   },
+   "cash_return_per_year": 0.0,
+   "costs_paid": 0.0,
+   "days": 954,
+   "excess_per_year": {
+    "hi": 0.023506804822279723,
+    "lo": -0.045322790057482805,
+    "mean": -0.010374091660133297,
+    "newey_west_se": 0.018443503233908955
+   },
+   "excess_sharpe": {
+    "hi": 0.626509685919708,
+    "kurtosis": 6.302918231293521,
+    "lo": -1.130262371615179,
+    "n": 954,
+    "sharpe": -0.26750684350222126,
+    "skew": -0.13428242505261798
+   },
+   "exposure": 0.13151106886600375,
+   "max_drawdown": 0.4009520685193564,
+   "net_return_per_year": -0.05756697666156362,
+   "trades": 60,
+   "turnover_per_year": 2.596365293161475,
+   "volatility": 0.15759089465153656
+  }
+ },
+ "rule": "validated only if the 95% block-bootstrap interval of the mean net excess return with doubled costs is above zero, with 30+ trades",
+ "signal": "insider-cluster",
+ "stress": {
+  "base": {
+   "excess_per_year": -0.06342989345059218,
+   "max_drawdown": 0.49413349254566485
+  },
+  "bootstrap_one_year": {
+   "drawdown_p95": 0.3550181777162103,
+   "p_drawdown_15pct": 0.811,
+   "return_quantiles": {
+    "p05": -0.31818490078745465,
+    "p50": -0.12328914502612687,
+    "p95": 0.16232560856959055
+   }
+  },
+  "doubled_costs": {
+   "excess_per_year": -0.11589130643348602,
+   "max_drawdown": 0.5741445725759933
+  },
+  "jumps": {
+   "excess_per_year": -0.09405561579136364,
+   "max_drawdown": 0.5408586502284051
+  },
+  "one_day_late": {
+   "excess_per_year": -0.05252453113037011,
+   "max_drawdown": 0.4718565838718852
+  },
+  "three_days_late": {
+   "excess_per_year": -0.05890627375721742,
+   "max_drawdown": 0.4841689046333775
+  },
+  "triple_spread": {
+   "excess_per_year": -0.07090393847274996,
+   "max_drawdown": 0.5063813706887152
+  }
+ },
+ "synthetic": true,
+ "trials": 4,
+ "verdict": "unvalidated"
+}

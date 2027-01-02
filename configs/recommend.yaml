@@ -1,0 +1,18 @@
+# Recommendations (M9). Research output only, not investment advice; never orders or sizes.
+top: 10
+universe:
+  market_cap_usd: [2.0e9, 1.0e10]   # price x shares outstanding (SEC XBRL, dated by filing)
+  min_adv_usd: 5.0e6                # 20-day average dollar volume floor
+  adv_days: 20
+  exchanges: [XNYS, XNAS, ARCX, XASE, BATS]
+  exclude_holdings: true
+fit:
+  illustrative_weight: 0.05         # what-if weight, identical for every candidate
+  risk_share_weight: 2.0            # penalty per unit of the candidate's share of risk
+  sector_weight: 2.0                # penalty per unit of its sector's weight after adding it
+  correlation_weight: 2.0           # penalty per unit of correlation x (holding / largest weight)
+  window: 252
+  covariance: sample              # same held block for every candidate, so 'before' is fixed
+  min_coverage: 0.9
+  calendar: IJH
+signals_config: configs/signals.yaml

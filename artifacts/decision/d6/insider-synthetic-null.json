@@ -1,0 +1,370 @@
+{
+ "verdict": "unvalidated",
+ "label": "SYNTHETIC",
+ "selection": {
+  "run_id": "c6045bd92afa426f991aa26128b827fa",
+  "signal": "insider-cluster",
+  "frozen": {
+   "min_insiders": 4,
+   "ceo_cfo": true
+  },
+  "tau": 0.0,
+  "steps": [
+   {
+    "test_from": "2013-12-31",
+    "test_to": "2014-12-30",
+    "chosen": {
+     "min_insiders": 4,
+     "ceo_cfo": false
+    },
+    "trades": 31,
+    "excess_per_year": -0.055929531848095806
+   },
+   {
+    "test_from": "2014-12-31",
+    "test_to": "2015-12-30",
+    "chosen": {
+     "min_insiders": 4,
+     "ceo_cfo": true
+    },
+    "trades": 23,
+    "excess_per_year": -0.09850654676523235
+   },
+   {
+    "test_from": "2015-12-31",
+    "test_to": "2016-12-29",
+    "chosen": {
+     "min_insiders": 4,
+     "ceo_cfo": true
+    },
+    "trades": 22,
+    "excess_per_year": -0.03093486180549869
+   },
+   {
+    "test_from": "2016-12-30",
+    "test_to": "2017-12-29",
+    "chosen": {
+     "min_insiders": 4,
+     "ceo_cfo": false
+    },
+    "trades": 30,
+    "excess_per_year": -0.1299283460970791
+   }
+  ],
+  "walk_forward": {
+   "excess_per_year": {
+    "n": 1040,
+    "mean": -0.07882482162897647,
+    "lo": -0.12731639877746895,
+    "hi": -0.03420888286433996
+   }
+  },
+  "trials": [
+   {
+    "params": {
+     "min_insiders": 3,
+     "ceo_cfo": false
+    },
+    "days": 1564,
+    "trades": 248,
+    "exposure": 0.33143551482995953,
+    "turnover_per_year": 4.783972792040728,
+    "costs_paid": 0.5022308427224164,
+    "net_return_per_year": -0.22068134971198286,
+    "volatility": 0.1724937721710448,
+    "max_drawdown": 0.7921966636381186,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.08521682684189566,
+     "lo": -0.13415564209247824,
+     "hi": -0.03763991933503529,
+     "newey_west_se": 0.02257876443982314
+    },
+    "excess_sharpe": {
+     "sharpe": -1.3651394555841383,
+     "lo": -2.112779237877424,
+     "hi": -0.6098767659038269,
+     "n": 1564,
+     "skew": 0.012532282520873727,
+     "kurtosis": 3.789237810973753
+    }
+   },
+   {
+    "params": {
+     "min_insiders": 3,
+     "ceo_cfo": true
+    },
+    "days": 1564,
+    "trades": 169,
+    "exposure": 0.22543180653828543,
+    "turnover_per_year": 3.248277959942299,
+    "costs_paid": 0.3410105769416303,
+    "net_return_per_year": -0.20908874290980978,
+    "volatility": 0.16867543864367449,
+    "max_drawdown": 0.7738955171009569,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.07362422003972255,
+     "lo": -0.1109478850950989,
+     "hi": -0.03483269095167872,
+     "newey_west_se": 0.01884174398802902
+    },
+    "excess_sharpe": {
+     "sharpe": -1.4263724261091593,
+     "lo": -2.1076276118588586,
+     "hi": -0.7080218483101715,
+     "n": 1564,
+     "skew": 0.005548480874396077,
+     "kurtosis": 4.198058831818023
+    }
+   },
+   {
+    "params": {
+     "min_insiders": 4,
+     "ceo_cfo": false
+    },
+    "days": 1564,
+    "trades": 198,
+    "exposure": 0.2643424530220084,
+    "turnover_per_year": 3.958225718143546,
+    "costs_paid": 0.41554407726942827,
+    "net_return_per_year": -0.2024495021955332,
+    "volatility": 0.16976746168830106,
+    "max_drawdown": 0.7666078557405889,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.06698497932544603,
+     "lo": -0.1066056017422176,
+     "hi": -0.0230492706785056,
+     "newey_west_se": 0.020060860121503717
+    },
+    "excess_sharpe": {
+     "sharpe": -1.2258187394975986,
+     "lo": -1.8917929566169556,
+     "hi": -0.565780804666298,
+     "n": 1564,
+     "skew": -0.09187691499631521,
+     "kurtosis": 3.7451340144440377
+    }
+   },
+   {
+    "params": {
+     "min_insiders": 4,
+     "ceo_cfo": true
+    },
+    "days": 1564,
+    "trades": 134,
+    "exposure": 0.17864359828927248,
+    "turnover_per_year": 2.664849570675684,
+    "costs_paid": 0.27976085951933866,
+    "net_return_per_year": -0.19371577722003266,
+    "volatility": 0.1667582834656261,
+    "max_drawdown": 0.7517726068424451,
+    "benchmark": {
+     "return_per_year": -0.1354645228700872,
+     "volatility": 0.1605970993603527,
+     "max_drawdown": 0.6557464904112731
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.05825125434994547,
+     "lo": -0.09124367665850046,
+     "hi": -0.022445443571339683,
+     "newey_west_se": 0.01675152089335948
+    },
+    "excess_sharpe": {
+     "sharpe": -1.2792066910660809,
+     "lo": -1.9143760213678123,
+     "hi": -0.5952956670696673,
+     "n": 1564,
+     "skew": -0.15330754454027168,
+     "kurtosis": 4.427503919608405
+    }
+   }
+  ],
+  "causality_rows_checked": 192,
+  "drift_before_holdout": {
+   "mu_hat": 0.006751346832232788,
+   "se": 0.007996560772702789,
+   "n": 134
+  },
+  "trial_sharpes_daily": [
+   -0.08599570248566037,
+   -0.08985301705820688,
+   -0.07721932231317417,
+   -0.08058244714311143
+  ],
+  "synthetic": true
+ },
+ "holdout": {
+  "run_id": "c1cd228f6ceb4a2cbcc27108524b5c5e",
+  "signal": "insider-cluster",
+  "frozen": {
+   "ceo_cfo": true,
+   "min_insiders": 4
+  },
+  "results": {
+   "base_costs": {
+    "days": 954,
+    "trades": 60,
+    "exposure": 0.12980647643187304,
+    "turnover_per_year": 2.3563638026525866,
+    "costs_paid": 0.1509993884141024,
+    "net_return_per_year": -0.11062277845202248,
+    "volatility": 0.1582360391422954,
+    "max_drawdown": 0.49413349254566485,
+    "benchmark": {
+     "return_per_year": -0.047192885001430346,
+     "volatility": 0.15365811329041967,
+     "max_drawdown": 0.36914933770896474
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.06342989345059218,
+     "lo": -0.10328584782443118,
+     "hi": -0.02590455175222896,
+     "newey_west_se": 0.019864136482559202
+    },
+    "excess_sharpe": {
+     "sharpe": -1.6002259698961023,
+     "lo": -2.4487445171024467,
+     "hi": -0.6926920558798485,
+     "n": 954,
+     "skew": -0.3079940686580972,
+     "kurtosis": 6.143941331815408
+    }
+   },
+   "doubled_costs": {
+    "days": 954,
+    "trades": 60,
+    "exposure": 0.1280849081725735,
+    "turnover_per_year": 2.1474586474858244,
+    "costs_paid": 0.27521821962445797,
+    "net_return_per_year": -0.16308419143491637,
+    "volatility": 0.1594254777415982,
+    "max_drawdown": 0.5741445725759933,
+    "benchmark": {
+     "return_per_year": -0.047192885001430346,
+     "volatility": 0.15365811329041967,
+     "max_drawdown": 0.36914933770896474
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.11589130643348602,
+     "lo": -0.1629852448597473,
+     "hi": -0.07093056953712548,
+     "newey_west_se": 0.0224658080984947
+    },
+    "excess_sharpe": {
+     "sharpe": -2.722019885745663,
+     "lo": -3.564290582073863,
+     "hi": -1.8290272795394644,
+     "n": 954,
+     "skew": -0.5671364694166323,
+     "kurtosis": 5.814988685922493
+    }
+   },
+   "zero_costs": {
+    "days": 954,
+    "trades": 60,
+    "exposure": 0.13151106886600375,
+    "turnover_per_year": 2.596365293161475,
+    "costs_paid": 0.0,
+    "net_return_per_year": -0.05756697666156362,
+    "volatility": 0.15759089465153656,
+    "max_drawdown": 0.4009520685193564,
+    "benchmark": {
+     "return_per_year": -0.047192885001430346,
+     "volatility": 0.15365811329041967,
+     "max_drawdown": 0.36914933770896474
+    },
+    "cash_return_per_year": 0.0,
+    "excess_per_year": {
+     "mean": -0.010374091660133297,
+     "lo": -0.045322790057482805,
+     "hi": 0.023506804822279723,
+     "newey_west_se": 0.018443503233908955
+    },
+    "excess_sharpe": {
+     "sharpe": -0.26750684350222126,
+     "lo": -1.130262371615179,
+     "hi": 0.626509685919708,
+     "n": 954,
+     "skew": -0.13428242505261798,
+     "kurtosis": 6.302918231293521
+    }
+   }
+  },
+  "drift": {
+   "mu_hat": -0.006487296036368133,
+   "se": 0.012779984568518792,
+   "n": 60,
+   "tau": 0.0
+  },
+  "trials": 4,
+  "deflated_sharpe": 7.866270359107525e-09,
+  "minimum_track_record_days": null,
+  "days": 954,
+  "passes": false,
+  "rule": "validated only if the 95% block-bootstrap interval of the mean net excess return with doubled costs is above zero, with 30+ trades",
+  "stress": {
+   "base": {
+    "excess_per_year": -0.06342989345059218,
+    "max_drawdown": 0.49413349254566485
+   },
+   "triple_spread": {
+    "excess_per_year": -0.07090393847274996,
+    "max_drawdown": 0.5063813706887152
+   },
+   "doubled_costs": {
+    "excess_per_year": -0.11589130643348602,
+    "max_drawdown": 0.5741445725759933
+   },
+   "one_day_late": {
+    "excess_per_year": -0.05252453113037011,
+    "max_drawdown": 0.4718565838718852
+   },
+   "three_days_late": {
+    "excess_per_year": -0.05890627375721742,
+    "max_drawdown": 0.4841689046333775
+   },
+   "jumps": {
+    "excess_per_year": -0.09405561579136364,
+    "max_drawdown": 0.5408586502284051
+   },
+   "bootstrap_one_year": {
+    "return_quantiles": {
+     "p05": -0.31818490078745465,
+     "p50": -0.12328914502612687,
+     "p95": 0.16232560856959055
+    },
+    "drawdown_p95": 0.3550181777162103,
+    "p_drawdown_15pct": 0.811
+   }
+  },
+  "limitations": [
+   "Survivorship: results are only as complete as the price files. If delisted companies are missing, returns are overstated, momentum most of all.",
+   "A position whose prices stop is closed at the last price minus the configured delisting loss (an assumption).",
+   "Daily bars contain no quotes, so the half-spread is an assumption, not a measurement.",
+   "Orders are assumed too small to move prices."
+  ],
+  "contaminated": false,
+  "verdict": "unvalidated",
+  "synthetic": true
+ }
+}

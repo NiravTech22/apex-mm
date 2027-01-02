@@ -1,0 +1,7 @@
+Usage: apex-mm challenge [OPTIONS]
+Try 'apex-mm challenge --help' for help.
++- Error ---------------------------------------------------------------------+
+| Invalid value: this challenger was already evaluated against this champion  |
+| on this holdout in run 2ee5c093617543e092110bb72e171895; a repeat           |
+| evaluation is refused                                                       |
++-----------------------------------------------------------------------------+

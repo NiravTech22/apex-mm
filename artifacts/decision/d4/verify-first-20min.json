@@ -1,0 +1,34 @@
+{
+ "run_id": "57a6dd2f6c1542cdb6615a4d06faf862",
+ "artifact": "artifacts/decision/runs/57a6dd2f6c1542cdb6615a4d06faf862/result.json",
+ "rows": 600012,
+ "checksums": 250765,
+ "checksum_failures": 0,
+ "crossed_books": 0,
+ "snapshots": 1,
+ "trades": 2171,
+ "gap_rows": 0,
+ "sequence_breaks": 0,
+ "missed_trade_ids": 0,
+ "receive_time_reversals": 0,
+ "covered_seconds": 1097.8416831999532,
+ "gaps": 0,
+ "gap_list": [],
+ "receive_minus_exchange_ms": {
+  "p01": -1402.2189,
+  "median": -1377.4287,
+  "p99": -893.6515659999988,
+  "note": "includes the offset between the local clock and the exchange clock"
+ },
+ "pair": "BTC/USD",
+ "sessions": [
+  "20261223T004937Z"
+ ],
+ "synthetic": false,
+ "first_ns": 1797986978907676800,
+ "last_ns": 1797988076749360000,
+ "span_seconds": 1097.8416832,
+ "files": 12,
+ "data_sha256": "0c4d0c9b61d951f1c9ff1779a50a525f3d70328ba74cf73e781eff88654ba571",
+ "ok": true
+}

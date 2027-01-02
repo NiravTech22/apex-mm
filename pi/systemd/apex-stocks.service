@@ -1,0 +1,14 @@
+[Unit]
+Description=APEX: morning stock outlook
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@USER@
+WorkingDirectory=@ROOT@
+EnvironmentFile=@HOME@/.config/apex/apex.env
+Environment=HOME=@HOME@ PYTHONUNBUFFERED=1
+ExecStart=@ROOT@/pi/run.sh stocks
+NoNewPrivileges=true
+Nice=5

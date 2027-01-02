@@ -1,0 +1,19 @@
+[Unit]
+Description=APEX: record Kalshi order books
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@ROOT@
+EnvironmentFile=@HOME@/.config/apex/apex.env
+Environment=HOME=@HOME@ PYTHONUNBUFFERED=1
+ExecStart=@ROOT@/pi/run.sh record
+NoNewPrivileges=true
+Nice=5
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

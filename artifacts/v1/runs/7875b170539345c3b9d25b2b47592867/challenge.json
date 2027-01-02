@@ -1,0 +1,132 @@
+{
+ "evidence": {
+  "breakdown": {
+   "all": {
+    "challenger_mean": 0.0,
+    "champion_mean": 0.5107089845031456,
+    "events": 100,
+    "mean_diff": -0.5107089845031456,
+    "months": 26
+   },
+   "mid_cap": {
+    "challenger_mean": 0.0,
+    "champion_mean": 0.46795323782985065,
+    "events": 37,
+    "mean_diff": -0.46795323782985065,
+    "months": 20
+   },
+   "other_cap": {
+    "challenger_mean": 0.0,
+    "champion_mean": 0.5241705059520849,
+    "events": 63,
+    "mean_diff": -0.5241705059520849,
+    "months": 25
+   }
+  },
+  "challenger": "cash",
+  "challenger_values": [
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "champion": "cluster_v03",
+  "champion_values": [
+   0.22836100795222686,
+   0.23498987464477433,
+   0.8564894647042307,
+   0.36911322814516917,
+   0.35481476489134983,
+   0.5424034514300453,
+   0.5007190477980933,
+   0.859089267013422,
+   0.7801207801995425,
+   0.6051411173334276,
+   -0.05596835312894949,
+   0.8129339239332247,
+   0.3537223545814912,
+   0.3122918680842277,
+   0.5908167837699605,
+   0.5239441032662673,
+   0.4562260063049849,
+   0.5665126872165512,
+   0.3674322474818014,
+   0.09991113097517251
+  ],
+  "clusters": [
+   "2019-02",
+   "2019-03",
+   "2019-06",
+   "2019-07",
+   "2019-08",
+   "2019-09",
+   "2019-10",
+   "2019-11",
+   "2019-12",
+   "2020-01",
+   "2020-03",
+   "2020-04",
+   "2020-05",
+   "2020-06",
+   "2020-07",
+   "2020-08",
+   "2020-09",
+   "2020-10",
+   "2020-12",
+   "2021-01"
+  ],
+  "costs": "25 bp round trip per event",
+  "domain": "signals",
+  "kind": "synthetic",
+  "metric": "net abnormal return, h63 d0, bucket mid_cap",
+  "notes": [
+   "100 holdout events, 37 in the decision bucket"
+  ],
+  "unit": "event_month"
+ },
+ "stats": {
+  "challenger_cvar": 0.0,
+  "challenger_mean": 0.0,
+  "champion_cvar": -0.05596835312894949,
+  "champion_mean": 0.46795323782985065,
+  "ci_hi": -0.35829169469662275,
+  "ci_lo": -0.5762823712938505,
+  "clusters": 20,
+  "mean_diff": -0.46795323782985065,
+  "metric": "net abnormal return, h63 d0, bucket mid_cap",
+  "n": 20,
+  "p_underperform": 1.0,
+  "reasons": [
+   "CI of the paired mean difference does not lie above zero"
+  ],
+  "rule": {
+   "alpha": 0.05,
+   "bootstrap": 4000,
+   "min_clusters": 8,
+   "seed": 20261127,
+   "tail_quantile": 0.05,
+   "tail_tolerance": 0.0
+  },
+  "rule_outcome": "reject",
+  "tail_ci_hi": 0.05596835312894949,
+  "tail_ci_lo": -0.23498987464477433,
+  "tail_diff": 0.05596835312894949,
+  "unit": "event_month"
+ }
+}

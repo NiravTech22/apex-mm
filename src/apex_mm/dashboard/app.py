@@ -23,8 +23,14 @@ page = st.sidebar.radio(
         "Strategy comparison",
         "Risk",
         "Experiment explorer",
+        "Decision engine",
     ],
 )
+if page == "Decision engine":
+    from apex_mm.dashboard.decision import page as decision_page
+
+    decision_page(st)
+    st.stop()
 st.sidebar.caption("Personal account execution analysis: run `make accounts` locally.")
 runs = sorted(p.parent for p in Path("experiments").glob("*/manifest.json"))
 run = st.sidebar.selectbox("Experiment", runs, format_func=lambda p: p.name) if runs else None
@@ -57,7 +63,7 @@ if page in ("Market microstructure", "Agent"):
     )
     key = (regime, seed, name, str(reference))
     if st.session_state.get("session_key") != key or st.sidebar.button("Restart session"):
-        env = environment(regime=regime)
+        env = environment(profile="legacy", regime=regime)  # rules of the archived study
         obs, _ = env.reset(seed=seed)
         st.session_state.update(session_key=key, env=env, obs=obs, probability=None)
     e = st.session_state.env

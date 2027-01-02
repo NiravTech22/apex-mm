@@ -1,0 +1,54 @@
+# Insider signal layers L0/L1 (v1.0 W1). Frozen before any holdout evaluation; every
+# change is a new configuration and is counted (docs/DECISIONS.md, v1.0).
+features:
+  track_horizon: 63      # trading days until an earlier purchase's outcome counts
+  shrinkage: 5.0         # pseudo-trades pulling each insider toward the population
+  formula:               # documented-formula L0 variant
+    half_life_days: 90.0
+    size_cap: 5.0        # value / insider's own average prior purchase value
+    transaction_weights: {P: 1.0}
+  relative_cap: 2.0      # shares bought / prior holdings
+  price_window: 252
+  trailing: 63
+  adv_days: 20
+layers:
+  select_quantile: 0.5   # each layer selects scores >= its training-score median
+  l1:
+    weights:             # unfitted priors (sign = hypothesis), set before any holdout
+      l0_formula: 1.0
+      track_mean: 1.0
+      track_win: 0.5
+      size_vs_holdings: 0.5
+      dist_high: -1.0    # further below the 52-week high -> higher score (arXiv 2602.06198, untested)
+      opportunistic_share: 0.5
+      breadth: 0.5
+      log_cap: -0.5      # smaller companies (Cohen-Malloy-Pomorski)
+folds:
+  scheme: walk_forward
+  folds: 5
+  min_train_share: 0.4
+  embargo_days: 10
+study:
+  horizon: 63
+  delay: 0
+  bucket: mid_cap
+  pairs:                 # walk-forward comparisons (challenger, baseline)
+    - [l0_cluster, cluster_v03]
+    - [l0_formula, cluster_v03]
+    - [l1, l0_cluster]
+    - [l1, l0_formula]
+    - [l2, l1]
+    - [l2, l0_cluster]
+l2:                      # learned layer; grid fixed before any holdout evaluation
+  seed: 20261127
+  min_samples_leaf: 30
+  bins: 10
+  permutation_repeats: 5
+  gbt_grid:
+    - {max_depth: 2, learning_rate: 0.05, max_iter: 150, l2_regularization: 1.0}
+    - {max_depth: 3, learning_rate: 0.05, max_iter: 150, l2_regularization: 1.0}
+    - {max_depth: 2, learning_rate: 0.05, max_iter: 300, l2_regularization: 1.0}
+    - {max_depth: 3, learning_rate: 0.03, max_iter: 300, l2_regularization: 3.0}
+  logistic_grid:
+    - {C: 0.1}
+    - {C: 1.0}

@@ -1,0 +1,46 @@
+{
+  "run_id": "2ee5c093617543e092110bb72e171895",
+  "decision": "reject",
+  "evidence": "simulation",
+  "stats": {
+    "n": 64,
+    "clusters": 64,
+    "unit": "seed",
+    "metric": "session pnl (ticks)",
+    "champion_mean": 27.194375,
+    "challenger_mean": 10.7275,
+    "mean_diff": -16.466874999999998,
+    "ci_lo": -22.177671874999998,
+    "ci_hi": -11.109359375,
+    "p_underperform": 1.0,
+    "champion_cvar": -12.329999999999998,
+    "challenger_cvar": -42.77,
+    "tail_diff": -30.440000000000005,
+    "tail_ci_lo": -44.231,
+    "tail_ci_hi": -18.169,
+    "rule": {
+      "alpha": 0.05,
+      "bootstrap": 4000,
+      "tail_quantile": 0.05,
+      "tail_tolerance": 0.0,
+      "min_clusters": 8,
+      "seed": 20261127
+    },
+    "reasons": [
+      "CI of the paired mean difference does not lie above zero",
+      "worse tail: CVaR0.05 difference -30.44"
+    ],
+    "rule_outcome": "reject"
+  },
+  "tried": {
+    "challengers_on_this_holdout": 2,
+    "evaluations_in_domain": 2
+  },
+  "breakdown": {
+    "stable": {
+      "seeds": 64,
+      "champion_mean": 27.194375,
+      "challenger_mean": 10.7275
+    }
+  }
+}

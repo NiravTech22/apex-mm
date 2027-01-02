@@ -156,13 +156,13 @@ def take_capture(client, config: dict, *, series: list[str] | None = None,
     capture["events"], capture["series"] = keep, {k: v for k, v in info.items() if k in names}
     # Group order keeps the legs of one opportunity close together in time.
     order = [m["ticker"] for e in keep for m in e["markets"] if m["ticker"] in wanted]
-    capture["books"] = {t: client.book(t) for t in dict.fromkeys([*order, *related])}
+    capture["books"] = client.books(list(dict.fromkeys([*order, *related])))
     capture["taken_at"] = datetime.now(UTC).isoformat()
     return capture, stats
 
 
 def refresh(client, capture: dict) -> dict:
-    books = {t: client.book(t) for t in capture["books"]}
+    books = client.books(list(capture["books"]))
     return {**capture, "books": books, "taken_at": datetime.now(UTC).isoformat()}
 
 

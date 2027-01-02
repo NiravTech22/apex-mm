@@ -1,0 +1,21 @@
+# Rules for `apex-mm stocks plan`. These defaults are starting points, not advice: change them
+# to what you agree with. A plan only ever follows what is written here.
+rules:
+  max_stock: 0.10       # most of the portfolio in one company
+  max_sector: 0.30      # most in one industry
+  max_fund: 0.50        # most in one fund
+  max_turnover: 0.25    # most to sell in one plan, as a share of the portfolio
+  min_trade: 50         # skip trades smaller than this, in CAD
+  risk_aversion: 4.0    # higher prefers steadier funds
+  fx_fee: 0.015         # Wealthsimple charge per US trade from a CAD account, each way
+  usd_account: false    # true if US trades happen inside a USD account
+
+# What a plan may buy. Canadian-listed funds avoid the conversion fee. `proxy` is a US-listed
+# fund tracking a similar market, used only to measure risk. These are examples: check each
+# fund's fee and contents before using it. A `kind: stock` entry (with a sector) is bought only
+# if its signal has passed `apex-mm backtest` on real data.
+candidates:
+  - {symbol: XIC, currency: CAD, proxy: EWC}    # Canadian stocks
+  - {symbol: VUN, currency: CAD, proxy: VTI}    # US stocks
+  - {symbol: XEF, currency: CAD, proxy: IEFA}   # developed markets outside North America
+  - {symbol: XEC, currency: CAD, proxy: IEMG}   # emerging markets

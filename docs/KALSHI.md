@@ -55,7 +55,15 @@ at the `kalshi` venue. Sources: [fee schedule](https://kalshi.com/docs/kalshi-fe
 
 `scan` uses displayed best prices to rule out most events, downloads full books for the rest, waits
 `confirm_seconds` and checks again. Only baskets seen twice are "confirmed". Legs whose books were
-read more than `max_skew_seconds` apart are dropped, which excludes baskets with very many legs.
+read more than `max_skew_seconds` apart are dropped. Books are requested in batches so related
+prices share a moment; if Kalshi refuses batches without a key, APEX reads them one at a time and
+baskets with very many legs are dropped.
+
+Requests run at 8 a second. Kalshi's [Basic tier](https://docs.kalshi.com/getting_started/rate_limits)
+allows 20, but the page does not give a limit for requests without a key. Repeating scans and
+recordings pause during [weekly maintenance](https://docs.kalshi.com/getting_started/maintenance_and_pauses),
+Thursday 3 to 5 AM Eastern. Real outcomes are used only once a market is
+[finalized](https://docs.kalshi.com/getting_started/market_lifecycle), since a result can be disputed.
 
 Runs are saved with their raw inputs, so `apex-mm reproduce RUN_ID` recomputes them. A very wide
 event can hit the solver's 5-second limit and then differ between machines.
@@ -75,10 +83,23 @@ the same offers, and that all legs reach the exchange at the same time.
   ignored.
 
 A signal needs `p - z * stderr - cost >= 1 cent`. Size is a quarter of the Kelly fraction
-`(p - c) / (1 - c)`, using that reduced `p`, capped at 5% of bankroll per contract. Signals on the
-same event are not sized jointly, so do not add them up.
+`(p - c) / (1 - c)`, using that reduced `p`, capped at 5% of bankroll per contract. The bets are
+then simulated together and shrunk if needed, as described next.
 
-## 6. Calibration
+## 6. Monte Carlo
+
+`mispricing` draws 50,000 futures for all suggested bets at once. Within an event the settlement
+states keep outcomes consistent. Between events, shared normal factors make bets win and lose
+together, more strongly inside one series. Every size is cut by the same factor until a 1-in-100
+bad case costs at most 10% of the bankroll. That check assumes the market is right and you are
+wrong. The correlations are assumptions in `configs/kalshi.yaml`, not estimates from data.
+
+`touch` simulates daily fat-tailed steps and adds the chance of a touch between closes with a
+Brownian bridge, which is exact for a bell curve and approximate for fat tails. `average` simulates
+the remaining days around a mean you supply, with carry-over from one day to the next. Both report
+95% simulation error, which does not include the chance that your inputs are wrong.
+
+## 7. Calibration
 
 `history` stores the quote a fixed time before close. Markets that can close early are dropped,
 because their closing time is known only in hindsight. `calibrate` then:

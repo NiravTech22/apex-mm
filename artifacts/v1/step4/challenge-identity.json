@@ -1,0 +1,57 @@
+{
+  "run_id": "3b70e66d83994da2b3df0ecead73ce5b",
+  "decision": "pending-real-data",
+  "evidence": "synthetic",
+  "stats": {
+    "n": 54,
+    "clusters": 54,
+    "unit": "event_month",
+    "metric": "monthly neg_variance (annualised), daily net returns",
+    "champion_mean": -0.024502618317017815,
+    "challenger_mean": -0.024502618317017815,
+    "mean_diff": 0.0,
+    "ci_lo": 0.0,
+    "ci_hi": 0.0,
+    "p_underperform": 0.0,
+    "champion_cvar": -0.06272592948343614,
+    "challenger_cvar": -0.06272592948343614,
+    "tail_diff": 0.0,
+    "tail_ci_lo": 0.0,
+    "tail_ci_hi": 0.0,
+    "rule": {
+      "alpha": 0.05,
+      "bootstrap": 4000,
+      "tail_quantile": 0.05,
+      "tail_tolerance": 0.0,
+      "min_clusters": 8,
+      "seed": 20261127
+    },
+    "reasons": [
+      "CI of the paired mean difference does not lie above zero"
+    ],
+    "rule_outcome": "reject"
+  },
+  "tried": {
+    "challengers_on_this_holdout": 1,
+    "evaluations_in_domain": 1
+  },
+  "breakdown": {
+    "net_return": {
+      "champion_mean": 0.0036438105712080196,
+      "challenger_mean": 0.0036438105712080196
+    },
+    "full_period": {
+      "min_variance_lw": {
+        "days": 2748,
+        "annual_return": 0.01483831505954969,
+        "annual_volatility": 0.15353825270605911,
+        "max_drawdown": -0.3291430624402797,
+        "cvar_daily": 0.021463398420782886,
+        "mean_one_way_turnover": 0.0871184014499618,
+        "max_one_way_turnover": 0.20668632665493783,
+        "cost_fraction": 0.023650784376990076
+      }
+    },
+    "holdout_months": 54
+  }
+}

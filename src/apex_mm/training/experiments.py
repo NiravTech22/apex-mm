@@ -38,6 +38,9 @@ def compare(data, lhs, rhs, scenario, metric="pnl"):
     return paired(wide[lhs], wide[rhs])
 
 
+LEGACY = {"profile": "legacy"}  # this study is archived under the pre-D1 rules
+
+
 def research(out: Path, reference: Path, count: int):
     if count < 2:
         raise ValueError("need multiple seeds")
@@ -46,7 +49,7 @@ def research(out: Path, reference: Path, count: int):
     policies = {name: Classical(name) for name in ("fixed", "skew", "as")}
     policies["ppo"] = PPO.load(reference / "policy", device="cpu")
     for name, (seed, config) in VARIANTS.items():
-        policies[name] = train(out / "models" / name, seed, config)
+        policies[name] = train(out / "models" / name, seed, config | LEGACY)
     rows, traces = [], []
     for name, model in policies.items():
         configs = (
@@ -56,7 +59,7 @@ def research(out: Path, reference: Path, count: int):
         )
         for scenario, config in configs.items():
             for seed in range(50000, 50000 + count):
-                params = VARIANTS.get(name, (0, {}))[1] | config
+                params = VARIANTS.get(name, (0, {}))[1] | config | LEGACY
                 metrics, env = episode(model, seed, **params)
                 keys = {"strategy": name, "scenario": scenario, "seed": seed}
                 rows.append(keys | metrics)

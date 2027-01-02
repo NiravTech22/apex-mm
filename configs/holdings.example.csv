@@ -1,0 +1,5 @@
+symbol,shares,price,currency,account,kind,sector,proxy
+CHIP,20,110,USD,TFSA,stock,Technology,
+SOFT,30,40,USD,PERSONAL,stock,Technology,
+VUN,25,120,CAD,TFSA,fund,,VTI
+CASH,300,1,CAD,TFSA,cash,,

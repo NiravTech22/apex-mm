@@ -1,0 +1,1043 @@
+{
+ "synthetic": true,
+ "table": [
+  {
+   "signal": "insider-cluster",
+   "planted_effect": false,
+   "worlds": 48,
+   "validated": 0,
+   "interval_above_zero_without_costs": 1
+  },
+  {
+   "signal": "insider-cluster",
+   "planted_effect": true,
+   "worlds": 8,
+   "validated": 8,
+   "interval_above_zero_without_costs": 8
+  },
+  {
+   "signal": "momentum-12-1",
+   "planted_effect": false,
+   "worlds": 48,
+   "validated": 0,
+   "interval_above_zero_without_costs": 2
+  },
+  {
+   "signal": "momentum-12-1",
+   "planted_effect": true,
+   "worlds": 8,
+   "validated": 6,
+   "interval_above_zero_without_costs": 8
+  }
+ ],
+ "worlds": [
+  {
+   "signal": "insider-cluster",
+   "seed": 1000,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.006220235256021918,
+   "mu_hat": -0.005615745561760973
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1001,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.00047247284515132527,
+   "mu_hat": 0.00029862400148885265
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1002,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.04234337754493218,
+   "mu_hat": 0.019458962486883224
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1003,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.0072018353909802536,
+   "mu_hat": -0.0050110900171616325
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1004,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.0005759970401074467,
+   "mu_hat": -0.00035148373906539226
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1005,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.02475379431075981,
+   "mu_hat": -0.016629635567067966
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1006,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.016341760308078043,
+   "mu_hat": 0.012825451298465124
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1007,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.04400452933468818,
+   "mu_hat": -0.02453597718990916
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1008,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.007395186027829625,
+   "mu_hat": -0.006751878921298833
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1009,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.024095248340409124,
+   "mu_hat": 0.017745823237932275
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1010,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.003602679797333497,
+   "mu_hat": -0.0022032693960593644
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1011,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.024642808902753763,
+   "mu_hat": -0.020011139069260313
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1012,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.008997989044937071,
+   "mu_hat": 0.008077598386128643
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1013,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.011797102748316272,
+   "mu_hat": -0.008475871158151568
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1014,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.03474756382115564,
+   "mu_hat": -0.02492939851230842
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1015,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.05738018395210867,
+   "mu_hat": 0.03814283616242497
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1016,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.013374623896750409,
+   "mu_hat": -0.009479725671122425
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1017,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.004819777405425782,
+   "mu_hat": 0.001997168656581013
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1018,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.01667483302633529,
+   "mu_hat": -0.011677261731811495
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1019,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.01797602704624508,
+   "mu_hat": 0.017964400868745862
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1020,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.02045596958367954,
+   "mu_hat": 0.0130300509355694
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1021,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.002740652839049705,
+   "mu_hat": 0.0023511338851091943
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1022,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.006308442939615623,
+   "mu_hat": 0.004589681121920635
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1023,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.00508657019860744,
+   "mu_hat": -0.003308048252329658
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1024,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.035505207181261336,
+   "mu_hat": 0.01714999339999175
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1025,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.00035257211318679555,
+   "mu_hat": -2.4431460388870392e-05
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1026,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.00820487041634115,
+   "mu_hat": 0.003118926275889458
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1027,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.010236909891695182,
+   "mu_hat": -0.008276250289662359
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1028,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.0014725108971271978,
+   "mu_hat": 0.0008335650101597435
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1029,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.0116663252836011,
+   "mu_hat": -0.008652331872439202
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1030,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.011702656236846222,
+   "mu_hat": -0.009022803250740204
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1031,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.009701856123785263,
+   "mu_hat": 0.006472967306991353
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1032,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.025797213907342322,
+   "mu_hat": 0.02256191982746608
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1033,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.03130084538146291,
+   "mu_hat": -0.02252026642912178
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1034,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.007941359817566806,
+   "mu_hat": -0.0064403960435320574
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1035,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.00035915153187085106,
+   "mu_hat": 5.739787994899354e-05
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1036,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.01903992672729737,
+   "mu_hat": -0.014135450053474975
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1037,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.009058224338574356,
+   "mu_hat": -0.007783241597498159
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1038,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.006472638700440508,
+   "mu_hat": 0.005443459397285713
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1039,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.010950325347237088,
+   "mu_hat": 0.006857920117533084
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1040,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.00802355322715797,
+   "mu_hat": 0.004954254195307271
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1041,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.004853272280217928,
+   "mu_hat": 0.004150546331241654
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1042,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.00899713089975007,
+   "mu_hat": 0.006766558842055406
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1043,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.0010104187010422153,
+   "mu_hat": -0.0004943250721639687
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1044,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.017231716718219048,
+   "mu_hat": 0.010009580772585529
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1045,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.03334250131917047,
+   "mu_hat": -0.024968708760753803
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1046,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.015161691072952494,
+   "mu_hat": 0.011080502669198728
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 1047,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.0012142454910843445,
+   "mu_hat": -0.0011510259126905266
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1000,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.06972067223266246,
+   "mu_hat": -0.003367351604903786
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1001,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.0224440232228494,
+   "mu_hat": -0.0036838337195704168
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1002,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.0719014843056267,
+   "mu_hat": 0.0025632866489582722
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1003,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.04821254183293458,
+   "mu_hat": 0.002454104036088174
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1004,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.07103652059226499,
+   "mu_hat": 0.005455452785825048
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1005,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.015357151002574686,
+   "mu_hat": -0.000772009957073481
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1006,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.041678663822344274,
+   "mu_hat": 9.502029796114822e-05
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1007,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.0712664741651181,
+   "mu_hat": 0.00577099667582246
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1008,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.01659168337862748,
+   "mu_hat": -0.0012550616457384272
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1009,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.016260031867791864,
+   "mu_hat": 0.000801567183455053
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1010,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.12533347287459376,
+   "mu_hat": -0.009651215859912802
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1011,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.0033796313367077248,
+   "mu_hat": -0.0004410648383683341
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1012,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.010453801740811617,
+   "mu_hat": 0.0004306342735921368
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1013,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.008501378196413004,
+   "mu_hat": 0.0031658531575220975
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1014,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.050678515605622594,
+   "mu_hat": -0.0011396086600444306
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1015,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.06277792280617583,
+   "mu_hat": -0.004124879530246958
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1016,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.027952996112371904,
+   "mu_hat": -0.006931137141646256
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1017,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.007596929878132679,
+   "mu_hat": -0.0005186128001077001
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1018,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.06628995011108521,
+   "mu_hat": -0.0024045231755528925
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1019,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.0055200855871396694,
+   "mu_hat": -0.0013094930213006727
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1020,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.006048531398234981,
+   "mu_hat": -0.0005604784870353224
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1021,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.03347120455815205,
+   "mu_hat": -0.003939629694842093
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1022,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.017961873128720364,
+   "mu_hat": 0.001013745596020869
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1023,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.045459193067930136,
+   "mu_hat": -0.000577191051358961
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1024,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.05485114731546078,
+   "mu_hat": 0.006119210140021482
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1025,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.07759633065795886,
+   "mu_hat": 0.003408580836125462
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1026,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.03400398975387644,
+   "mu_hat": -0.001559052949334523
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1027,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.017023944334342463,
+   "mu_hat": 0.0018905149057391703
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1028,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.042822212966605454,
+   "mu_hat": -0.005748147054495323
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1029,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.0070858284027965485,
+   "mu_hat": 0.001277619376224849
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1030,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.03716071132034748,
+   "mu_hat": 0.0036652792380945627
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1031,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.017735676239461765,
+   "mu_hat": 0.0002253286994848571
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1032,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.06137098453039898,
+   "mu_hat": 0.0049819972741811745
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1033,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.04138180857596247,
+   "mu_hat": -0.0038355525700617178
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1034,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.004545234794063643,
+   "mu_hat": 4.119936725995559e-05
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1035,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.1134799910868694,
+   "mu_hat": 0.005264598690618644
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1036,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.01184060499733761,
+   "mu_hat": -0.005645712628190153
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1037,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.04539815705863043,
+   "mu_hat": -0.00060703247231263
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1038,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.02150234785787975,
+   "mu_hat": -0.0024203274200492826
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1039,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.025264565170071942,
+   "mu_hat": -1.6984498285172982e-05
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1040,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.009832675340190885,
+   "mu_hat": 0.0013370386566350788
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1041,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.04999859624090743,
+   "mu_hat": -0.006130976106226703
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1042,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.14654342141048232,
+   "mu_hat": 0.005215280091697437
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1043,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.021261684168415815,
+   "mu_hat": -0.0030946896161454657
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1044,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": 0.06301201211030358,
+   "mu_hat": 0.00044473141786683794
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1045,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.06594982450480222,
+   "mu_hat": -0.0009614528961830263
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1046,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.029340356823830464,
+   "mu_hat": -0.002710123974029264
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 1047,
+   "effect": false,
+   "passes": false,
+   "passes_without_costs": false,
+   "gross_excess_per_year": -0.047210932723062815,
+   "mu_hat": 0.004396164117844259
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2000,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.3291058503611596,
+   "mu_hat": 0.1122895260232757
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2001,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.3242491299200663,
+   "mu_hat": 0.11151968143727314
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2002,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.3238646364943879,
+   "mu_hat": 0.11349575533902168
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2003,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.3750040500509307,
+   "mu_hat": 0.1187706050797034
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2004,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.3653002089989765,
+   "mu_hat": 0.13140236078167458
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2005,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.2537066499602207,
+   "mu_hat": 0.10288136588583811
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2006,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.27359908929036525,
+   "mu_hat": 0.11068866858199226
+  },
+  {
+   "signal": "insider-cluster",
+   "seed": 2007,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.28304128854828414,
+   "mu_hat": 0.09677574828223796
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2000,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 1.1073821374649377,
+   "mu_hat": 0.09219458293505306
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2001,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 1.0747561912287154,
+   "mu_hat": 0.0706274479155747
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2002,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.988832896413571,
+   "mu_hat": 0.0697502134954451
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2003,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.7873848248491642,
+   "mu_hat": 0.06275342266969698
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2004,
+   "effect": true,
+   "passes": false,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.983414942154402,
+   "mu_hat": 0.06703715628389093
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2005,
+   "effect": true,
+   "passes": false,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 0.9756560891970998,
+   "mu_hat": 0.06998775790401172
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2006,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 1.0862891602547629,
+   "mu_hat": 0.09544786431572483
+  },
+  {
+   "signal": "momentum-12-1",
+   "seed": 2007,
+   "effect": true,
+   "passes": true,
+   "passes_without_costs": true,
+   "gross_excess_per_year": 1.1077208351513703,
+   "mu_hat": 0.07923458680673386
+  }
+ ]
+}

@@ -1,0 +1,19 @@
+{
+  "run_id": "87481cf04151461e90dc9a3729e48f18",
+  "artifact": "runs/87481cf04151461e90dc9a3729e48f18/backtest.json",
+  "output_sha256": "33002a1f3e0d1128a5ae2f1850850fce6aba6e0a679b37c7d5e49f292bf26ac6",
+  "trials": {
+    "configurations_on_this_data": 2,
+    "backtest_runs_on_this_data": 2,
+    "holdout_evaluations_on_this_data": 0
+  },
+  "primary": "DIAGNOSTIC run dated by trade date (look-ahead); not evidence.",
+  "supports_signal": null,
+  "holdout_evaluated": false,
+  "synthetic": true,
+  "event_count": {
+    "input": 400,
+    "pre_holdout": 302,
+    "holdout": 0
+  }
+}

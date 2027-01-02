@@ -1,0 +1,9 @@
+ticker,sector,exchange
+MIDA,Technology,XNYS
+MIDB,Health,XNAS
+BIGC,Health,XNYS
+ILLQ,Health,XNYS
+OTCX,Health,OTC
+HOLD1,Technology,XNYS
+HOLD2,Energy,XNYS
+LATE,Health,XNYS

@@ -1,18 +1,61 @@
 # APEX
 
+APEX has two parts: a daily outlook for mid-cap stocks, and a scanner for prediction markets.
+Neither places orders.
+
+## Install
+
+With Python 3.12, from the project folder (a full install adds PyTorch for the older work):
+
+```bash
+pip install --no-deps -e .
+pip install -r requirements-lite.txt
+```
+
+For an always-on Raspberry Pi, see [pi/README.md](pi/README.md).
+
+## Stocks
+
+```bash
+apex-mm stocks update     # download daily prices (free Alpaca data keys needed)
+apex-mm stocks outlook    # price ranges for the next 1, 5 and 21 trading days
+apex-mm stocks score      # were past ranges right?
+apex-mm stocks plan --usdcad 1.40   # trades that bring your portfolio inside your rules
+```
+
+Put tickers in [configs/watchlist.txt](configs/watchlist.txt), or pass the holdings CSV of a
+mid-cap fund such as IJH with `--watchlist`. Set `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` first.
+
+APEX gives a range for every stock. It says up or down **only if** a signal (insider buying or
+momentum) has passed `apex-mm backtest` on real data. None has yet, so expect "no direction".
+The free data covers one exchange, so closes on thinly traded stocks can differ slightly from
+official ones.
+
+### Portfolio plan
+
+Copy [configs/holdings.example.csv](configs/holdings.example.csv) to `data/private/holdings.csv`,
+which git ignores, and enter your real holdings. Set your limits in
+[configs/plan.yaml](configs/plan.yaml). The plan lists exact trades, which you place yourself.
+
+- It sells only what breaks a limit, and trims tax-sheltered accounts first.
+- It puts the money into broad funds, in the same account, weighing risk against fees.
+- It buys a single stock only if a signal for it passed testing on real data.
+
+The output applies your rules. It is not professional advice and does not calculate tax.
+
+## Prediction markets
+
 APEX scans [Kalshi](https://kalshi.com) for two things:
 
 - **Arbitrage:** a basket of contracts that makes money in every possible outcome, after fees.
 - **Mispricing:** a single contract that costs less than your best estimate of its value.
 
-It is a research tool. It reads public data, holds no credentials and has no code that places orders.
+The Kalshi scanner reads public data and holds no credentials.
 
-**Status:** the engine passes its tests on made-up markets. **It has not yet run against live
+**Status:** the scanner passes its tests on made-up markets. **It has not yet run against live
 Kalshi data**, so there is no evidence so far that it finds real, tradable profit.
 
 ## Try it
-
-Setup is the same as [before](docs/MARKET_MAKING.md#run-locally). Then:
 
 ```bash
 apex-mm kalshi demo       # offline, made-up markets with known answers
@@ -26,6 +69,7 @@ make dashboard            # view saved scans
 | `scan` | Is there a basket that cannot lose, and is it still there seconds later? |
 | `record`, then `replay` | Would every leg have filled a few seconds after it was spotted? |
 | `mispricing` | Which quotes disagree with related quotes, a volatility model, or my forecasts? |
+| `touch`, `average` | How likely is it to touch a price, or for a monthly average to beat a level? |
 | `history`, then `calibrate` | Are prices wrong on average, and does that hold on later events? |
 
 ## The idea

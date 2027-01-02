@@ -1,0 +1,9 @@
+[Unit]
+Description=APEX: run the stock outlook on weekday mornings
+
+[Timer]
+OnCalendar=Mon..Fri 07:30 America/Toronto
+Persistent=true
+
+[Install]
+WantedBy=timers.target

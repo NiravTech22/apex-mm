@@ -1,0 +1,9 @@
+{
+  "run_id": "2ee5c093617543e092110bb72e171895",
+  "kind": "challenge.mm",
+  "identical": true,
+  "metrics": {
+    "output_sha256": "29f4541ba95f77187f0b5f5e072eb2ff2a848b41f00a23043035114a7305bb35",
+    "decision": "reject"
+  }
+}

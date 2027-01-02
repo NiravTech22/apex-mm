@@ -1,0 +1,202 @@
+{
+  "run_id": "9c2c23833d8a48f7b0b0cbd0c9cbdd0c",
+  "kind": "portfolio.optimize",
+  "output_sha256": "0bef55aeca03c944f55a86026f94458b7cd1752ee811f60aef2d9b9adeb8dc2f",
+  "artifact": "runs/9c2c23833d8a48f7b0b0cbd0c9cbdd0c/optimize.json",
+  "result": {
+    "notice": "Research output only, not investment advice. Weights are illustrative, not orders.",
+    "as_of": "2026-10-30",
+    "base_currency": "CAD",
+    "value": 59291.89268002033,
+    "max_weight": 0.25,
+    "current": {
+      "weights": {
+        "SYNAA": 0.0598856685623864,
+        "SYNBB": 0.07019578316931083,
+        "SYNCC": 0.05774358691937037,
+        "SYNDD": 0.05439928745971619,
+        "SYNEE": 0.10470620507352313,
+        "SYNFF": 0.20785494064989787,
+        "SYNGG": 0.14684694211930235,
+        "SYNHH": 0.2983675860464928
+      },
+      "volatility_annual": 0.17953508021103964
+    },
+    "expected_returns": {
+      "method": "Bayes-Stein (Jorion 1986)",
+      "shrinkage": 0.6044323530682922,
+      "annual": {
+        "SYNAA": -0.037112024366528586,
+        "SYNBB": -0.1984552977166813,
+        "SYNCC": -0.19761522241724966,
+        "SYNDD": -0.12069887790280631,
+        "SYNEE": -0.06873594597129239,
+        "SYNFF": -0.21807521759797013,
+        "SYNGG": -0.24626645265905553,
+        "SYNHH": 0.034165572656184494
+      }
+    },
+    "estimation": {
+      "method": "ledoit_wolf",
+      "shrinkage": 0.05683730385143478,
+      "assets": {
+        "SYNAA": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNBB": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNCC": {
+          "currency": "USD",
+          "observations": 249,
+          "missing_days": 3,
+          "missing_fx_days": 0,
+          "coverage": 0.9880952380952381,
+          "suspect_corporate_actions": []
+        },
+        "SYNDD": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNEE": {
+          "currency": "USD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNFF": {
+          "currency": "CAD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNGG": {
+          "currency": "CAD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        },
+        "SYNHH": {
+          "currency": "CAD",
+          "observations": 252,
+          "missing_days": 0,
+          "missing_fx_days": 0,
+          "coverage": 1.0,
+          "suspect_corporate_actions": []
+        }
+      },
+      "rows": 252,
+      "complete_rows": 249,
+      "dropped_rows": 3
+    },
+    "optimizers": {
+      "minimum_variance": {
+        "weights": {
+          "SYNAA": 0.05003601473858565,
+          "SYNBB": 8.604451845784802e-18,
+          "SYNCC": 0.2010061311159343,
+          "SYNDD": 0.06948734344784904,
+          "SYNEE": 0.24999999999999994,
+          "SYNFF": 0.25,
+          "SYNGG": 0.06386543148626993,
+          "SYNHH": 0.11560507921136112
+        },
+        "volatility_annual": 0.15273205871201845,
+        "risk_contributions_annual": {
+          "SYNAA": 0.008394282855633524,
+          "SYNBB": 1.5007225527419752e-18,
+          "SYNCC": 0.03372175789900441,
+          "SYNDD": 0.011657532049774579,
+          "SYNEE": 0.02794084846749872,
+          "SYNFF": 0.040908799924483735,
+          "SYNGG": 0.010714372719701916,
+          "SYNHH": 0.019394464795921555
+        },
+        "one_way_turnover": 0.3457894544612757,
+        "traded_fraction": 0.6915789089225514,
+        "estimated_cost": 41.005022447601476,
+        "cost_bps": 10.0
+      },
+      "risk_parity": {
+        "weights": {
+          "SYNAA": 0.10085787235797232,
+          "SYNBB": 0.09358267163115042,
+          "SYNCC": 0.13679662626209843,
+          "SYNDD": 0.10294429118025838,
+          "SYNEE": 0.19438479823352675,
+          "SYNFF": 0.1515306669536436,
+          "SYNGG": 0.10551365970566416,
+          "SYNHH": 0.11438941367568596
+        },
+        "volatility_annual": 0.16324976534677207,
+        "risk_contributions_annual": {
+          "SYNAA": 0.02040622065164678,
+          "SYNBB": 0.02040622068104485,
+          "SYNCC": 0.020406220672536484,
+          "SYNDD": 0.02040622061074744,
+          "SYNEE": 0.020406220691659628,
+          "SYNFF": 0.020406220716872443,
+          "SYNGG": 0.020406220655765632,
+          "SYNHH": 0.02040622066649884
+        },
+        "one_way_turnover": 0.2816357284806994,
+        "traded_fraction": 0.5632714569613988,
+        "estimated_cost": 33.39743077587395,
+        "cost_bps": 10.0,
+        "caps_binding": false
+      },
+      "mean_variance": {
+        "weights": {
+          "SYNAA": 0.2499999999999995,
+          "SYNBB": 4.3546306490490724e-17,
+          "SYNCC": 0.07055598820552203,
+          "SYNDD": 0.14589499591324687,
+          "SYNEE": 0.25000000000000006,
+          "SYNFF": 0.03354901588123156,
+          "SYNGG": 0.0,
+          "SYNHH": 0.24999999999999997
+        },
+        "volatility_annual": 0.18365797988281365,
+        "risk_contributions_annual": {
+          "SYNAA": 0.06237771552827428,
+          "SYNBB": 7.527613898680513e-18,
+          "SYNCC": 0.007820665935213272,
+          "SYNDD": 0.03144678007843202,
+          "SYNEE": 0.02568817086551134,
+          "SYNFF": 0.00278432438171314,
+          "SYNGG": 0.0,
+          "SYNHH": 0.0535403230936696
+        },
+        "one_way_turnover": 0.4397162361037723,
+        "traded_fraction": 0.8794324722075446,
+        "estimated_cost": 52.143215761454705,
+        "cost_bps": 10.0
+      }
+    },
+    "black_litterman": {
+      "enabled": false,
+      "reason": "no completed real-data backtest with a holdout evaluation (M6 pending)",
+      "evidence_run": null
+    }
+  }
+}
